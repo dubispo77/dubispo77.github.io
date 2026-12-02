@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-02T13:25:24-03:00">
+<meta name="hub-build" content="2026-12-02T16:32:52-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17509,8 +17509,20 @@ function renderAccounts() {
   };
   const somaDeb = ORDER.filter(k => DATA.accounts[k].type !== 'credit')
     .reduce((s2, k) => s2 + (DATA.accounts[k].saldo || 0), 0);
+  // 02/12 ("confira se está correto"): o total descontava só a fatura FECHADA (Bradesco) e ignorava as de MP e
+  // Nubank ainda abertas, que aparecem nos próprios cards. Agora usa o MESMO valor que cada card mostra.
+  const valorCartaoVivo = key => {
+    const hist = (DATA.invoices[key] && DATA.invoices[key].hist) || [];
+    const somaM = (ym, fn) => { let [y, mm] = ym.split('-').map(Number); mm += fn; while (mm > 12) { mm -= 12; y++; } return y + '-' + String(mm).padStart(2, '0'); };
+    const hj = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const aberta = hist.filter(h => h.st !== 'paga' && h.st !== 'prevista').sort((x, y) => x.m.localeCompare(y.m))[0] || null;
+    const ultima = hist.filter(h => h.st === 'paga').sort((x, y) => y.m.localeCompare(x.m))[0] || null;
+    const mesFat = aberta ? aberta.m : (ultima ? somaM(ultima.m, 1) : hj.slice(0, 7));
+    if (aberta) return Math.max(aberta.total - (aberta.pago || 0), 0);
+    return DATA.transactions.filter(t => t.acc === key && !t.tr && t.val < 0 && t.d.startsWith(mesFat)).reduce((s2, t) => s2 - t.val, 0);
+  };
   const somaProxFat = ORDER.filter(k => DATA.accounts[k].type === 'credit')
-    .reduce((s2, k) => { const f = proxFatura(k); return s2 + (f ? f.total : 0); }, 0);
+    .reduce((s2, k) => s2 + valorCartaoVivo(k), 0);
   const totalVivo = somaDeb - somaProxFat; // em conta − próximas faturas dos cartões
   const cardVivo = key => {
     const a = DATA.accounts[key];
@@ -17535,7 +17547,12 @@ function renderAccounts() {
       if (CFG) {
         const [py, pm] = mesFat.split('-').map(Number);
         fz = new Date(Date.UTC(py, pm - 1 - CFG.off, CFG.fech)).toISOString().slice(0, 10);
-        const fzAnt = new Date(Date.UTC(py, pm - 2 - CFG.off, CFG.fech));
+        let fzAnt = new Date(Date.UTC(py, pm - 2 - CFG.off, CFG.fech));
+        // 02/12: o dia do fechamento varia (Bradesco 28/08, 29/09, 28/10, 27/11) — se o banco já informou, vale o do banco
+        const hAt = hist.find(h => h.m === mesFat && h.closeISO);
+        if (hAt) fz = hAt.closeISO;
+        const hAn = hist.find(h => h.m === somaMes(mesFat, -1) && h.closeISO);
+        if (hAn) fzAnt = new Date(Date.parse(hAn.closeISO));
         ini = new Date(fzAnt.getTime() + 86400000).toISOString().slice(0, 10);
         if (!vc) vc = mesFat + '-' + String(CFG.venc).padStart(2, '0');
       }
@@ -20506,12 +20523,12 @@ try { finMob.render(); } catch (e) { console.warn('[finMob] 1º desenho', e); }
       DATA.installments.length = 0;
       // faturas reais da tabela credit_card_invoices
       try {
-        const { data: invs } = await sb.from('credit_card_invoices').select('account_id,due_date,amount,status,paid_amount,pago_em:raw->>pago_em');
+        const { data: invs } = await sb.from('credit_card_invoices').select('account_id,due_date,closing_date,amount,status,paid_amount,pago_em:raw->>pago_em');
         (invs || []).forEach(v => {
           const k = idToKey[v.account_id];
           if (!k || !DATA.invoices[k]) return;
           // st: 'paga' | 'partial' | 'open' (v37: vem do Pluggy /bills) — pago/pagoEm alimentam o card AO VIVO
-          DATA.invoices[k].hist.push({ m: (v.due_date || '').slice(0, 7), st: v.status === 'paid' ? 'paga' : (v.status || 'aberta'), total: parseFloat(v.amount) || 0, due: v.due_date ? dayLabel(v.due_date) : '', dueISO: v.due_date || '', pago: parseFloat(v.paid_amount) || 0, pagoEm: v.pago_em || null });
+          DATA.invoices[k].hist.push({ m: (v.due_date || '').slice(0, 7), st: v.status === 'paid' ? 'paga' : (v.status || 'aberta'), total: parseFloat(v.amount) || 0, due: v.due_date ? dayLabel(v.due_date) : '', dueISO: v.due_date || '', closeISO: v.closing_date || '', pago: parseFloat(v.paid_amount) || 0, pagoEm: v.pago_em || null });
         });
       } catch (e) { console.warn('[finapp] invoices:', e.message || e); }
       // 21/09 (bronca "não foram pagos, por que estão verdes?"): item de cartão vira verde cheio SÓ quando a
