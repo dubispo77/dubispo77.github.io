@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-02T11:15:40-03:00">
+<meta name="hub-build" content="2026-12-02T13:25:24-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19083,12 +19083,15 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       const accKey = (window.__accIdToKey || {})[it.account_id];
       const nome = (accKey && DATA.accounts && DATA.accounts[accKey] && DATA.accounts[accKey].name) || 'Conta';
       const valor = parseFloat(it.amount);
+      // 02/12 (Pix parcelado Pagaleve, "igual faz com o crédito"): "Loja (2/4)" vira nome limpo + parcela 2/4
+      const dSug = it.description_sugerida || it.description_raw || '';
+      const mParc = dSug.match(/^(.*\S)\s*\((\d{1,2})\/(\d{1,2})\)\s*$/);
       return {
         k: 'conta', id: it.id, ordem: 0, dia: it.date.slice(8, 10) + '/' + it.date.slice(5, 7), bloco: nome,
-        raw: it.description_raw || '', desc: it.description_sugerida || it.description_raw || '',
+        raw: it.description_raw || '', desc: mParc ? mParc[1] : dSug,
         cat: it.category_sugerida || 'Extras', valor,
         // v36 (18/09): o sync grava em raw.evidencia o que achou no histórico da conta ("Salgado Alesp · 3×")
-        parcela: null, flag: (it.raw && it.raw.flag) || null, ev: (it.raw && it.raw.evidencia) || null, tx_id: null, pd: it.date, it,
+        parcela: mParc ? (mParc[2] + '/' + mParc[3]) : null, flag: (it.raw && it.raw.flag) || null, ev: (it.raw && it.raw.evidencia) || null, tx_id: null, pd: it.date, it,
         account_id: it.account_id, bill: it.date.slice(0, 7), vinculo: null,
         evCalc: calcMelhor(it.account_id, it.date.slice(0, 7), valor),
         _inv: (it.raw && it.raw.investigacao) || null,
@@ -19446,7 +19449,8 @@ async function confSalvaCampos(r, c) {
     r.flag = 'firme';
   } else {
     const upd = {};
-    if (c.desc != null) upd.description_sugerida = c.desc;
+    // parcela da conta mora no sufixo "(n/m)" do nome sugerido — preserva ao renomear
+    if (c.desc != null) upd.description_sugerida = c.desc + (r.parcela ? ' (' + r.parcela + ')' : '');
     if (c.cat != null) upd.category_sugerida = c.cat;
     const { error } = await sb.from('inbox_transactions').update(upd).eq('id', r.id);
     if (error) throw error;
@@ -19469,12 +19473,15 @@ async function confAprovar(r) {
     confAgendaRecarga();
   } else {
     const it = r.it;
+    // parcelado na conta (Pix parcelado, empréstimo): grava igual ao crédito — nome limpo + n/total
+    const pc = r.parcela ? String(r.parcela).split('/').map(Number) : (r.vinculo && r.vinculo.total ? [r.vinculo.n, r.vinculo.total] : null);
     const { error: e1 } = await window.sbClient.from('transactions').insert({
       user_id: (await window.sbClient.auth.getUser()).data.user.id,
       account_id: it.account_id, date: it.date,
       description: r.desc, description_clean: r.desc,
       amount: it.amount, type: parseFloat(it.amount) >= 0 ? 'CREDIT' : 'DEBIT',
       category: r.cat, is_transfer: false,
+      installment_current: pc ? pc[0] : null, installment_total: pc ? pc[1] : null,
       pluggy_transaction_id: it.pluggy_transaction_id || (it.raw && it.raw.pluggy && it.raw.pluggy.id) || null,
       source: 'pluggy', source_file: 'inbox_aprovada',
       raw: Object.assign({}, it.raw || {}, { st: 'paid', aprovada_em: new Date().toISOString() }),
@@ -19630,6 +19637,7 @@ function bindReview() {
         r.parcela = f.installment_total ? (f.installment_current + '/' + f.installment_total) : null;
       }
       // conta: vínculo é local — a aprovação usa desc/cat adotados e a supressão da previsão é automática
+      if (r.k !== 'cartao') r.parcela = f.installment_total ? (f.installment_current + '/' + f.installment_total) : r.parcela;
       r.vinculo = v; r.desc = f.description; r.cat = f.category || r.cat;
       r.ev = evV;
       window.__revJson = null;
