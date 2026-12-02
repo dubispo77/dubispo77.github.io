@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-02T16:32:52-03:00">
+<meta name="hub-build" content="2026-12-02T16:41:58-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17523,7 +17523,9 @@ function renderAccounts() {
   };
   const somaProxFat = ORDER.filter(k => DATA.accounts[k].type === 'credit')
     .reduce((s2, k) => s2 + valorCartaoVivo(k), 0);
-  const totalVivo = somaDeb - somaProxFat; // em conta − próximas faturas dos cartões
+  // 02/12 (Eduardo): "quanto eu tenho de dinheiro bruto naquele exato momento" — só a soma das contas de débito,
+  // sem descontar fatura de cartão (somaProxFat fica calculado, mas não entra no número).
+  const totalVivo = somaDeb;
   const cardVivo = key => {
     const a = DATA.accounts[key];
     const [c1, c2] = ACC_GRAD[key] || ['#7c3aed', '#4c1d95'];
@@ -17591,7 +17593,7 @@ function renderAccounts() {
   };
   strip.innerHTML =
     '<div class="acc-chip-card tall' + sel('all') + '" data-selacc="all" style="background:linear-gradient(135deg,#4b5563,#1f2937)">'
-    + '<div class="cc-bank-name">Todas as contas</div><div class="dcb-val">' + fmtS(totalVivo) + '</div><div class="dcb-tipo">em conta − próximas faturas</div></div>'
+    + '<div class="cc-bank-name">Todas as contas</div><div class="dcb-val">' + fmtS(totalVivo) + '</div><div class="dcb-tipo">saldo nas contas de débito</div></div>'
     + ORDER.map(cardVivo).join('');
   // ===== MINI-CARDS: O MÊS SELECIONADO (cor derivada do card-pai) =====
   const mini = document.getElementById('accountsStripMes');
