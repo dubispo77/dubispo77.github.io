@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-11-27T11:38:53-03:00">
+<meta name="hub-build" content="2026-12-02T11:15:40-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11760,6 +11760,10 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   let _timelineObserver = null;
   let _timelineEdgeObserver = null;
   let _suppressLabelUpdate = false;
+  // 02/12 — centralizar hoje é só pra ABRIR o hub. Concluir uma tarefa redesenha o
+  // calendário, e a centralização estava rodando de novo em cima da restauração de
+  // scroll que já existia — por isso a tela "descia" pro dia atual a cada ✓.
+  let _centralizouNoCarregamento = false;
 
   function monthKey(y, m) { return `${y}-${String(m+1).padStart(2,'0')}`; }
   function addMonths(y, m, delta) {
@@ -11895,11 +11899,18 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       _suppressLabelUpdate = true;
       scroller.scrollTop = middle.offsetTop;
       const hojeYmd = ymd(new Date());
-      // Dois frames: o primeiro fecha o layout do grid, o segundo mede certo.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        centralizarDia(hojeYmd);
-        _suppressLabelUpdate = false;
-      }));
+      if (!_centralizouNoCarregamento) {
+        _centralizouNoCarregamento = true;
+        // Dois frames: o primeiro fecha o layout do grid, o segundo mede certo.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          centralizarDia(hojeYmd);
+          _suppressLabelUpdate = false;
+        }));
+      } else {
+        // Redesenho comum (concluir, editar, apagar): quem manda no scroll é o
+        // renderMonth, que restaura a posição onde o Eduardo estava.
+        requestAnimationFrame(() => { _suppressLabelUpdate = false; });
+      }
       updateLabelFromMonth(c.getFullYear(), c.getMonth());
     }
     setupTimelineObservers();
