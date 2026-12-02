@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-02T16:41:58-03:00">
+<meta name="hub-build" content="2026-12-02T18:05:01-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3671,7 +3671,15 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .plan-detail .pd-total{ font-weight:800; font-size:13.5px; color:var(--red); }
 /* planejamento: adicionar linha manual (pedido 25/09) */
 #finapp #tab-planejamento .peek-wrap{ position:relative; } /* o '.peek-wrap{position:relative}' original só vale no celular (@media 600px) — sem isto o + ia parar no topo da página */
-#finapp .plan-add-btn{ position:absolute; top:8px; right:10px; z-index:12; width:26px; height:26px; border-radius:50%; border:1.5px solid #c4b5fd; background:#faf8ff; color:#6d28d9; font-weight:800; font-size:17px; line-height:1; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+/* 02/12 — o "+" era o caractere de texto, e o flex centraliza a CAIXA DA LINHA,
+   não o desenho do glifo: o sinal nascia torto dentro do círculo e ainda mudava de
+   lugar conforme a fonte. Agora o sinal é desenhado com duas barrinhas, medidas a
+   partir do centro do botão — fica no lugar exato em qualquer fonte ou zoom. */
+#finapp .plan-add-btn{ position:absolute; top:8px; right:10px; z-index:12; width:26px; height:26px; border-radius:50%; border:1.5px solid #c4b5fd; background:#faf8ff; color:#6d28d9; font-size:0; line-height:0; padding:0; cursor:pointer; display:block; }
+#finapp .plan-add-btn::before,
+#finapp .plan-add-btn::after{ content:''; position:absolute; top:50%; left:50%; background:#6d28d9; border-radius:1px; transform:translate(-50%,-50%); }
+#finapp .plan-add-btn::before{ width:11px; height:2px; }
+#finapp .plan-add-btn::after{ width:2px; height:11px; }
 #finapp .plan-add-btn:hover{ background:#6d28d9; color:#fff; border-color:#6d28d9; }
 #finapp .plan-add-form{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin:0 0 12px; }
 #finapp .plan-add-form input, #finapp .plan-add-form select{ border:1px solid #ddd6ee; border-radius:8px; padding:8px 10px; font-size:13px; background:#fff; }
