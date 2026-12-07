@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T13:14:53-03:00">
+<meta name="hub-build" content="2026-12-07T13:16:19-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11749,6 +11749,13 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       const _col = i % 7;
       items.forEach(it => {
         if (!it.is_span) return;
+        // Faixa NÃO é tarefa. Herdando "atrasado" ela ganhava a borda vermelha de
+        // 4px (com !important) em cada pedaço — eram os riscos vermelhos entre os
+        // dias. Herdando "concluído"/"passado" ela desbotava. Aqui some tudo isso:
+        // o pedaço é só barra, e o estado continua valendo no card do dia de início.
+        it.is_overdue = false;
+        it.is_done = false;
+        it.is_past = false;
         it.span_rotulo = it.span_position === 'start' || _col === 0 || i === 0;
         it.span_retoma = it.span_rotulo && it.span_position !== 'start';
       });
