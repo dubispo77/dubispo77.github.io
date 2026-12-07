@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-02T18:05:01-03:00">
+<meta name="hub-build" content="2026-12-07T12:18:06-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1126,6 +1126,14 @@ table.data-table tr:hover td { background: var(--bg); }
 .calM-grid:has(.calM-ev:hover), .calM-grid:has(.calM-ev.show-actions) { overflow: visible; }
 .calM-ev .eb-actions { top: 50%; bottom: auto; left: auto; right: 7px; margin: 0; padding: 0; gap: 4px; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transform: translateY(-50%); opacity: 0; transition: opacity .15s ease .06s; z-index: 2; white-space: nowrap; }
 .calM-ev:hover .eb-actions, .calM-ev.show-actions .eb-actions { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+/* 07/12 — AQUI ESTAVA O BUG DO "EDITEI E SALVOU COMO CONCLUÍDO".
+   O card estica no hover e os botões ✓ ✕ ✎ nascem dentro da parte nova. A opacidade
+   deles tem atraso de .36s, mas o pointer-events virava 'auto' NA HORA: durante
+   ~360ms existia um ✓ invisível e já clicável debaixo do cursor. Quem passava o
+   mouse e clicava pra abrir o card concluía a tarefa sem ver nada.
+   Agora o clique só é aceito depois que eles terminam de aparecer. */
+.calM-ev:hover .eb-actions { transition: opacity .15s ease .36s, pointer-events 0s .55s; }
+.calM-ev.show-actions .eb-actions { transition: opacity .15s ease 0s, pointer-events 0s 0s; }
 /* Domingo (última coluna): o grid corta o que sai pela direita, então o card cresce pra esquerda */
 .calM-cell:nth-child(7n) .calM-ev:hover, .calM-cell:nth-child(7n) .calM-ev.show-actions { margin-left: -62px; padding-right: 9px; padding-left: 71px; }
 .calM-cell:nth-child(7n) .calM-ev .eb-actions { right: auto; left: 9px; }
