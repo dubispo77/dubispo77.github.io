@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T13:27:50-03:00">
+<meta name="hub-build" content="2026-12-07T14:02:37-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11526,7 +11526,19 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     const spans = comSpans
       ? itemsCache.filter(i => passArea(i) && itemSpansDay(i, d)).map(i => makeSpanOccurrence(i, d))
       : [];
-    return sortItemsForDay([...direct, ...spans]);
+    const ordenado = sortItemsForDay([...direct, ...spans]);
+    if (!comSpans) return ordenado;
+    // 07/12 — a faixa SEMPRE na primeira linha da célula. Se um compromisso comum
+    // nascer em cima dela num dia só, a barra desce naquele quadradinho e a linha
+    // contínua quebra. Faixas primeiro (ordenadas por início, igual em toda célula,
+    // pra duas faixas nunca trocarem de altura no meio do caminho), resto depois.
+    const faixas = ordenado.filter(i => i.is_span).sort((a, b) => {
+      const ia = (a.raw && a.raw.date_start) || '', ib = (b.raw && b.raw.date_start) || '';
+      if (ia !== ib) return ia < ib ? -1 : 1;
+      const ka = a.span_parent_id || a.id, kb = b.span_parent_id || b.id;
+      return String(ka) < String(kb) ? -1 : 1;
+    });
+    return [...faixas, ...ordenado.filter(i => !i.is_span)];
   }
   function escHtml(s) { return (s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
