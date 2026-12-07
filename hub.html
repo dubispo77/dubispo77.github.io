@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T12:24:15-03:00">
+<meta name="hub-build" content="2026-12-07T12:27:47-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19090,7 +19090,7 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
     (fc.data || []).forEach(f => {
       const b = (f.raw || {}).bill; if (!b) return;
       const k = f.account_id + '|' + b;
-      (FCMAP[k] = FCMAP[k] || []).push({ desc: f.description, category: f.category, valor: Number(f.amount), n: f.installment_current, total: f.installment_total, tipo: f.source_file });
+      (FCMAP[k] = FCMAP[k] || []).push({ desc: f.description, category: f.category, valor: Number(f.amount), n: f.installment_current, total: f.installment_total, tipo: f.source_file, dna: (f.raw || {}).dna_match || null });
     });
     const calcMelhor = (accId, bill, valor) => {
       const lst = FCMAP[accId + '|' + bill] || [];
@@ -19103,11 +19103,21 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
     // bate no centavo com o previsto. Se o NOME bate com uma previsão da mesma conta e do mesmo mês, ela é a candidata
     // — é o nome que elege, não o valor (regra de 10/09 continua: valor sozinho não elege).
     const normN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s*\(\d{1,2}\/\d{1,2}\)\s*$/, '').trim().toLowerCase();
-    const calcNome = (accId, bill, nomes, valor) => {
+    const calcNome = (accId, bill, nomes, valor, rawTxt) => {
       const lst = FCMAP[accId + '|' + bill] || [];
       const alvos = nomes.map(normN).filter(Boolean);
       if (!alvos.length) return null;
-      const cands = lst.filter(f => alvos.includes(normN(f.desc))).sort((a, b) => Math.abs(a.valor - valor) - Math.abs(b.valor - valor));
+      const porValor = (a, b) => Math.abs(a.valor - valor) - Math.abs(b.valor - valor);
+      // nome igual primeiro; senão o nome-base sem os parênteses ("Cabesp (novembro/26)" ↔ "Cabesp")
+      const baseN = s => normN(s).replace(/\s*\(.*\)\s*$/, '').trim();
+      const bases = alvos.map(baseN).filter(Boolean);
+      let cands = lst.filter(f => alvos.includes(normN(f.desc))).sort(porValor);
+      if (!cands.length) cands = lst.filter(f => !(f.total > 1) && bases.includes(baseN(f.desc))).sort(porValor);
+      // nome do banco casa com o padrão da recorrência (ex.: "CAIXA BENEF…" → Cabesp), valor até ±50%
+      if (!cands.length && rawTxt) cands = lst.filter(f => f.dna && Math.abs(f.valor) > 0
+          && Math.abs(valor) >= Math.abs(f.valor) * 0.5 && Math.abs(valor) <= Math.abs(f.valor) * 1.5
+          && String(f.dna).split('|').some(p => { try { return new RegExp('^' + p.replace(/[.+?^${}()[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i').test(rawTxt); } catch (_e) { return false; } }))
+        .sort(porValor);
       const f = cands[0];
       return f ? { previsto: f.desc, previsto_valor: f.valor, diferenca: Math.round(Math.abs(f.valor - valor) * 100) / 100, f, porNome: true } : null;
     };
@@ -19124,7 +19134,7 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         _inv: (ev && ev.investigacao) || null, // pistas já pesquisadas ficam guardadas na linha
       };
       if ((!ev || ev.previsto == null) && r.account_id && bill) o.evCalc = calcMelhor(r.account_id, bill, valor);
-      if (r.account_id && bill) o.evNome = calcNome(r.account_id, bill, [r.descricao, ev && ev.previsto], valor);
+      if (r.account_id && bill) o.evNome = calcNome(r.account_id, bill, [r.descricao, ev && ev.previsto], valor, String(r.raw || '').split(' · ')[0]);
       return o;
     });
     const contas = (inb.data || []).map(it => {
@@ -19142,8 +19152,8 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         parcela: mParc ? (mParc[2] + '/' + mParc[3]) : null, flag: (it.raw && it.raw.flag) || null, ev: (it.raw && it.raw.evidencia) || null, tx_id: null, pd: it.date, it,
         account_id: it.account_id, bill: it.date.slice(0, 7), vinculo: null,
         evCalc: calcMelhor(it.account_id, it.date.slice(0, 7), valor)
-          || calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor),
-        evNome: calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor),
+          || calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor, it.description_raw || ''),
+        evNome: calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor, it.description_raw || ''),
         _inv: (it.raw && it.raw.investigacao) || null,
       };
     });
@@ -19199,10 +19209,14 @@ function renderReview() {
     // regra 10/09 (endurecida): a coluna "o que eu previa" SÓ mostra candidato com sinal real
     // (nome/parcela/data). Valor parecido sozinho não aparece — nem do sync, nem do evCalc.
     const temSinalCol = Array.isArray(ev0.sinais) && ev0.sinais.length > 0 && !ev0.so_valor;
-    const ev = (ev0.previsto != null && temSinalCol) ? ev0 : {};
-    const ehNovo = !!ev0.gasto_novo;
+    // 07/12: a linha já chega VINCULADA à previsão de mesmo nome (Enel é Enel, mesmo com valor diferente)
+    const cand0 = cfCand(r);
+    const ev = cand0
+      ? { previsto: cand0.desc, previsto_valor: cand0.valor, diferenca: Math.round(Math.abs(cand0.valor - r.valor) * 100) / 100 }
+      : ((ev0.previsto != null && temSinalCol) ? ev0 : {});
+    const ehNovo = !cand0 && !!ev0.gasto_novo;
     const temPrev = !ehNovo && ev.previsto != null;
-    const naoConf = temPrev && (ev0.previsto == null || r.flag === 'duvida'); // candidato sem confirmação — cinza
+    const naoConf = !cand0 && temPrev && (ev0.previsto == null || r.flag === 'duvida'); // candidato sem confirmação — cinza
     const prevCell = temPrev
       ? '<div style="font-weight:600;font-size:12px' + (naoConf ? ';color:#a89eb8' : '') + '">' + cfEsc(ev.previsto) + '</div>'
         + (typeof ev.previsto_valor === 'number' ? '<div style="font-size:11px;color:#a89eb8">' + cfBR(ev.previsto_valor) + (naoConf ? ' · não confirmado' : '') + '</div>' : '')
