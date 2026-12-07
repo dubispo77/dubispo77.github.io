@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T13:16:19-03:00">
+<meta name="hub-build" content="2026-12-07T13:20:04-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1292,13 +1292,14 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 /* Peça que RECOMEÇA depois de uma quebra: repete o nome, sem risquinho. */
 .calM-ev.calM-ev-span-retoma{margin-left:0;width:calc(100% + 9px);}
 .calM-ev.calM-ev-span-start:hover,.calM-ev.calM-ev-span-end:hover,.calM-ev.calM-ev-span-retoma:hover{width:calc(100% + 9px);}
-/* O nome atravessa o limite da célula em vez de virar "...". */
+/* O nome fica DENTRO da célula (pedido do Eduardo, 07/12): atravessar o limite
+   invadia o dia seguinte. Se não couber, corta com reticências — e ele reaparece
+   inteiro na próxima quebra, além de estar na ficha ao clicar. */
 .calM-ev.calM-ev-span .ti,.calM-ev.calM-ev-span .hr{display:none;}
-.calM-ev.calM-ev-span-rot{z-index:4;}
-.calM-ev.calM-ev-span-rot .calM-ev-in{overflow:visible;}
+.calM-ev.calM-ev-span-rot .calM-ev-in{overflow:hidden;}
 .calM-ev.calM-ev-span-rot .ti{
-  display:inline; position:relative; z-index:5;
-  white-space:nowrap !important; overflow:visible; text-overflow:clip; animation:none !important;
+  display:block; min-width:0;
+  white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; animation:none !important;
 }
 /* Faixa não é tarefa: sem selo de atrasado, sem check, sem ações, sem setinha. */
 .calM-ev.calM-ev-span .badge-overdue,
