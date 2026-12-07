@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T12:18:06-03:00">
+<meta name="hub-build" content="2026-12-07T12:24:15-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19099,6 +19099,18 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       for (const f of lst) { const d = Math.abs(f.valor - valor); if (d <= tol && (!best || d < best.d)) best = { f, d }; }
       return best ? { previsto: best.f.desc, previsto_valor: best.f.valor, diferenca: Math.round(best.d * 100) / 100, f: best.f } : null;
     };
+    // 07/12 ("pq você não vinculou a Enel que estava planejada?"): conta de valor variável (luz, água, gás…) nunca
+    // bate no centavo com o previsto. Se o NOME bate com uma previsão da mesma conta e do mesmo mês, ela é a candidata
+    // — é o nome que elege, não o valor (regra de 10/09 continua: valor sozinho não elege).
+    const normN = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s*\(\d{1,2}\/\d{1,2}\)\s*$/, '').trim().toLowerCase();
+    const calcNome = (accId, bill, nomes, valor) => {
+      const lst = FCMAP[accId + '|' + bill] || [];
+      const alvos = nomes.map(normN).filter(Boolean);
+      if (!alvos.length) return null;
+      const cands = lst.filter(f => alvos.includes(normN(f.desc))).sort((a, b) => Math.abs(a.valor - valor) - Math.abs(b.valor - valor));
+      const f = cands[0];
+      return f ? { previsto: f.desc, previsto_valor: f.valor, diferenca: Math.round(Math.abs(f.valor - valor) * 100) / 100, f, porNome: true } : null;
+    };
     const cards = (rev.data || []).map(r => {
       const bill = (r.tx_payload && r.tx_payload.raw && r.tx_payload.raw.bill) || null;
       const valor = parseFloat(r.valor);
@@ -19112,6 +19124,7 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         _inv: (ev && ev.investigacao) || null, // pistas já pesquisadas ficam guardadas na linha
       };
       if ((!ev || ev.previsto == null) && r.account_id && bill) o.evCalc = calcMelhor(r.account_id, bill, valor);
+      if (r.account_id && bill) o.evNome = calcNome(r.account_id, bill, [r.descricao, ev && ev.previsto], valor);
       return o;
     });
     const contas = (inb.data || []).map(it => {
@@ -19128,7 +19141,9 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         // v36 (18/09): o sync grava em raw.evidencia o que achou no histórico da conta ("Salgado Alesp · 3×")
         parcela: mParc ? (mParc[2] + '/' + mParc[3]) : null, flag: (it.raw && it.raw.flag) || null, ev: (it.raw && it.raw.evidencia) || null, tx_id: null, pd: it.date, it,
         account_id: it.account_id, bill: it.date.slice(0, 7), vinculo: null,
-        evCalc: calcMelhor(it.account_id, it.date.slice(0, 7), valor),
+        evCalc: calcMelhor(it.account_id, it.date.slice(0, 7), valor)
+          || calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor),
+        evNome: calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor),
         _inv: (it.raw && it.raw.investigacao) || null,
       };
     });
@@ -19426,6 +19441,13 @@ function cfCand(r) {
   const ev = r.ev || {};
   const temSinal = Array.isArray(ev.sinais) && ev.sinais.length > 0 && !ev.so_valor && !ev.gasto_novo;
   if (temSinal && ev.previsto != null && typeof ev.previsto_valor === 'number') return { desc: ev.previsto, valor: ev.previsto_valor, n: null, total: null, tipo: null, category: null, origem: 'motor' };
+  // 07/12: nome bate com previsão do mesmo mês (conta variável tipo Enel) → candidata, salvo se o Eduardo já
+  // confirmou que é gasto novo
+  const confirmouNovo = Array.isArray(ev.sinais) && ev.sinais.some(s => /confirmado pelo Eduardo/i.test(String(s)));
+  if (r.evNome && !confirmouNovo) {
+    const f = r.evNome.f;
+    return { desc: f.desc, valor: f.valor, n: f.n || null, total: f.total || null, tipo: f.tipo || null, category: f.category || null, origem: 'calc' };
+  }
   return null;
 }
 function cfMesLabel(bill, off) {
