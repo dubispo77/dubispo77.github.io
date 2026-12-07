@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T12:35:58-03:00">
+<meta name="hub-build" content="2026-12-07T12:53:31-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1258,41 +1258,45 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .hub-serie-btn.prim { background: var(--accent,#5b4fcf); color: #fff; }
 .hub-serie-btn.cancel { border-color: transparent; color: var(--text-faint,#888); font-weight: 600; padding: 8px; }
 .calM-ev .bd.gc { opacity: .75; font-size: 8px; vertical-align: 1px; }
-/* ── Eventos multi-dia: faixa única atravessando os dias (07/12) ──
-   A célula tem 8px de padding + 1px de borda: sangrando 9px de cada lado as peças
-   se encostam e viram uma barra só. Sem borda lateral e sem arredondamento no
-   meio — foi a falta disso que fez a primeira versão virar quatro chips soltos.
-   A cor forte da categoria fica SÓ na ponta de início, marcando onde começa. */
+/* Eventos multi-dia (span): visual de faixa atravessando dias */
 .calM-ev.calM-ev-span {
-  height: 24px; min-height: 24px; line-height: 24px;
-  margin-left: -9px; margin-right: -9px; width: calc(100% + 18px);
-  padding: 0 9px; border-radius: 0; border-left-width: 0; border-right: 0;
-  overflow: hidden; position: relative; z-index: 1;
-}
-/* A faixa não estica no hover; esticar quebraria a barra ao meio. */
-.calM-ev.calM-ev-span:hover, .calM-ev.calM-ev-span.show-actions {
-  width: calc(100% + 18px); padding-right: 9px;
+  border-radius: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+  position: relative;
+  margin-left: -3px;
+  margin-right: -3px;
+  border-left: 0;
+  border-right: 0;
 }
 .calM-ev.calM-ev-span-start {
-  margin-left: 0; width: calc(100% + 9px);
-  border-radius: 6px 0 0 6px;
-  border-left-width: 4px; border-left-style: solid; /* cor vem da categoria */
-  padding-left: 7px;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  margin-left: 0;
 }
-.calM-ev.calM-ev-span-start:hover, .calM-ev.calM-ev-span-start.show-actions { width: calc(100% + 9px); }
-.calM-ev.calM-ev-span-end { margin-right: 0; width: calc(100% + 9px); border-radius: 0 6px 6px 0; }
-.calM-ev.calM-ev-span-end:hover, .calM-ev.calM-ev-span-end.show-actions { width: calc(100% + 9px); }
-.calM-ev.calM-ev-span-start.calM-ev-span-end { border-radius: 6px; }
-/* Peça que RECOMEÇA depois de uma quebra: repete o nome, sem o risquinho escuro. */
-.calM-ev.calM-ev-span-retoma { margin-left: 0; width: calc(100% + 9px); border-radius: 0; }
-.calM-ev.calM-ev-span-retoma:hover, .calM-ev.calM-ev-span-retoma.show-actions { width: calc(100% + 9px); }
-/* Nome só nas peças rotuladas — e ele ATRAVESSA o limite da célula em vez de ser
-   cortado, passando por cima das peças seguintes. */
-.calM-ev.calM-ev-span .calM-ev-in { height: 24px; }
-.calM-ev.calM-ev-span .ti, .calM-ev.calM-ev-span .hr { display: none; }
-.calM-ev.calM-ev-span-rot { overflow: visible; z-index: 4; }
-.calM-ev.calM-ev-span-rot .ti { display: inline; position: relative; z-index: 5; white-space: nowrap; }
-.calM-ev.calM-ev-span .eb-actions { display: none; }
+.calM-ev.calM-ev-span-end {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  margin-right: 0;
+}
+.calM-ev.calM-ev-span-mid::before,
+.calM-ev.calM-ev-span-end::before {
+  /* Esconde título no meio/fim — só na faixa start aparece */
+  content: '';
+  position: absolute; inset: 0;
+  background: inherit;
+}
+.calM-ev.calM-ev-span-mid .ti,
+.calM-ev.calM-ev-span-end .ti,
+.calM-ev.calM-ev-span-mid .hr,
+.calM-ev.calM-ev-span-end .hr {
+  visibility: hidden;
+}
+.calM-ev.calM-ev-span-end::after {
+  content: '▸';
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; color: rgba(0,0,0,0.4); z-index: 1;
+}
 .badge-gcal {
   position: absolute; top: 4px; right: 6px;
   font-size: 11px; opacity: 0.6; pointer-events: none;
@@ -11444,40 +11448,19 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     };
   }
   // Item multi-dia: tem date_end no dia seguinte+ ao date_start (ignora hora)
-  // ── Multi-dia (07/12) ───────────────────────────────────────────────────────
-  // A armadilha que derrubou a primeira tentativa: em evento de DIA INTEIRO o
-  // Google manda o fim EXCLUSIVO. Toda conta do mês (Aluguel, MEI, Nubank) chega
-  // com date_end = dia seguinte; tratar isso como multi-dia virava boleto de 2 dias.
-  // Por isso: dia inteiro só é faixa com 2+ dias de diferença, e o último dia
-  // pintado é o fim MENOS UM. Evento com hora só é faixa se durar 24h ou mais —
-  // assim jogo que começa 22h30 e acaba 00h30 fica só no dia em que começou.
-  function spanLimites(item) {
-    const raw = item.raw;
-    if (!raw || !raw.date_end) return null;
-    const ini = new Date(raw.date_start); ini.setHours(0,0,0,0);
-    const fimRaw = new Date(raw.date_end);
-    let fim;
-    if (raw.has_time) {
-      if (fimRaw.getTime() - new Date(raw.date_start).getTime() < 86400000) return null;
-      fim = new Date(fimRaw); fim.setHours(0,0,0,0);
-    } else {
-      fim = new Date(fimRaw); fim.setHours(0,0,0,0);
-      fim.setDate(fim.getDate() - 1);
-    }
-    return fim > ini ? { ini, fim } : null;
-  }
-  function itemEhMultiDia(item) { return !!spanLimites(item); }
   function itemSpansDay(item, target) {
-    const lim = spanLimites(item);
-    if (!lim) return false;
+    const raw = item.raw;
+    if (!raw?.date_end) return false;
+    const start = new Date(raw.date_start); start.setHours(0,0,0,0);
+    const end = new Date(raw.date_end); end.setHours(0,0,0,0);
+    if (end <= start) return false; // mesmo dia ou inválido
     const t = new Date(target); t.setHours(0,0,0,0);
-    if (t.getTime() === lim.ini.getTime()) return false; // o início entra como direct
-    return t > lim.ini && t <= lim.fim;
+    if (t.getTime() === start.getTime()) return false; // já incluído como direct
+    return t > start && t <= end;
   }
   function makeSpanOccurrence(parent, target) {
     const targetYmd = ymd(target);
-    const lim = spanLimites(parent);
-    const endYmd = lim ? ymd(lim.fim) : null;
+    const endYmd = parent.raw?.date_end ? ymd(new Date(parent.raw.date_end)) : null;
     return {
       ...parent,
       id: `${parent.id}#span-${targetYmd}`,
@@ -11487,7 +11470,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       span_position: targetYmd === endYmd ? 'end' : 'mid',
     };
   }
-  function itemsForDate(d, opts) {
+  function itemsForDate(d) {
     const t = ymd(d);
     const passArea = i => {
       const a = i.raw && i.raw.area;
@@ -11495,18 +11478,11 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       if (!areaFilter) return !(window.HUB_AREAS_FORA_DA_GERAL || []).includes(a);
       return a === areaFilter && !window.hubEhJogoSoDoGoogle(i.raw);
     };
-    // comSpans: só o calendário do mês pede faixa. A lista do celular e as contagens
-    // continuam vendo o item uma vez só, no dia em que começa.
-    const comSpans = !!(opts && (opts.comSpans || opts.somenteSpans));
-    let direct = itemsCache.filter(i => i.date === t && passArea(i));
-    if (comSpans) {
-      direct = direct.map(i => itemEhMultiDia(i) ? { ...i, is_span: true, span_position: 'start' } : i);
-    }
-    if (opts && opts.somenteSpans) direct = direct.filter(i => i.is_span);
-    const spans = comSpans
-      ? itemsCache.filter(i => passArea(i) && itemSpansDay(i, d)).map(i => makeSpanOccurrence(i, d))
-      : [];
-    return sortItemsForDay([...direct, ...spans]);
+    const direct = itemsCache.filter(i => i.date === t && passArea(i));
+    // 21/09: recorrência é materializada no banco (serie_id) — nada de ocorrência virtual.
+    const recurring = [];
+    // Regra Eduardo: sem multi-dia. Não geramos mais "spans" — item aparece só no dia de início.
+    return sortItemsForDay([...direct, ...recurring]);
   }
   function escHtml(s) { return (s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -11726,27 +11702,11 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         ? d.getDate() === new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
         : d.getDate() === lastOfMonth.getDate());
       // Items: todos os dias quando chrono, só do mês ativo quando normal.
-      // Dias "de fora" (do mês vizinho) não mostram compromissos, mas MOSTRAM a faixa:
-      // sem isso a barra nasce cortada na virada de mês e vira pedaço órfão.
-      const items = isOut
-        ? itemsForDate(d, { somenteSpans: true })
-        : itemsForDate(d, { comSpans: true });
-      // Rótulo da faixa: no início de verdade e sempre que a barra RECOMEÇA —
-      // primeira coluna da semana ou primeira célula do bloco do mês.
-      const _col = i % 7;
-      items.forEach(it => {
-        if (!it.is_span) return;
-        it.span_rotulo = it.span_position === 'start' || _col === 0 || i === 0;
-        it.span_retoma = it.span_rotulo && it.span_position !== 'start';
-      });
+      const items = isOut ? [] : itemsForDate(d);
       const visible = items.slice(0, 5);
       const extra = items.length - visible.length;
       const cardHtml = (it) => {
-        const spanClass = it.is_span
-          ? ` calM-ev-span calM-ev-span-${it.span_position || 'mid'}`
-            + (it.span_rotulo ? ' calM-ev-span-rot' : '')
-            + (it.span_retoma ? ' calM-ev-span-retoma' : '')
-          : '';
+        const spanClass = it.is_span ? ` calM-ev-span calM-ev-span-${it.span_position || 'mid'}` : '';
         const klass = `calM-ev event-block proj-${it.project}${it.hr ? ' has-hr' : ''}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}${(window.hubSoLeitura && window.hubSoLeitura(it.raw || it)) ? ' so-leitura' : ''}${spanClass}`;
         const badges = [
           it.is_done ? '<span class="bd dn">✓</span>' : '',
