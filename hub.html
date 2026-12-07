@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-07T13:20:04-03:00">
+<meta name="hub-build" content="2026-12-07T13:27:50-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1281,17 +1281,24 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .calM-ev.calM-ev-span:hover .calM-ev-in,.calM-ev.calM-ev-span.show-actions .calM-ev-in{
   max-height:24px; padding-right:9px; box-shadow:none !important;
 }
-/* Ponta de início: a única com risquinho escuro e canto arredondado. */
-.calM-ev.calM-ev-span-start{margin-left:0;width:calc(100% + 9px);}
-.calM-ev.calM-ev-span-start .calM-ev-in{
-  border-left:4px solid; border-color:inherit; border-radius:6px 0 0 6px; left:-4px; padding-left:7px;
+/* Pontas (07/12 — "não deve entrar no cinza"): a barra arredonda e encosta na
+   borda da célula sempre que o dia vizinho não continua a faixa — fim do evento,
+   virada de semana, ou dia do mês vizinho (cinza). Quem decide isso é o JS, que
+   olha a célula anterior e a seguinte; aqui é só desenho. */
+.calM-ev.calM-ev-span-cape{margin-left:0;width:calc(100% + 9px);}
+.calM-ev.calM-ev-span-cape .calM-ev-in{border-radius:6px 0 0 6px;}
+.calM-ev.calM-ev-span-capd{margin-right:0;width:calc(100% + 9px);}
+.calM-ev.calM-ev-span-capd .calM-ev-in{border-radius:0 6px 6px 0;}
+.calM-ev.calM-ev-span-cape.calM-ev-span-capd{width:100%;}
+.calM-ev.calM-ev-span-cape.calM-ev-span-capd .calM-ev-in{border-radius:6px;}
+/* Risquinho escuro: SÓ no início de verdade do evento, nunca numa retomada. */
+.calM-ev.calM-ev-span-ini .calM-ev-in{
+  border-left:4px solid; border-color:inherit; left:-4px; padding-left:7px;
 }
-.calM-ev.calM-ev-span-end{margin-right:0;width:calc(100% + 9px);}
-.calM-ev.calM-ev-span-end .calM-ev-in{border-radius:0 6px 6px 0;}
-.calM-ev.calM-ev-span-start.calM-ev-span-end .calM-ev-in{border-radius:6px;}
-/* Peça que RECOMEÇA depois de uma quebra: repete o nome, sem risquinho. */
-.calM-ev.calM-ev-span-retoma{margin-left:0;width:calc(100% + 9px);}
-.calM-ev.calM-ev-span-start:hover,.calM-ev.calM-ev-span-end:hover,.calM-ev.calM-ev-span-retoma:hover{width:calc(100% + 9px);}
+.calM-ev.calM-ev-span-cape:hover,.calM-ev.calM-ev-span-cape.show-actions,
+.calM-ev.calM-ev-span-capd:hover,.calM-ev.calM-ev-span-capd.show-actions{width:calc(100% + 9px);}
+.calM-ev.calM-ev-span-cape.calM-ev-span-capd:hover,
+.calM-ev.calM-ev-span-cape.calM-ev-span-capd.show-actions{width:100%;}
 /* O nome fica DENTRO da célula (pedido do Eduardo, 07/12): atravessar o limite
    invadia o dia seguinte. Se não couber, corta com reticências — e ele reaparece
    inteiro na próxima quebra, além de estar na ficha ao clicar. */
@@ -1305,8 +1312,7 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .calM-ev.calM-ev-span .badge-overdue,
 .calM-ev.calM-ev-span .eb-actions,
 .calM-ev.calM-ev-span .bd.dn{display:none !important;}
-.calM-ev.calM-ev-span-end::after{content:none !important;}
-.calM-ev.calM-ev-span-mid::before,.calM-ev.calM-ev-span-end::before{content:none !important;}
+.calM-ev.calM-ev-span::after,.calM-ev.calM-ev-span::before{content:none !important;}
 .badge-gcal {
   position: absolute; top: 4px; right: 6px;
   font-size: 11px; opacity: 0.6; pointer-events: none;
@@ -11726,6 +11732,19 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       totalCells = linesNeeded * 7;
     }
 
+    // 07/12 — a faixa não entra nos dias cinza (do mês vizinho). Como as pontas
+    // dependem de o dia vizinho mostrar ou não a barra, faço um pré-passe dizendo
+    // em que células cada faixa aparece; o laço de baixo usa isso pra arredondar.
+    const chaveFaixa = it => it.span_parent_id || it.id;
+    const faixasPorCelula = [];
+    for (let i = 0; i < totalCells; i++) {
+      const dd = new Date(gridStart);
+      dd.setDate(gridStart.getDate() + i);
+      const fora = opts.chrono ? false : dd.getMonth() !== month;
+      faixasPorCelula.push(fora ? new Set()
+        : new Set(itemsForDate(dd, { comSpans: true }).filter(x => x.is_span).map(chaveFaixa)));
+    }
+
     let cells = '';
     for (let i = 0; i < totalCells; i++) {
       const d = new Date(gridStart);
@@ -11740,33 +11759,36 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         ? d.getDate() === new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
         : d.getDate() === lastOfMonth.getDate());
       // Items: todos os dias quando chrono, só do mês ativo quando normal.
-      // Dia "de fora" (do mês vizinho) não mostra compromisso, mas MOSTRA a faixa:
-      // sem isso a barra nasce cortada na virada de mês e vira pedaço órfão.
-      const items = isOut
-        ? itemsForDate(d, { somenteSpans: true })
-        : itemsForDate(d, { comSpans: true });
-      // Rótulo: no início de verdade e sempre que a barra RECOMEÇA — primeira
-      // coluna da semana ou primeira célula do bloco do mês.
+      const items = isOut ? [] : itemsForDate(d, { comSpans: true });
       const _col = i % 7;
       items.forEach(it => {
         if (!it.is_span) return;
         // Faixa NÃO é tarefa. Herdando "atrasado" ela ganhava a borda vermelha de
         // 4px (com !important) em cada pedaço — eram os riscos vermelhos entre os
-        // dias. Herdando "concluído"/"passado" ela desbotava. Aqui some tudo isso:
-        // o pedaço é só barra, e o estado continua valendo no card do dia de início.
+        // dias. Herdando "concluído"/"passado" ela desbotava. O estado continua
+        // valendo no card do dia de início.
         it.is_overdue = false;
         it.is_done = false;
         it.is_past = false;
-        it.span_rotulo = it.span_position === 'start' || _col === 0 || i === 0;
-        it.span_retoma = it.span_rotulo && it.span_position !== 'start';
+        const k = chaveFaixa(it);
+        const ant  = _col === 0 ? null : faixasPorCelula[i - 1];
+        const prox = _col === 6 ? null : faixasPorCelula[i + 1];
+        // Ponta arredondada sempre que o vizinho não continua a barra — fim da
+        // série, virada de semana, ou dia cinza do mês vizinho.
+        it.span_cap_e = it.span_position === 'start' || !ant  || !ant.has(k);
+        it.span_cap_d = it.span_position === 'end'   || !prox || !prox.has(k);
+        it.span_ini = it.span_position === 'start';   // risquinho escuro só aqui
+        it.span_rotulo = it.span_cap_e;                // nome em toda ponta que abre
       });
       const visible = items.slice(0, 5);
       const extra = items.length - visible.length;
       const cardHtml = (it) => {
         const spanClass = it.is_span
-          ? ` calM-ev-span calM-ev-span-${it.span_position || 'mid'}`
+          ? ' calM-ev-span'
+            + (it.span_cap_e ? ' calM-ev-span-cape' : '')
+            + (it.span_cap_d ? ' calM-ev-span-capd' : '')
+            + (it.span_ini ? ' calM-ev-span-ini' : '')
             + (it.span_rotulo ? ' calM-ev-span-rot' : '')
-            + (it.span_retoma ? ' calM-ev-span-retoma' : '')
           : '';
         const klass = `calM-ev event-block proj-${it.project}${it.hr ? ' has-hr' : ''}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}${(window.hubSoLeitura && window.hubSoLeitura(it.raw || it)) ? ' so-leitura' : ''}${spanClass}`;
         const badges = [
