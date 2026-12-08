@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-08T13:32:50-03:00">
+<meta name="hub-build" content="2026-12-08T13:33:38-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -4229,6 +4229,11 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
           .funil-cb-news { background:#d8eef0; color:#1a6b73; }
           .funil-cb-ag { background:#fde2e9; color:#b3306b; }
           .funil-tel { white-space:nowrap; color:var(--text-dim); font-size:12px; }
+          .elt-st { font-family:inherit; font-size:11px; font-weight:700; padding:4px 6px; border-radius:6px;
+            border:1px solid var(--border); background:#fff; color:#b0b4bb; cursor:pointer; max-width:112px; }
+          .elt-st-olho { background:#fdf3d8; color:#8a6400; border-color:#e8d49a; }
+          .elt-st-sem  { background:#eef0f3; color:#5f6672; border-color:#d6dae0; }
+          .elt-st-neg  { background:#fdecea; color:#c0392b; border-color:#eecfcb; }
           a.funil-ig { color:#2c5aa0; text-decoration:none; font-weight:600; font-size:12px; }
           a.funil-ig:hover { text-decoration:underline; }
           tr.funil-sent td { background:#e9f6ee !important; }
@@ -4349,6 +4354,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
                 <th>Mandato</th>
                 <th style="text-align:right">Votos</th>
                 <th>Instagram</th>
+                <th style="text-align:center">Situação</th>
                 <th style="text-align:center">Mensagem<br>Instagram</th>
                 <th style="text-align:center">Resposta<br>Instagram</th>
                 <th>Telefone do gabinete</th>
@@ -4362,7 +4368,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
                 <th>Notas</th>
               </tr>
             </thead>
-            <tbody id="eltTbody"><tr><td colspan="15" style="padding:24px;text-align:center;color:var(--text-dim)">⏳ Carregando...</td></tr></tbody>
+            <tbody id="eltTbody"><tr><td colspan="16" style="padding:24px;text-align:center;color:var(--text-dim)">⏳ Carregando...</td></tr></tbody>
           </table>
         </div>
         <div id="eltPop"><img alt=""><div class="ep-nm"></div><div class="ep-l"></div></div>
@@ -16692,6 +16698,22 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       '</div></div>';
   }
 
+  // Situação do contato (08/12) — como está a conversa com o gabinete, independente
+  // de já ter mandado mensagem: de olho, sem resposta ou porta fechada.
+  const STATUS = [
+    { v: '', t: '—', c: '' },
+    { v: 'olho', t: 'Ficar de olho', c: 'elt-st-olho' },
+    { v: 'sem', t: 'Sem resposta', c: 'elt-st-sem' },
+    { v: 'neg', t: 'Negativa', c: 'elt-st-neg' },
+  ];
+  function statusCell(r) {
+    const atual = r.status_ig || '';
+    const cls = (STATUS.find(o => o.v === atual) || STATUS[0]).c;
+    return '<select class="elt-st ' + cls + '" data-f="status_ig">' +
+      STATUS.map(o => '<option value="' + o.v + '"' + (o.v === atual ? ' selected' : '') + '>' + o.t + '</option>').join('') +
+      '</select>';
+  }
+
   function render() {
     const tb = $('eltTbody');
     if (!tb || !rows) return;
@@ -16721,6 +16743,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         '<td>' + mandatoCell(r) + '</td>' +
         '<td class="elt-votos">' + fmtN(r.votos) + '</td>' +
         '<td>' + (r.instagram ? '<a class="funil-ig" href="https://instagram.com/' + esc(r.instagram) + '" target="_blank" rel="noopener">@' + esc(r.instagram) + '</a>' : '<span class="funil-tel">—</span>') + '</td>' +
+        '<td style="text-align:center">' + statusCell(r) + '</td>' +
         '<td style="text-align:center"><button class="' + tgClass(r.msg_ig) + '" data-f="msg_ig">' + tgText(r.msg_ig) + '</button></td>' +
         '<td style="text-align:center"><button class="' + tgClass(r.resp_ig) + '" data-f="resp_ig">' + tgText(r.resp_ig) + '</button></td>' +
         '<td><input class="funil-txt" data-f="telefone" value="' + esc(r.telefone) + '" placeholder="' + (r.mandato === 'Reeleito' ? '' : 'em 2027') + '"></td>' +
@@ -16744,6 +16767,15 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
           r[f] = CYCLE[(CYCLE.indexOf(r[f]) + 1) % CYCLE.length];
           save(r.id, { [f]: r[f] });
           render(); renderStats();
+        });
+      });
+      tr.querySelectorAll('select[data-f]').forEach(el => {
+        el.addEventListener('change', () => {
+          const f = el.dataset.f;
+          r[f] = el.value;
+          save(r.id, { [f]: el.value });
+          const o = STATUS.find(x => x.v === el.value) || STATUS[0];
+          el.className = 'elt-st ' + o.c;
         });
       });
       tr.querySelectorAll('input[data-f], textarea[data-f]').forEach(el => {
