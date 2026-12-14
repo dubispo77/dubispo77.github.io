@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T12:09:45-03:00">
+<meta name="hub-build" content="2026-12-14T15:20:34-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -2003,7 +2003,9 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .tdm.somente-leitura .tdm-foot { justify-content: flex-start; background: #fafafb; }
 .tdm.somente-leitura .tdm-selo-leitura { color: #6b7280; background: #f3f4f6; border-color: #e5e7eb; }
 .tdm-foot { padding: 12px 22px; border-top: 0.5px solid #f3f4f6; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex-shrink: 0; background: #fafafb; }
-.tdm-btn { padding: 8px 16px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; border: 0.5px solid #c8c8cc; background: #fff; color: #374151; }
+.tdm-btn { padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; border: 0.5px solid #c8c8cc; background: #fff; color: #374151; display: inline-flex; align-items: center; gap: 6px; }
+.tdm-btn-ico { display: inline-flex; flex: 0 0 auto; }
+.tdm-btn-ico svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .tdm-btn:hover { background: #f3f4f6; }
 .tdm-btn.tdm-btn-primary { background: #7c3aed; color: #fff; border-color: #7c3aed; }
 .tdm-btn.tdm-btn-primary:hover { background: #6d28d9; border-color: #6d28d9; }
@@ -13566,10 +13568,10 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     <div class="tdm-body" id="tdmBody"></div>
     <div class="tdm-foot">
       <span class="tdm-selo-leitura">🔒 Só leitura — agenda de outra pessoa</span>
-      <button class="tdm-btn tdm-btn-danger" id="tdmDelete" type="button">Apagar</button>
-      <button class="tdm-btn tdm-btn-feito" id="tdmDone" type="button">Concluir</button>
-      <button class="tdm-btn" id="tdmEdit" type="button">Editar</button>
-      <button class="tdm-btn tdm-btn-primary" id="tdmSave" type="button" style="display:none">Salvar</button>
+      <button class="tdm-btn tdm-btn-danger" id="tdmDelete" type="button"><span class="tdm-btn-ico"><svg viewBox="0 0 16 16"><path d="M3 4.5 H 13"/><path d="M6.5 4.5 V 3 h 3 v 1.5"/><path d="M4.5 4.5 L 5 13.5 h 6 L 11.5 4.5"/></svg></span><span class="tdm-btn-tx">Apagar</span></button>
+      <button class="tdm-btn tdm-btn-feito" id="tdmDone" type="button"><span class="tdm-btn-ico"><svg viewBox="0 0 16 16"><path d="M3 8 L 7 12 L 13 4"/></svg></span><span class="tdm-btn-tx">Marcar como feito</span></button>
+      <button class="tdm-btn" id="tdmEdit" type="button"><span class="tdm-btn-ico"><svg viewBox="0 0 16 16"><path d="M11.5 2.5 L 13.5 4.5 L 5.5 12.5 L 3 13 L 3.5 10.5 Z"/></svg></span><span class="tdm-btn-tx">Editar</span></button>
+      <button class="tdm-btn tdm-btn-primary" id="tdmSave" type="button" style="display:none"><span class="tdm-btn-ico"><svg viewBox="0 0 16 16"><path d="M3 2.5 h 8 L 13.5 5 v 8.5 h -11 Z"/><path d="M5.5 2.5 v 4 h 5 v -4"/><path d="M5 9.5 h 6 v 4 h -6 Z"/></svg></span><span class="tdm-btn-tx">Salvar</span></button>
     </div>
   </div>
 </div>
@@ -14472,7 +14474,13 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     // Rótulo do botão de concluir depende do estado atual do item.
     if (btnDone) {
       const feito = item.status === 'done';
-      btnDone.textContent = feito ? 'Reabrir' : 'Concluir';
+      // 14/12 — "Concluir" sozinho era lido como "salvar/terminar". Com o ✓ ao lado
+      // e o rótulo "Marcar como feito" não sobra dúvida do que o botão faz.
+      const _tx = btnDone.querySelector('.tdm-btn-tx');
+      const _ic = btnDone.querySelector('.tdm-btn-ico');
+      if (_tx) _tx.textContent = feito ? 'Reabrir' : 'Marcar como feito';
+      else btnDone.textContent = feito ? 'Reabrir' : 'Marcar como feito';
+      if (_ic) _ic.innerHTML = feito ? '<svg viewBox="0 0 16 16"><path d="M5 4 L 2 7 L 5 10"/><path d="M2 7 H 10 a 4 4 0 0 1 0 8 H 8"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M3 8 L 7 12 L 13 4"/></svg>';
       btnDone.classList.toggle('desfeito', feito);
     }
     const serieEl = document.getElementById('tdmSerie');
