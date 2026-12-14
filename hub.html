@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T11:49:55-03:00">
+<meta name="hub-build" content="2026-12-14T11:56:36-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11621,7 +11621,16 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     // Jogo que ele NARRA (Brasileirão Play) continua virando "concluído" sozinho;
     // jogo que ele só acompanha não é tarefa pra concluir — só passa.
     const santosAutoDone = itIsSantos && !ehEspelho && endMs > 0 && endMs < now;
-    const isDone = it.status === 'done' || santosAutoDone;
+    // 14/12 — compromisso criado no Google que já passou entra como concluído
+    // sozinho. Ele não é tarefa do hub pra marcar à mão: aconteceu e acabou, e
+    // ficar pendente/atrasado pra sempre só suja a agenda. Dia inteiro sem data
+    // de fim só vence depois que o dia acaba, nunca no meio dele.
+    const fimEfetivo = it.has_time
+      ? (endMs || startMs)
+      : (it.date_end ? endMs : (startMs ? startMs + 86400000 : 0));
+    const googleAutoDone = !!(window.hubDoGoogle && window.hubDoGoogle(it))
+      && fimEfetivo > 0 && fimEfetivo < now;
+    const isDone = it.status === 'done' || santosAutoDone || googleAutoDone;
     // Já aconteceu: fica apagado, sem risco no texto (não é tarefa concluída).
     const isPast = ehEspelho && !isDone && (endMs || startMs) > 0 && (endMs || startMs) < now;
     // Santos rule #2: NUNCA badge de atrasado
