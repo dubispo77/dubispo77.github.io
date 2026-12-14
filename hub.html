@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T12:03:54-03:00">
+<meta name="hub-build" content="2026-12-14T12:09:45-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19389,7 +19389,12 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       const valor = parseFloat(it.amount);
       // 02/12 (Pix parcelado Pagaleve, "igual faz com o crédito"): "Loja (2/4)" vira nome limpo + parcela 2/4
       const dSug = it.description_sugerida || it.description_raw || '';
-      const mParc = dSug.match(/^(.*\S)\s*\((\d{1,2})\/(\d{1,2})\)\s*$/);
+      let mParc = dSug.match(/^(.*\S)\s*\((\d{1,2})\/(\d{1,2})\)\s*$/);
+      // 14/12 (Empréstimo Bradesco "PARC 002/005"): parcela que o BANCO informa no texto vira a coluna de parcela, igual ao cartão
+      if (!mParc) {
+        const mb = String(it.description_raw || '').match(/\bPARC(?:ELA)?\.?\s*0*(\d{1,3})\s*\/\s*0*(\d{1,3})\b/i);
+        if (mb && +mb[1] >= 1 && +mb[1] <= +mb[2]) mParc = [null, dSug, mb[1], mb[2]];
+      }
       return {
         k: 'conta', id: it.id, ordem: 0, dia: it.date.slice(8, 10) + '/' + it.date.slice(5, 7), bloco: nome,
         raw: it.description_raw || '', desc: mParc ? mParc[1] : dSug,
