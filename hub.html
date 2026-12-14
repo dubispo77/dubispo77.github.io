@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T10:47:25-03:00">
+<meta name="hub-build" content="2026-12-14T11:01:13-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1803,6 +1803,26 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .tdm-close { position: absolute; top: 14px; right: 14px; background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 999px; cursor: pointer; color: #6b7280; font-size: 14px; display: flex; align-items: center; justify-content: center; }
 .tdm-close:hover { background: #e5e7eb; color: #1f2937; }
 .tdm-body { padding: 14px 22px 18px; overflow-y: auto; flex: 1; }
+/* 14/12 — compartilhar com a Sté. A pílula fica colada na de categoria, no
+   cabeçalho do card; apagada = só sua, acesa = ela vê no Google dela. Compartilhar
+   NÃO mexe na categoria: o card continua da cor da área dele. */
+.tdm-share-pill { display: inline-flex; align-items: center; gap: 6px; margin-left: 7px;
+  vertical-align: middle; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 700;
+  padding: 4px 11px 4px 5px; cursor: pointer; background: rgba(255,255,255,.16);
+  color: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.28); transition: background .15s, color .15s; }
+.tdm-share-pill:hover { background: rgba(255,255,255,.26); }
+.tdm-share-pill .tsp-av { width: 18px; height: 18px; border-radius: 50%; background: #cbd5e1; color: #475569;
+  font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.tdm-share-pill.on { background: #fff; color: #1e40af; border-color: #fff; }
+.tdm-share-pill.on .tsp-av { background: #2563eb; color: #fff; }
+.tdm-share-pill[disabled] { opacity: .5; cursor: default; }
+.tdm.somente-leitura .tdm-share-pill, .tdm.do-google .tdm-share-pill { display: none !important; }
+/* Pontinho azul no compromisso do calendário: "isso já está na agenda dela". */
+.ev-share { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
+  background: #2563eb; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); pointer-events: none; z-index: 2; }
+.calM-ev:hover .ev-share, .calM-ev.show-actions .ev-share { opacity: 0; }
+.calMM-card .ev-share, .calW-card .ev-share { top: 3px; right: 4px; }
+
 .tdm-field { margin-bottom: 14px; }
 .tdm-field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
 .tdm-field-label svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.6; }
@@ -6045,6 +6065,14 @@ window.hubDoGoogle = function(it) {
 };
 window.hubTravado = function(it) {
   return !!((window.hubSoLeitura && window.hubSoLeitura(it)) || window.hubDoGoogle(it));
+};
+// 14/12 — compartilhado com a Sté: existe uma cópia do compromisso na agenda dos
+// mozinhos (o id dela fica em metadata.share_event_id). A categoria e a cor do
+// item continuam as dele; o que muda é só o pontinho azul no calendário.
+window.hubCompartilhado = function(it) {
+  if (!it) return false;
+  const md = (it.raw || it).metadata || {};
+  return !!(md.compartilhado && md.share_event_id);
 };
 window.hubAvisoGoogle = function() {
   if (window.hubToast) window.hubToast('Esse card veio do Google — mude lá que o hub atualiza em até 5 min');
@@ -11828,6 +11856,8 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         const ICO_PEN = '<svg viewBox="0 0 16 16" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block"><path d="M11.5 2.5 L 13.5 4.5 L 5.5 12.5 L 3 13 L 3.5 10.5 Z"/></svg>';
         const soLeitura = !!(window.hubSoLeitura && window.hubSoLeitura(it.raw || it));
         const doGoogle = !!(window.hubDoGoogle && window.hubDoGoogle(it.raw || it));
+        const compart = window.hubCompartilhado && window.hubCompartilhado(it.raw || it)
+          ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : '';
         const actions = soLeitura ? '' : `<div class="eb-actions">
           <button class="eb-btn calM-act" data-act="toggle" data-id="${it.id}" title="${it.is_done ? 'Desfazer' : 'Concluir'}">${it.is_done ? ICO_UNDO : ICO_CHECK}</button>
           ${doGoogle ? '' : `<button class="eb-btn calM-act" data-act="del" data-id="${it.id}" title="Apagar">${ICO_X}</button>`}
@@ -11837,7 +11867,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
           <div class="calM-ev-in">
             ${it.hr ? `<span class="hr">${escHtml(it.hr)}</span>` : ''}
             <span class="ti">${badges}${escHtml(it.title)}</span>
-            ${actions}
+            ${compart}${actions}
           </div>
         </div>`;
       };
@@ -12093,7 +12123,9 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       const _days = Math.max(1, Math.round((_today - _dStart) / 86400000));
       badge = `<span class="badge-overdue">${_days}d</span>`;
     }
-    const card = `<div class="${klass}" data-item-id="${it.id}">${it.hr ? `<span class="hr">${escHtml(it.hr)}</span>` : ''}<span class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</span>${badge}</div>`;
+    const compartMM = window.hubCompartilhado && window.hubCompartilhado(it.raw || it)
+      ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : '';
+    const card = `<div class="${klass}" data-item-id="${it.id}">${it.hr ? `<span class="hr">${escHtml(it.hr)}</span>` : ''}<span class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</span>${badge}${compartMM}</div>`;
     // Esquerda = concluir (verde, à direita do fundo, que é o lado que aparece).
     // Direita = apagar (vermelho, à esquerda do fundo).
     return `<div class="swipe-row" data-item-id="${it.id}">`
@@ -12615,7 +12647,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         return 0;
       });
       const cards = sorted.length
-        ? sorted.map(it => `<div class="calW-card proj-${it.project}${it.is_past ? ' is-past' : ''}" data-item-id="${it.id}"><div class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</div>${it.hr ? `<div class="hr">${escHtml(it.hr)}</div>` : ''}</div>`).join('')
+        ? sorted.map(it => `<div class="calW-card proj-${it.project}${it.is_past ? ' is-past' : ''}" data-item-id="${it.id}"><div class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</div>${it.hr ? `<div class="hr">${escHtml(it.hr)}</div>` : ''}${window.hubCompartilhado && window.hubCompartilhado(it.raw || it) ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : ''}</div>`).join('')
         : '<div class="calW-empty">—</div>';
       html += `<div class="calW-day ${isToday?'is-today':''} ${isPast?'is-past':''}" data-date="${ymd(d)}">
         <div class="calW-head ${isToday?'is-today':''}">
@@ -12797,6 +12829,17 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     return false;
   }
   window.hubToqueVazado = hubToqueVazado;
+  // Atualiza UM item no cache do calendário e redesenha. Recarregar tudo do banco
+  // faria o mês voltar pro topo — que é justamente o que o Eduardo não quer.
+  window.hubCalAtualizaItem = function(id, patch) {
+    let achou = false;
+    itemsCache.forEach(i => {
+      const real = i.raw || i;
+      if (real.id === id) { Object.assign(real, patch); achou = true; }
+    });
+    if (achou) render();
+    return achou;
+  };
 
   window.hubAcaoCard = async function(id, act, btn) {
     if (hubToqueVazado(id, act)) return;
@@ -13466,7 +13509,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   <div class="tdm" id="tdm" role="document">
     <button class="tdm-close" id="tdmClose" type="button" aria-label="Fechar">✕</button>
     <div class="tdm-head" id="tdmHead">
-      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
+      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><button class="tdm-share-pill" id="tdmSharePill" type="button" style="display:none"><span class="tsp-av">S</span><span class="tsp-tx">Compartilhar</span></button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
       <div class="tdm-area-dropdown" id="tdmAreaDropdown" style="display:none"></div>
       <div class="tdm-when-row">
         <button class="tdm-when-date-card" id="tdmWhenDateBtn" type="button">
@@ -14416,6 +14459,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     }
     const serieEl = document.getElementById('tdmSerie');
     if (serieEl) serieEl.style.display = (item.recurrence || (window.hubSerieKey && window.hubSerieKey(item))) ? 'inline-flex' : 'none';
+    tdmRenderShare();
 
     // Agenda espelhada: trava o card inteiro em modo consulta.
     const tdmEl = document.getElementById('tdm');
@@ -15071,6 +15115,52 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   }
 
   // Click na pílula → abre/fecha o dropdown
+  // ── Compartilhar com a Sté ──────────────────────────────────────────────────
+  // Liga/desliga uma CÓPIA do compromisso na agenda dos mozinhos. Não troca a
+  // categoria nem a cor do item: a única diferença visível aqui é a pílula acesa,
+  // e no calendário o pontinho azul.
+  function tdmRenderShare() {
+    const pill = document.getElementById('tdmSharePill');
+    if (!pill) return;
+    const it = currentItem;
+    // Compromisso de agenda de outra pessoa não tem o que compartilhar.
+    const cabe = !!it && !(window.hubSoLeitura && window.hubSoLeitura(it));
+    pill.style.display = cabe ? 'inline-flex' : 'none';
+    if (!cabe) return;
+    const ligado = !!(window.hubCompartilhado && window.hubCompartilhado(it));
+    pill.classList.toggle('on', ligado);
+    pill.querySelector('.tsp-tx').textContent = ligado ? 'Sté ✓' : 'Compartilhar';
+    pill.title = ligado
+      ? 'Está na agenda dos Mozinhos — a Sté vê no Google dela. Clique pra tirar.'
+      : 'Mandar pra agenda dos Mozinhos pra Sté ver no Google dela';
+  }
+
+  document.getElementById('tdmSharePill').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const pill = e.currentTarget;
+    if (!currentItem || pill.hasAttribute('disabled')) return;
+    const ligado = !!(window.hubCompartilhado && window.hubCompartilhado(currentItem));
+    const acao = ligado ? 'descompartilhar' : 'compartilhar';
+    pill.setAttribute('disabled', '');
+    pill.querySelector('.tsp-tx').textContent = ligado ? 'tirando...' : 'mandando...';
+    try {
+      const { data, error } = await sb.functions.invoke('gcal-write', {
+        body: { action: acao, item_id: currentItem.id },
+      });
+      if (error || (data && data.error)) throw new Error((data && data.error) || error.message);
+      // Relê o item pra pegar o metadata que a função gravou (share_event_id).
+      const { data: fresco } = await sb.from('items').select('metadata').eq('id', currentItem.id).maybeSingle();
+      if (fresco) currentItem.metadata = fresco.metadata || {};
+      if (window.hubToast) window.hubToast(ligado ? 'Tirei da agenda dela ✓' : 'Compartilhado com a Sté ✓');
+      if (window.hubCalAtualizaItem) window.hubCalAtualizaItem(currentItem.id, { metadata: currentItem.metadata });
+    } catch (err) {
+      if (window.hubToast) window.hubToast('⚠ Não consegui: ' + (err.message || err), true);
+    } finally {
+      pill.removeAttribute('disabled');
+      tdmRenderShare();
+    }
+  });
+
   document.getElementById('tdmAreaPill').addEventListener('click', async (e) => {
     e.stopPropagation();
     const ad = document.getElementById('tdmAreaDropdown');
