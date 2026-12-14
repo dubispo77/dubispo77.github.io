@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T11:01:42-03:00">
+<meta name="hub-build" content="2026-12-14T11:41:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1811,8 +1811,9 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
   padding: 4px 11px 4px 5px; cursor: pointer; background: rgba(255,255,255,.16);
   color: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.28); transition: background .15s, color .15s; }
 .tdm-share-pill:hover { background: rgba(255,255,255,.26); }
-.tdm-share-pill .tsp-av { width: 18px; height: 18px; border-radius: 50%; background: #cbd5e1; color: #475569;
-  font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.tdm-share-pill .tsp-av { height: 18px; padding: 0 7px; border-radius: 999px; background: #cbd5e1; color: #475569;
+  font-size: 10px; font-weight: 800; letter-spacing: .01em; display: inline-flex; align-items: center;
+  justify-content: center; flex: 0 0 auto; }
 .tdm-share-pill.on { background: #fff; color: #1e40af; border-color: #fff; }
 .tdm-share-pill.on .tsp-av { background: #2563eb; color: #fff; }
 .tdm-share-pill[disabled] { opacity: .5; cursor: default; }
@@ -13511,7 +13512,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   <div class="tdm" id="tdm" role="document">
     <button class="tdm-close" id="tdmClose" type="button" aria-label="Fechar">✕</button>
     <div class="tdm-head" id="tdmHead">
-      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><button class="tdm-share-pill" id="tdmSharePill" type="button" style="display:none"><span class="tsp-av">S</span><span class="tsp-tx">Compartilhar</span></button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
+      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><button class="tdm-share-pill" id="tdmSharePill" type="button" style="display:none"><span class="tsp-av">Sté</span><span class="tsp-tx">Compartilhar</span></button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
       <div class="tdm-area-dropdown" id="tdmAreaDropdown" style="display:none"></div>
       <div class="tdm-when-row">
         <button class="tdm-when-date-card" id="tdmWhenDateBtn" type="button">
@@ -15131,7 +15132,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     if (!cabe) return;
     const ligado = !!(window.hubCompartilhado && window.hubCompartilhado(it));
     pill.classList.toggle('on', ligado);
-    pill.querySelector('.tsp-tx').textContent = ligado ? 'Sté ✓' : 'Compartilhar';
+    pill.querySelector('.tsp-tx').textContent = ligado ? 'Compartilhado ✓' : 'Compartilhar';
     pill.title = ligado
       ? 'Está na agenda dos Mozinhos — a Sté vê no Google dela. Clique pra tirar.'
       : 'Mandar pra agenda dos Mozinhos pra Sté ver no Google dela';
