@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T11:01:13-03:00">
+<meta name="hub-build" content="2026-12-14T11:01:42-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1816,7 +1816,9 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 .tdm-share-pill.on { background: #fff; color: #1e40af; border-color: #fff; }
 .tdm-share-pill.on .tsp-av { background: #2563eb; color: #fff; }
 .tdm-share-pill[disabled] { opacity: .5; cursor: default; }
-.tdm.somente-leitura .tdm-share-pill, .tdm.do-google .tdm-share-pill { display: none !important; }
+/* Item criado no Google continua compartilhável: a gente não edita ele, só cria
+   uma cópia na agenda dos mozinhos. Só agenda de outra pessoa é que fica de fora. */
+.tdm.somente-leitura .tdm-share-pill { display: none !important; }
 /* Pontinho azul no compromisso do calendário: "isso já está na agenda dela". */
 .ev-share { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
   background: #2563eb; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); pointer-events: none; z-index: 2; }
