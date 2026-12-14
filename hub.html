@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-08T13:33:38-03:00">
+<meta name="hub-build" content="2026-12-14T10:23:26-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -14904,6 +14904,12 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         currentItem.google_calendar_id = novoCal;
         // Sai de brasileirão se tava
         if (currentItem.metadata && currentItem.metadata.brasileirao) delete currentItem.metadata.brasileirao;
+        // 14/12 — categoria escolhida à mão vale mais que a do calendário de origem.
+        // Evento que o Google cria sozinho a partir de um e-mail (ingresso, voo,
+        // reserva) nasce na agenda pessoal com o próprio Eduardo como organizador,
+        // então caía sempre em "Pessoal". Com essa marca, o gcal-sync (v26) continua
+        // atualizando título/hora/local, mas não mexe mais na área deste item.
+        currentItem.metadata = Object.assign({}, currentItem.metadata || {}, { area_fixa: true });
         document.getElementById('tdmHead').className = 'tdm-head area-' + slug;
         document.getElementById('tdmAreaPill').textContent = areaPillLabel(currentItem);
         ad.style.display = 'none';
@@ -14954,7 +14960,8 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         currentItem.parent_id = data.id;
         document.getElementById('tdmHead').className = 'tdm-head area-' + slug;
         document.getElementById('tdmAreaPill').textContent = areaPillLabel(currentItem);
-        await sb.from('items').update({ area: slug, parent_id: data.id }).eq('id', currentItem.id);
+        currentItem.metadata = Object.assign({}, currentItem.metadata || {}, { area_fixa: true });
+        await sb.from('items').update({ area: slug, parent_id: data.id, metadata: currentItem.metadata }).eq('id', currentItem.id);
         tdmSyncGcal();
         // Re-render dropdown pra mostrar o novo sub e atualizar o body
         ad.style.display = 'none';
