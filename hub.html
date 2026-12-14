@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T12:02:41-03:00">
+<meta name="hub-build" content="2026-12-14T12:03:54-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1275,7 +1275,9 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 /* Faixa de evento já concluído (ou do Google que já passou) desbota junto. */
 .calM-ev.calM-ev-span.is-done { opacity:.5; }
 .calM-ev.calM-ev-span.is-done:hover { opacity:.85; }
-.calM-ev.calM-ev-span-rot.is-done .ti { text-decoration:line-through; }
+/* Sem risco no nome: a faixa só desbota, igual aos outros concluídos (pedido
+   do Eduardo, 14/12). O risco atravessando a barra inteira ficava pesado. */
+.calM-ev.calM-ev-span.is-done .ti { text-decoration:none !important; }
 .calM-ev.calM-ev-span-rot.is-done .bd.dn { display:inline-flex !important; }
 .calM-ev.calM-ev-span:hover,.calM-ev.calM-ev-span.show-actions{width:calc(100% + 18px);}
 .calM-ev.calM-ev-span .calM-ev-in{
