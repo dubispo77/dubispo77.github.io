@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T15:20:34-03:00">
+<meta name="hub-build" content="2026-12-14T17:09:49-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19529,48 +19529,41 @@ function cfDossie(r) {
   const pN = r.parcela ? parseInt(String(r.parcela).split('/')[0], 10) : null;
   const pT = r.parcela ? parseInt(String(r.parcela).split('/')[1], 10) : null;
   const abaBtn = (id, rot, dis) => '<button class="cf-aba' + (aba === id ? ' on' : '') + '" data-aba="' + id + '" data-id="' + r.id + '"' + (dis ? ' disabled title="nenhuma previsão parecida nesta fatura"' : '') + '>' + rot + '</button>';
-  let corpo = '';
+  // 14/12 (opção A, mockup aprovado): TUDO NUMA LINHA — abas + (previsão | nome, categoria, fixo) + Aprovar.
+  // Sem o bloco de pesquisa "🔎 Gerar informações extras" ("não foi útil"); o chip do banco já está na linha de cima.
+  let meio = '', abaixo = '';
   if (aba === 'prev' && cand) {
     const d = Math.round(Math.abs(cand.valor - r.valor) * 100) / 100;
-    const ev = r.ev || {};
-    corpo = '<div class="cf-cardprev">'
-      + '<div style="font-weight:750;font-size:13.5px">' + cfEsc(cand.desc) + (cand.total ? ' · ' + cand.n + '/' + cand.total : '') + (cand.tipo === 'recorrencia' ? ' · recorrência' : '') + '</div>'
-      + '<div style="font-size:12px;color:var(--muted);margin:3px 0 2px">previsto ' + cfBR(cand.valor) + ' · veio ' + cfBR(r.valor) + ' · ' + (d <= 0.005 ? '<b>valor exato</b>' : 'Δ <b>R$ ' + d.toFixed(2).replace('.', ',') + '</b>') + '</div>'
-      + (ev.sinais && ev.sinais.length ? '<div style="font-size:11.5px;color:var(--muted)">sinais: ' + cfEsc(ev.sinais.join(' · ')) + '</div>' : '')
-      + (ev.detalhe && r.flag === 'duvida' ? '<div style="font-size:11.5px;color:#92400e;margin-top:3px">' + cfEsc(ev.detalhe) + '</div>' : '')
-      + '<button class="cf-btn go cf-aprvprev" data-id="' + r.id + '" style="margin-top:9px">Aprovar com esta previsão ✓</button>'
-      + '</div>';
+    meio = '<div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'
+      + '<b>' + cfEsc(cand.desc) + (cand.total ? ' · ' + cand.n + '/' + cand.total : '') + '</b>'
+      + (cand.tipo === 'recorrencia' ? ' <span style="color:var(--muted)">· recorrência</span>' : '')
+      + ' <span style="color:var(--muted)">· previsto ' + cfBR(cand.valor) + ' · veio ' + cfBR(r.valor) + ' · ' + (d <= 0.005 ? 'exato' : 'Δ R$ ' + d.toFixed(2).replace('.', ',')) + '</span></div>'
+      + '<button class="cf-btn go cf-aprvprev" data-id="' + r.id + '" style="flex:none;white-space:nowrap">Aprovar com a previsão ✓</button>';
   } else if (aba === 'vinc') {
-    corpo = cfPrevLista(r)
-      + (r.vinculo ? '<div class="cf-vincconf">🔗 vinculado a <b>' + cfEsc(r.vinculo.desc) + (r.vinculo.n ? ' ' + r.vinculo.n + '/' + r.vinculo.total : '') + ' · ' + cfBR(Number(r.vinculo.valor)) + '</b><button class="cf-btn go btn-ap" data-id="' + r.id + '" style="margin-left:auto">Aprovar ✓</button></div>' : '');
+    meio = r.vinculo
+      ? '<div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔗 <b>' + cfEsc(r.vinculo.desc) + (r.vinculo.n ? ' ' + r.vinculo.n + '/' + r.vinculo.total : '') + '</b> · ' + cfBR(Number(r.vinculo.valor)) + '</div>'
+        + '<button class="cf-btn go btn-ap" data-id="' + r.id + '" style="flex:none">Aprovar ✓</button>'
+      : '<div style="flex:1;font-size:12px;color:var(--muted)">escolha abaixo a previsão</div>';
+    abaixo = '<div style="margin-top:8px">' + cfPrevLista(r) + '</div>';
   } else {
-    let parc = '';
     const fixoOff = !!(pT && pT > 1);
-    if (fixoOff) {
-      const rest = pT - (pN || 1);
-      parc = '<div class="cf-parcbox"><div style="font-size:13px">🧾 <b>' + pT + '× de <span style="font-size:16.5px">R$ ' + Math.abs(r.valor).toFixed(2).replace('.', ',') + '</span></b>'
-        + ' <span style="font-size:11.5px;color:#a89eb8;font-weight:600">· total ~R$ ' + (Math.abs(r.valor) * pT).toFixed(2).replace('.', ',') + '</span></div>'
-        + (rest > 0 && r.bill ? '<div style="font-size:11.5px;color:#4c3f9e;margin-top:3px">ao aprovar, as <b>' + rest + ' parcelas restantes</b> entram automaticamente nas faturas de ' + cfMesLabel(r.bill, 1) + ' a ' + cfMesLabel(r.bill, rest) + '</div>' : '')
-        + '</div>';
-    }
-    corpo = parc
-      + '<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center">'
-      + '<input class="cf-desc" data-id="' + r.id + '" value="' + cfEsc(r.desc).replace(/"/g, '&quot;') + '" style="flex:1;min-width:180px;border:1px solid #ddd9d2;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;font-weight:600">'
+    meio = '<input class="cf-desc" data-id="' + r.id + '" value="' + cfEsc(r.desc).replace(/"/g, '&quot;') + '" style="flex:1;min-width:160px;border:1px solid #ddd9d2;border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;font-weight:600">'
       + cfCatSelect(r.id, r.cat, r.valor)
-      + '<label class="cf-fixo' + (fixoOff ? ' off' : (r._fixo ? ' on' : '')) + '" data-id="' + r.id + '"' + (fixoOff ? ' title="compra parcelada não vira gasto fixo — as parcelas já entram sozinhas nos meses seguintes"' : '') + '><span class="fx-box"></span> 🔁 Gasto fixo mensal</label>'
-      + '<button class="cf-btn go cf-aprvnovo" data-id="' + r.id + '">Aprovar ✓</button>'
-      + '</div>'
-      + '<div class="cf-fixohint" style="display:' + (r._fixo && !fixoOff ? 'block' : 'none') + ';font-size:11.5px;color:#4c3f9e;margin-top:6px">'
+      + '<label class="cf-fixo' + (fixoOff ? ' off' : (r._fixo ? ' on' : '')) + '" data-id="' + r.id + '" style="flex:none;white-space:nowrap"' + (fixoOff ? ' title="compra parcelada não vira gasto fixo — as parcelas já entram sozinhas nos meses seguintes"' : '') + '><span class="fx-box"></span> 🔁 Fixo</label>'
+      + '<button class="cf-btn go cf-aprvnovo" data-id="' + r.id + '" style="flex:none">Aprovar ✓</button>';
+    if (fixoOff && r.bill) {
+      const rest = pT - (pN || 1);
+      if (rest > 0) abaixo = '<div style="font-size:11.5px;color:#4c3f9e;margin-top:6px">🧾 ' + pT + '× de ' + cfBR(r.valor) + ' · ao aprovar, as ' + rest + ' parcelas restantes entram nas faturas de ' + cfMesLabel(r.bill, 1) + ' a ' + cfMesLabel(r.bill, rest) + '</div>';
+    }
+    abaixo += '<div class="cf-fixohint" style="display:' + (r._fixo && !fixoOff ? 'block' : 'none') + ';font-size:11.5px;color:#4c3f9e;margin-top:6px">'
       + '🔁 Ao aprovar: <b>' + revFmt(r.valor) + ' entra como previsão em todos os meses seguintes</b> e casa sozinho quando a cobrança real chegar.</div>';
   }
   return '<tr class="cf-dossie"><td colspan="6"><div class="cf-dbox">'
-    + '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px">'
-    + '<div class="cf-seg">' + abaBtn('prev', '✓ Aprovar previsão', !cand) + abaBtn('vinc', '🔗 Vincular a outro') + abaBtn('novo', '✚ Novo gasto') + '</div>'
-    + cfChipOrigem(r)
-    + (r._inv && !r._invLoading ? '' : '<button class="cf-btn cf-invest" data-id="' + r.id + '" style="margin-left:auto"' + (r._invLoading ? ' disabled' : '') + '>' + (r._invLoading ? '⏳ pesquisando…' : '🔎 Gerar informações extras') + '</button>')
+    + '<div style="display:flex;align-items:center;gap:9px;flex-wrap:nowrap">'
+    + '<div class="cf-seg" style="flex:none">' + abaBtn('prev', '✓ Prevista', !cand) + abaBtn('vinc', '🔗 Vincular') + abaBtn('novo', '✚ Novo') + '</div>'
+    + meio
     + '</div>'
-    + corpo
-    + cfInvestBox(r)
+    + abaixo
     + '</div></td></tr>';
 }
 // ===== 🔎 Gerar informações extras (pedido 20/09) =====
