@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T10:23:26-03:00">
+<meta name="hub-build" content="2026-12-14T10:47:25-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19249,6 +19249,7 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       if (!cands.length) cands = lst.filter(f => !(f.total > 1) && bases.includes(baseN(f.desc))).sort(porValor);
       // nome do banco casa com o padrão da recorrência (ex.: "CAIXA BENEF…" → Cabesp), valor até ±50%
       if (!cands.length && rawTxt) cands = lst.filter(f => f.dna && Math.abs(f.valor) > 0
+          && !/mercado\s*livre|mercadolivre|mercado\s*pago|amazon|shopee|aliexpress|pagto%?eletron|google/i.test(f.dna)
           && Math.abs(valor) >= Math.abs(f.valor) * 0.5 && Math.abs(valor) <= Math.abs(f.valor) * 1.5
           && String(f.dna).split('|').some(p => { try { return new RegExp('^' + p.replace(/[.+?^${}()[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i').test(rawTxt); } catch (_e) { return false; } }))
         .sort(porValor);
@@ -19268,7 +19269,9 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         _inv: (ev && ev.investigacao) || null, // pistas já pesquisadas ficam guardadas na linha
       };
       if ((!ev || ev.previsto == null) && r.account_id && bill) o.evCalc = calcMelhor(r.account_id, bill, valor);
-      if (r.account_id && bill) o.evNome = calcNome(r.account_id, bill, [r.descricao, ev && ev.previsto], valor, String(r.raw || '').split(' · ')[0]);
+      // 14/12 (Pecorino ligado ao Tokio Marine por R$ 0,54): só o NOME da compra conta — o "previsto" do motor pode
+      // ter vindo de valor parecido e não entra mais aqui
+      if (r.account_id && bill) o.evNome = calcNome(r.account_id, bill, [r.descricao], valor, String(r.raw || '').split(' · ')[0]);
       return o;
     });
     const contas = (inb.data || []).map(it => {
@@ -19285,9 +19288,8 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
         // v36 (18/09): o sync grava em raw.evidencia o que achou no histórico da conta ("Salgado Alesp · 3×")
         parcela: mParc ? (mParc[2] + '/' + mParc[3]) : null, flag: (it.raw && it.raw.flag) || null, ev: (it.raw && it.raw.evidencia) || null, tx_id: null, pd: it.date, it,
         account_id: it.account_id, bill: it.date.slice(0, 7), vinculo: null,
-        evCalc: calcMelhor(it.account_id, it.date.slice(0, 7), valor)
-          || calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor, it.description_raw || ''),
-        evNome: calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug, it.raw && it.raw.evidencia && it.raw.evidencia.previsto], valor, it.description_raw || ''),
+        evCalc: null,
+        evNome: calcNome(it.account_id, it.date.slice(0, 7), [mParc ? mParc[1] : dSug], valor, it.description_raw || ''),
         _inv: (it.raw && it.raw.investigacao) || null,
       };
     });
@@ -19588,7 +19590,10 @@ function cfCand(r) {
   if (r.vinculo) return { desc: r.vinculo.desc, valor: Number(r.vinculo.valor), n: r.vinculo.n || null, total: r.vinculo.total || null, tipo: r.vinculo.tipo || null, category: null, origem: 'vinculo' };
   const ev = r.ev || {};
   const temSinal = Array.isArray(ev.sinais) && ev.sinais.length > 0 && !ev.so_valor && !ev.gasto_novo;
-  if (temSinal && ev.previsto != null && typeof ev.previsto_valor === 'number') return { desc: ev.previsto, valor: ev.previsto_valor, n: null, total: null, tipo: null, category: null, origem: 'motor' };
+  // 14/12 (regra do Eduardo: "a conexão tem que ser pelo NOME; valor parecido só faz merda"): a sugestão do motor
+  // só vale se o nome previsto for o MESMO nome da compra. Valor nunca liga nada sozinho.
+  const nb = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
+  if (temSinal && ev.previsto != null && typeof ev.previsto_valor === 'number' && nb(ev.previsto) === nb(r.desc)) return { desc: ev.previsto, valor: ev.previsto_valor, n: null, total: null, tipo: null, category: null, origem: 'motor' };
   // 07/12: nome bate com previsão do mesmo mês (conta variável tipo Enel) → candidata, salvo se o Eduardo já
   // confirmou que é gasto novo
   const confirmouNovo = Array.isArray(ev.sinais) && ev.sinais.some(s => /confirmado pelo Eduardo/i.test(String(s)));
