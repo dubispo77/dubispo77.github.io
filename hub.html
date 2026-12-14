@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T11:59:40-03:00">
+<meta name="hub-build" content="2026-12-14T12:02:41-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19354,9 +19354,10 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       let cands = lst.filter(f => alvos.includes(normN(f.desc))).sort(porValor);
       if (!cands.length) cands = lst.filter(f => !(f.total > 1) && bases.includes(baseN(f.desc))).sort(porValor);
       // nome do banco casa com o padrão da recorrência (ex.: "CAIXA BENEF…" → Cabesp), valor até ±50%
-      if (!cands.length && rawTxt) cands = lst.filter(f => f.dna && Math.abs(f.valor) > 0
+      // 14/12: padrão do banco também é nome (ENEL, CAIXA BENEF) — sem nenhuma condição de valor; padrão genérico
+      // (MERCADOLIVRE, AMAZON, GOOGLE…) não é nome de nada e não liga
+      if (!cands.length && rawTxt) cands = lst.filter(f => f.dna && !(f.total > 1)
           && !/mercado\s*livre|mercadolivre|mercado\s*pago|amazon|shopee|aliexpress|pagto%?eletron|google/i.test(f.dna)
-          && Math.abs(valor) >= Math.abs(f.valor) * 0.5 && Math.abs(valor) <= Math.abs(f.valor) * 1.5
           && String(f.dna).split('|').some(p => { try { return new RegExp('^' + p.replace(/[.+?^${}()[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i').test(rawTxt); } catch (_e) { return false; } }))
         .sort(porValor);
       const f = cands[0];
@@ -19453,9 +19454,10 @@ function renderReview() {
     const temSinalCol = Array.isArray(ev0.sinais) && ev0.sinais.length > 0 && !ev0.so_valor;
     // 07/12: a linha já chega VINCULADA à previsão de mesmo nome (Enel é Enel, mesmo com valor diferente)
     const cand0 = cfCand(r);
+    // 14/12: a coluna "o que eu previa" só mostra previsão ligada PELO NOME (cand0) — nada de sugestão do motor por valor
     const ev = cand0
       ? { previsto: cand0.desc, previsto_valor: cand0.valor, diferenca: Math.round(Math.abs(cand0.valor - r.valor) * 100) / 100 }
-      : ((ev0.previsto != null && temSinalCol) ? ev0 : {});
+      : {};
     const ehNovo = !cand0 && !!ev0.gasto_novo;
     const temPrev = !ehNovo && ev.previsto != null;
     const naoConf = !cand0 && temPrev && (ev0.previsto == null || r.flag === 'duvida'); // candidato sem confirmação — cinza
