@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-14T17:09:49-03:00">
+<meta name="hub-build" content="2026-12-15T11:00:09-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1827,6 +1827,16 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 /* Item criado no Google continua compartilhável: a gente não edita ele, só cria
    uma cópia na agenda dos mozinhos. Só agenda de outra pessoa é que fica de fora. */
 .tdm.somente-leitura .tdm-share-pill { display: none !important; }
+/* Mesmo botão no "Novo item": cria já compartilhado, sem precisar abrir o card
+   depois. Vale pra qualquer categoria — não só Mozinhos. */
+.hqa-ste { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; cursor:pointer;
+  padding:8px 12px 8px 8px; border-radius:8px; border:0.5px solid #d4d4d8; background:#fff;
+  font-family:inherit; font-size:13px; font-weight:600; color:#6b7280; transition:background .15s,color .15s,border-color .15s; }
+.hqa-ste:hover { background:#f6f6f8; }
+.hqa-ste .hqa-ste-av { height:18px; padding:0 7px; border-radius:999px; background:#cbd5e1; color:#475569;
+  font-size:10px; font-weight:800; text-transform:uppercase; display:inline-flex; align-items:center; justify-content:center; }
+.hqa-ste.on { background:#eff6ff; border-color:#bfdbfe; color:#1e40af; }
+.hqa-ste.on .hqa-ste-av { background:#2563eb; color:#fff; }
 /* Pontinho azul no compromisso do calendário: "isso já está na agenda dela". */
 .ev-share { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
   background: #2563eb; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); pointer-events: none; z-index: 2; }
@@ -15608,6 +15618,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   let qaViewYear  = new Date().getFullYear();
   let qaViewMonth = new Date().getMonth();
   let qaArea = 'pessoal';
+  let qaSte = false;            // criar já compartilhado com a Sté
   let qaAllDay = false;          // toggle "Dia inteiro"
   let qaAllDayTocado = false;    // ele mexeu no toggle? entao a area para de mandar
   let qaHora = '09:00';
@@ -15709,6 +15720,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
           <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;gap:8px;align-items:center;position:relative;">
               <button id="hqaAreaPill" type="button" style="flex:1;padding:8px 12px;border:0.5px solid #d4d4d8;border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;text-align:left;color:#374151;">🙋 Pessoal ▾</button>
+              <button id="hqaSte" type="button" class="hqa-ste" title="Criar j&aacute; compartilhado com a St&eacute;"><span class="hqa-ste-av">St&eacute;</span><span class="hqa-ste-tx">Avisar</span></button>
               <div id="hqaAreaDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:0.5px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:340px;overflow-y:auto;z-index:50;padding:6px;"></div>
             </div>
             <input id="hqaTitle" type="text" placeholder="O que?" style="width:100%;padding:10px 12px;border:0.5px solid #d4d4d8;border-radius:8px;font-size:15px;font-family:inherit;outline:none;font-weight:500;">
@@ -15735,6 +15747,12 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     $('hqaPrevMonth').addEventListener('click', () => navMonth(-1));
     $('hqaNextMonth').addEventListener('click', () => navMonth(1));
     $('hqaAreaPill').addEventListener('click', toggleAreaDropdown);
+    $('hqaSte').addEventListener('click', () => {
+      qaSte = !qaSte;
+      const b = $('hqaSte');
+      b.classList.toggle('on', qaSte);
+      b.querySelector('.hqa-ste-tx').textContent = qaSte ? 'Vai pra ela ✓' : 'Avisar';
+    });
     $('hqaAllDay').addEventListener('click', () => { qaAllDay = !qaAllDay; qaAllDayTocado = true; qaRenderWhen(); });
     $('hqaDurSw').addEventListener('click', () => { qaDurOn = !qaDurOn; qaRenderWhen(); });
     $('hqaTimeBtn').addEventListener('click', (e) => {
@@ -16081,6 +16099,16 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     } else if (window.hubToast) window.hubToast('Item criado ✓');
     // Antes isso nunca rodava: a janela cria tudo como 'task' e a condicao exigia 'event'.
     if (data && QA_AREA_CAL[qaArea] && window.syncToGcal) window.syncToGcal('insert', data.id);
+    // Avisar a Sté: manda uma cópia pra agenda dos Mozinhos sem mexer na categoria
+    // nem na cor do item — mesma coisa que a pílula do card faz.
+    if (data && qaSte) {
+      sb.functions.invoke('gcal-write', { body: { action: 'compartilhar', item_id: data.id } })
+        .then(({ data: r, error: e }) => {
+          if (e || (r && r.error)) { if (window.hubToast) window.hubToast('⚠ Criei, mas não compartilhei com a Sté', true); }
+          else if (window.hubToast) window.hubToast('Compartilhado com a Sté ✓');
+        })
+        .catch(() => { if (window.hubToast) window.hubToast('⚠ Criei, mas não compartilhei com a Sté', true); });
+    }
     close();
     } finally {
       qaSaving = false;
@@ -16112,6 +16140,11 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     qaPendingGeo = null;
     qaAddrSession = null;
     $('hqaTitle').value = '';
+    qaSte = false;
+    if ($('hqaSte')) {
+      $('hqaSte').classList.remove('on');
+      $('hqaSte').querySelector('.hqa-ste-tx').textContent = 'Avisar';
+    }
     qaHora = '09:00';
     qaDurOn = false;
     if ($('hqaRep')) $('hqaRep').value = '';
