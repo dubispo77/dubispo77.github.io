@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:28:39-03:00">
+<meta name="hub-build" content="2026-12-15T11:34:45-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1842,6 +1842,26 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
   background: #2563eb; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); pointer-events: none; z-index: 2; }
 .calM-ev:hover .ev-share, .calM-ev.show-actions .ev-share { opacity: 0; }
 .calMM-card .ev-share, .calW-card .ev-share { top: 3px; right: 4px; }
+
+/* 15/12 — "só da Sté": compromisso que ela pôs na agenda dos Mozinhos só pra me
+   deixar avisado. A pílula fica ao lado de "Compartilhar", no mesmo estilo; no
+   calendário o item ganha listras diagonais bem discretas. */
+.tdm-ste-pill { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px;
+  vertical-align: middle; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 700;
+  padding: 4px 11px; cursor: pointer; background: rgba(255,255,255,.16);
+  color: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.28);
+  transition: background .15s, color .15s, border-color .15s; }
+.tdm-ste-pill:hover { background: rgba(255,255,255,.26); }
+.tdm-ste-pill.on { background: #fff; color: #1e40af; border-color: #fff; }
+.calM-ev.so-dela .calM-ev-in,
+.calW-card.so-dela,
+.calMM-card.so-dela {
+  background-image: repeating-linear-gradient(135deg,
+    rgba(255,255,255,.26) 0 2px, rgba(255,255,255,0) 2px 9px); }
+/* No hover o fundo vira claro: as listras passam a ser escuras pra não sumirem. */
+.calM-ev.so-dela:hover .calM-ev-in, .calM-ev.so-dela.show-actions .calM-ev-in {
+  background-image: repeating-linear-gradient(135deg,
+    rgba(0,0,0,.055) 0 2px, rgba(0,0,0,0) 2px 9px); }
 
 .tdm-field { margin-bottom: 14px; }
 .tdm-field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
