@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T13:21:39-03:00">
+<meta name="hub-build" content="2026-12-15T13:39:42-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19545,6 +19545,12 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
     const novoJson = JSON.stringify(lista.map(r => [r.id, r.desc, r.cat, r.flag, r._inv && r._inv.gerado_em])); // pesquisa nova no banco também re-renderiza
     if (novoJson !== window.__revJson) {
       window.__revJson = novoJson;
+      // 15/12: recarregar não pode apagar o que ele fez na tela (✕ desligado, ligado à mão, ↶)
+      const antigo = new Map((CONF || []).map(x => [x.id, x]));
+      lista.forEach(x => { const o = antigo.get(x.id); if (!o) return;
+        ['_semPrev', '_antesPrev', '_prevs'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
+        if (o.vinculo && !x.vinculo) x.vinculo = o.vinculo;
+        if (o.k === 'conta' && o.parcela && !x.parcela) x.parcela = o.parcela; });
       CONF = lista;
       const ativo = document.activeElement;
       if (!(ativo && ativo.closest && ativo.closest('#finReview'))) renderReview();
@@ -19576,68 +19582,154 @@ function revFmt(v) { return (v < 0 ? '-' : '+') + 'R$ ' + Math.abs(v).toLocaleSt
 function cfBR(v) { return 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
 function cfEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function renderReview() {
+  // 15/12/2026 — conferência redesenhada (protótipo conferencia_redesenho.html aprovado pelo Eduardo):
+  // uma linha por lançamento: DATA grande · nome editável + banco/forma/recebedor + texto exato do Pluggy ·
+  // categoria (emoji, troca com 1 clique) · previsão ligada PELO NOME (Estimado/Real) com ⇄ trocar e ✕ desligar
+  // (+ ↶ voltar) · valor · ✓. Dois grupos: "Batem com o previsto" e "Novos". Sem abas, sem dossiê.
   const box = document.getElementById('finReview');
   if (!box) return;
+  cfxCss();
   if (!CONF.length) { box.style.display = 'none'; return; }
   box.style.display = '';
   const estavaAberto = (box.querySelector('details') || {}).open || false;
-  const duvidas = CONF.filter(r => r.flag === 'duvida').length;
-  const planejados = CONF.filter(r => r.flag === 'planejado' || r.flag === 'provavel').length;
-  const semDuvida = CONF.filter(r => r.k === 'cartao' && r.flag !== 'duvida').length;
-  const rvCls = { duvida: 'rv-duvida', planejado: 'rv-plan', provavel: 'rv-prov', firme: 'rv-firm' };
+  const lig = [], nov = [];
+  CONF.forEach(r => (cfCand(r) ? lig : nov).push(r));
   const totFila = CONF.reduce((s, r) => s + r.valor, 0);
-  const totDif = CONF.reduce((s, r) => s + (r.ev && typeof r.ev.diferenca === 'number' ? r.ev.diferenca : 0), 0);
-  const linhas = CONF.map(r => {
-    const ev0 = r.ev || {};
-    // fonte das colunas: evidência do sync OU cálculo ao vivo (evCalc) — nunca depende da versão que criou a linha
-    // regra 10/09 (endurecida): a coluna "o que eu previa" SÓ mostra candidato com sinal real
-    // (nome/parcela/data). Valor parecido sozinho não aparece — nem do sync, nem do evCalc.
-    const temSinalCol = Array.isArray(ev0.sinais) && ev0.sinais.length > 0 && !ev0.so_valor;
-    // 07/12: a linha já chega VINCULADA à previsão de mesmo nome (Enel é Enel, mesmo com valor diferente)
-    const cand0 = cfCand(r);
-    // 14/12: a coluna "o que eu previa" só mostra previsão ligada PELO NOME (cand0) — nada de sugestão do motor por valor
-    const ev = cand0
-      ? { previsto: cand0.desc, previsto_valor: cand0.valor, diferenca: Math.round(Math.abs(cand0.valor - r.valor) * 100) / 100 }
-      : {};
-    const ehNovo = !cand0 && !!ev0.gasto_novo;
-    const temPrev = !ehNovo && ev.previsto != null;
-    const naoConf = !cand0 && temPrev && (ev0.previsto == null || r.flag === 'duvida'); // candidato sem confirmação — cinza
-    const prevCell = temPrev
-      ? '<div style="font-weight:600;font-size:12px' + (naoConf ? ';color:#a89eb8' : '') + '">' + cfEsc(ev.previsto) + '</div>'
-        + (typeof ev.previsto_valor === 'number' ? '<div style="font-size:11px;color:#a89eb8">' + cfBR(ev.previsto_valor) + (naoConf ? ' · não confirmado' : '') + '</div>' : '')
-      : (ehNovo
-        ? '<span style="font-size:11px;color:#c9c2d6">— novo gasto</span>'
-        : (r.k === 'cartao'
-        ? '<span style="font-size:11px;color:#c9c2d6">sem previsão parecida</span>'
-        : '<span style="color:#c9c2d6">—</span>'));
-    const difCell = temPrev && typeof ev.diferenca === 'number'
-      ? (naoConf
-        ? '<span style="font-size:11px;color:#a89eb8;font-weight:700">' + (ev.diferenca <= 0.005 ? 'exato' : 'R$ ' + ev.diferenca.toFixed(2).replace('.', ',')) + ' ?</span>'
-        : '<span class="rev-tag ' + (r.flag === 'planejado' ? 'planejado' : 'provavel') + '">' + (ev.diferenca <= 0.005 ? 'exato' : 'R$ ' + ev.diferenca.toFixed(2).replace('.', ',')) + '</span>')
-      : ((r.flag === 'duvida' && !ehNovo) ? '<span class="rev-tag duvida">?</span>' : '<span style="color:#c9c2d6">—</span>');
-    const chip = cfChipOrigem(r); // mesma cor por banco do chip do dossiê
-    // pedido do Eduardo 11/09: linhas SEM cor por flag (nada de verde/amarelo)
-    let linha = '<tr class="cf-row" data-id="' + r.id + '">'
-      + '<td style="white-space:nowrap;font-size:11.5px;color:var(--muted);font-weight:700">' + cfEsc(r.dia) + '</td>'
-      + '<td class="cf-prev">' + prevCell + '</td>'
-      + '<td style="text-align:center">' + difCell + '</td>'
-      + '<td><div style="font-weight:650">' + cfEsc(r.desc) + (r.parcela ? ' <span style="color:var(--muted);font-weight:600">· ' + r.parcela + '</span>' : '') + '</div>'
-      + '<div class="rv-raw" style="font-size:10.5px">' + cfEsc(r.raw).slice(0, 110) + '</div><div style="margin-top:2px">' + chip + '</div></td>'
-      + '<td class="' + (r.valor < 0 ? 'rv-val-neg' : 'rv-val-pos') + '" style="text-align:right;white-space:nowrap">' + revFmt(r.valor) + '</td>'
-      + '<td style="white-space:nowrap">' + (confAberto === r.id ? '' : '<button class="cf-btn go btn-ap" data-id="' + r.id + '">✓</button>') + '</td>'
-      + '</tr>';
-    if (confAberto === r.id) linha += cfDossie(r);
-    return linha;
-  }).join('');
-  // pedido do Eduardo 11/09: sem badges — só a bolinha vermelha com o nº de itens a conferir
+  const linhas = rs => rs.map(cfxLinha).join('');
   box.innerHTML = '<details class="rev-panel"' + (estavaAberto ? ' open' : '') + '><summary>🧾 Conferência'
     + ' <span class="cf-dot">' + CONF.length + '</span>'
     + '<span style="margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)">nada entra sem o seu ✓</span></summary>'
-    + (semDuvida ? '<div class="rev-tools"><button id="confLote" class="cf-btn go" style="font-weight:700">✓ Aprovar os sem dúvida (' + semDuvida + ')</button><span style="font-size:11.5px;color:var(--muted);margin-left:8px">clique numa linha pra ver o dossiê</span></div>' : '')
-    + '<div style="overflow-x:auto"><table class="rev-tb cf-tb"><tr><th>Data</th><th>O que eu previa</th><th style="text-align:center">Dif</th><th>O que chegou</th><th style="text-align:right">Valor</th><th></th></tr>' + linhas + '</table></div>'
-    + '<div class="cf-foot">Total na fila: <b>' + revFmt(totFila) + '</b>' + (totDif > 0.005 ? ' · diferença acumulada previsto×veio: <b>R$ ' + totDif.toFixed(2).replace('.', ',') + '</b>' : '') + '</div>'
-    + '</details>';
+    + '<div class="cfx">'
+    + (lig.length ? '<div class="cfx-top"><span>' + CONF.length + ' lançamentos · ' + cfBR(totFila) + '</span><button class="cfx-lote" data-cfx="lote">Aprovar os previstos<span>' + lig.length + '</span></button></div>' : '')
+    + (lig.length ? '<div class="cfx-sec">BATEM COM O PREVISTO <span>' + lig.length + '</span></div>' + linhas(lig) : '')
+    + (nov.length ? '<div class="cfx-sec">NOVOS <span>' + nov.length + '</span></div>' + linhas(nov) : '')
+    + '<div class="cfx-rod"><span>Clique no nome pra editar · na categoria pra trocar · ⇄ troca a previsão · ✕ desliga · ＋ liga</span><span>Total na fila ' + revFmt(totFila) + '</span></div>'
+    + '</div></details>';
   bindReview();
+}
+const CFX_MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const CFX_SVG = {
+  troca: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h11a4 4 0 0 1 0 8h-1"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+};
+// banco · forma · quem recebeu · texto exato do Pluggy (pedido 14/12: "essas informações separadas e sempre aparecendo")
+function cfxInfo(r) {
+  const p = (r.it && r.it.raw && r.it.raw.pluggy) || {};
+  const pd = p.paymentData || {};
+  const met = String(pd.paymentMethod || '').toUpperCase(), op = String(p.operationType || '').toUpperCase();
+  let forma = '';
+  if (r.k === 'cartao') forma = r.parcela ? 'cartão · parcela ' + r.parcela : 'cartão';
+  else if (met === 'PIX' || op === 'PIX') forma = 'Pix';
+  else if (met === 'BOLETO' || op === 'BOLETO') forma = 'boleto';
+  else if (/CREDITO/.test(op)) forma = 'crédito pessoal';
+  else if (met === 'TED' || met === 'DOC' || op === 'TED' || op === 'TRANSFERENCIA') forma = 'transferência';
+  else if (/NUPAY/i.test(r.raw)) forma = 'NuPay';
+  const quem = (r.valor < 0 ? pd.receiver : pd.payer) || {};
+  const doc = (quem.documentNumber || {}).value || '';
+  const banco = r.k === 'cartao' ? String(REV_BLOCOS[r.bloco] || r.bloco || '').replace(/^\S+\s/, '') : (r.bloco || '');
+  const cor = /nubank/i.test(banco) ? '#8a05be' : /ita[uú]/i.test(banco) ? '#ec7000' : /mercado|\bmp\b/i.test(banco) ? '#00a3e0' : (r.k === 'cartao' ? '#ad1457' : '#cc092f');
+  return { banco, cor, forma, recebedor: quem.name || '', doc, texto: p.description || String(r.raw || '').split(' · ')[0] };
+}
+function cfxData(r) {
+  const m = String(r.dia || '').match(/^(\d{1,2})\/(\d{1,2})/);
+  if (!m) return '<div class="cfx-data"><b>' + cfEsc(r.dia || '—') + '</b></div>';
+  return '<div class="cfx-data"><b>' + m[1].padStart(2, '0') + '</b><span>' + (CFX_MES[+m[2] - 1] || '') + '</span></div>';
+}
+function cfxCatEmoji(c) { return (CAT_META[c] || ['📦'])[0]; }
+function cfxLinha(r) {
+  const inf = cfxInfo(r);
+  const cand = cfCand(r);
+  let prev;
+  if (cand) {
+    const d = Math.round(Math.abs(cand.valor - r.valor) * 100) / 100;
+    prev = '<div class="cfx-prev lig"><div class="cfx-ptxt"><div class="cfx-pnome">' + cfEsc(cand.desc) + (cand.total ? ' · ' + cand.n + '/' + cand.total : '') + '</div>'
+      + (d <= 0.005 ? '<div class="cfx-l2"><span class="cfx-eq">valor igual</span></div>'
+        : '<div class="cfx-l2">Estimado <b>' + cfBR(cand.valor).replace('R$ ', '') + '</b></div><div class="cfx-l2">Real <strong>' + cfBR(r.valor).replace('R$ ', '') + '</strong></div>')
+      + '</div><div class="cfx-icons"><button class="cfx-ib" data-cfx="troca" data-id="' + r.id + '" title="Trocar previsão">' + CFX_SVG.troca + '</button>'
+      + '<button class="cfx-ib x" data-cfx="desliga" data-id="' + r.id + '" title="Não é essa — vira gasto novo">' + CFX_SVG.x + '</button></div></div>';
+  } else {
+    prev = '<div class="cfx-prev"><button class="cfx-add" data-cfx="troca" data-id="' + r.id + '"><span class="cfx-ib">' + CFX_SVG.mais + '</span>Ligar previsão</button>'
+      + (r._antesPrev ? '<button class="cfx-ib undo" data-cfx="volta" data-id="' + r.id + '" title="Voltar como estava">' + CFX_SVG.undo + '</button>' : '') + '</div>';
+  }
+  const sub = [inf.banco ? '<span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) : '', cfEsc(inf.forma),
+    inf.recebedor ? cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') : (inf.doc ? '<span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '')]
+    .filter(Boolean).join(' · ');
+  return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
+    + cfxData(r)
+    + '<div class="cfx-nm"><span class="cfx-nome" contenteditable="true" spellcheck="false" data-id="' + r.id + '">' + cfEsc(r.desc) + '</span>'
+    + (r.parcela ? '<span class="cfx-parc">' + cfEsc(r.parcela) + '</span>' : '')
+    + '<div class="cfx-sub">' + sub + '</div>'
+    + (inf.texto ? '<div class="cfx-pg" title="nome exato que veio do Pluggy">' + cfEsc(inf.texto) + '</div>' : '') + '</div>'
+    + '<button class="cfx-cat" data-cfx="cat" data-id="' + r.id + '"><span class="ce">' + cfxCatEmoji(r.cat) + '</span><span class="cn">' + cfEsc(r.cat === 'TRANSFER' ? 'Transferência' : r.cat) + '</span><span class="cv">⌄</span></button>'
+    + prev
+    + '<div class="cfx-val' + (r.valor >= 0 ? ' pos' : '') + '">' + (r.valor < 0 ? '−' : '+') + cfBR(r.valor).replace('R$ ', '') + '</div>'
+    + '<button class="cfx-chk" data-cfx="ok" data-id="' + r.id + '" title="Aprovar">✓</button>'
+    + '</div>';
+}
+function cfxCss() {
+  if (document.getElementById('cfxCss')) return;
+  const st = document.createElement('style'); st.id = 'cfxCss';
+  st.textContent = `
+#finapp .cfx{background:#fff;border-radius:14px;margin-top:8px;font-feature-settings:"tnum" 1}
+#finapp .cfx-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 4px;font-size:12.5px;color:#9a95a8}
+#finapp .cfx-lote{border:0;background:#17141f;color:#fff;font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:9px 15px;cursor:pointer}
+#finapp .cfx-lote span{opacity:.6;margin-left:6px}
+#finapp .cfx-sec{display:flex;align-items:center;gap:8px;padding:14px 18px 8px;font-size:11.5px;font-weight:600;color:#9a95a8;letter-spacing:.03em}
+#finapp .cfx-sec span{background:#f3f2f7;border-radius:999px;padding:1px 8px;color:#5d5870}
+#finapp .cfx-row{display:grid;grid-template-columns:48px minmax(190px,1.6fr) 150px minmax(230px,1.2fr) 104px 40px;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid #efedf3}
+#finapp .cfx-row:hover{background:#fcfbff}
+#finapp .cfx-row.done{opacity:.35;pointer-events:none}
+#finapp .cfx-data{text-align:center;line-height:1}
+#finapp .cfx-data b{display:block;font-size:20px;font-weight:700;color:#17141f;letter-spacing:-.02em}
+#finapp .cfx-data span{display:block;font-size:10.5px;font-weight:600;color:#9a95a8;margin-top:3px;letter-spacing:.04em}
+#finapp .cfx-nm{min-width:0}
+#finapp .cfx-nome{font-size:15px;font-weight:600;color:#17141f;outline:none;border-radius:6px;padding:1px 5px;margin:-1px -5px;cursor:text}
+#finapp .cfx-nome:hover{background:#f3f1f8}#finapp .cfx-nome:focus{background:#fff;box-shadow:0 0 0 2px #6d4ae0}
+#finapp .cfx-parc{font-size:12px;font-weight:600;color:#9a95a8;margin-left:7px}
+#finapp .cfx-sub{font-size:12.5px;color:#8a8598;margin-top:3px;line-height:1.4}
+#finapp .cfx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#finapp .cfx-doc{color:#b0abbd;font-size:11.5px}
+#finapp .cfx-pg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#7a7590;background:#f5f4f8;border-radius:6px;padding:3px 7px;margin-top:5px;display:inline-block;max-width:100%}
+#finapp .cfx-cat{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #e6e3ee;background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;color:#17141f;cursor:pointer;text-align:left}
+#finapp .cfx-cat:hover{border-color:#6d4ae0;background:#faf8ff}
+#finapp .cfx-cat .ce{font-size:15px;width:18px;text-align:center}#finapp .cfx-cat .cn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#finapp .cfx-cat .cv{color:#9a95a8;font-size:12px}
+#finapp .cfx-prev{display:flex;align-items:center;gap:10px;min-width:0}
+#finapp .cfx-ptxt{flex:1;min-width:0}
+#finapp .cfx-pnome{font-size:13.5px;font-weight:600;color:#17141f}
+#finapp .cfx-l2{font-size:12.5px;color:#9a95a8;line-height:1.45;white-space:nowrap}
+#finapp .cfx-l2 b{color:#b5651d;font-weight:600}#finapp .cfx-l2 strong{color:#2563eb;font-weight:600}#finapp .cfx-eq{color:#12a150;font-weight:600}
+#finapp .cfx-icons{display:flex;gap:6px;flex:none}
+#finapp .cfx-ib{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid #e6e3ee;background:#fff;color:#8a85a0;cursor:pointer;display:grid;place-items:center;padding:0}
+#finapp .cfx-ib svg{display:block}
+#finapp button.cfx-ib:hover{color:#6d4ae0;border-color:#6d4ae0;background:#f6f3ff}
+#finapp button.cfx-ib.x:hover{color:#c0362c;border-color:#e7a19c;background:#fdf2f1}
+#finapp button.cfx-ib.undo:hover{color:#0f6e56;border-color:#9fd8c3;background:#effaf5}
+#finapp .cfx-add{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:#6d4ae0;cursor:pointer;white-space:nowrap}
+#finapp .cfx-add .cfx-ib{border-style:dashed;border-color:#cfc8e4;color:#6d4ae0}
+#finapp .cfx-add:hover .cfx-ib{border-color:#6d4ae0;background:#f6f3ff}
+#finapp .cfx-val{text-align:right;font-size:15px;font-weight:600;color:#17141f;white-space:nowrap}
+#finapp .cfx-val.pos{color:#12a150}
+#finapp .cfx-chk{width:36px;height:36px;border-radius:50%;border:1.5px solid #d9d5e3;background:#fff;color:#b4afc2;font-size:16px;cursor:pointer;display:grid;place-items:center;padding:0}
+#finapp .cfx-chk:hover{border-color:#12a150;background:#12a150;color:#fff}
+#finapp .cfx-rod{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #efedf3;font-size:12px;color:#9a95a8}
+.cfx-pop{position:absolute;z-index:9999;background:#fff;border-radius:14px;box-shadow:0 16px 48px rgba(20,10,40,.18);padding:8px;font-family:inherit}
+.cfx-pop.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:440px}
+.cfx-pop.cats button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;color:#17141f;cursor:pointer;text-align:left}
+.cfx-pop.cats button:hover,.cfx-pop.cats button.on{background:#f5f3fb}
+.cfx-pop.prevs{width:420px;max-height:420px;overflow:auto}
+.cfx-pop input{width:100%;box-sizing:border-box;border:1px solid #e6e3ee;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;margin-bottom:6px}
+.cfx-pop .nn{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;font-size:13px;color:#b4231b;padding:8px;border-radius:10px;cursor:pointer;border-bottom:1px solid #efedf3;margin-bottom:4px}
+.cfx-pop .nn:hover{background:#fdf2f1}
+.cfx-pop .tt{font-size:11px;font-weight:600;color:#9a95a8;letter-spacing:.04em;padding:4px 6px}
+.cfx-pop .op{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;border:0;background:none;text-align:left;font:inherit;padding:8px;border-radius:10px;cursor:pointer}
+.cfx-pop .op:hover{background:#f6f3ff}
+.cfx-pop .op .a{font-size:13.5px;font-weight:600;color:#17141f}.cfx-pop .op .b{font-size:13px;font-weight:600;text-align:right;color:#17141f}
+.cfx-pop .op .c{font-size:11.5px;color:#9a95a8;grid-column:1/3}
+.cfx-pop .vazio{font-size:12.5px;color:#9a95a8;padding:8px}
+`;
+  document.head.appendChild(st);
 }
 function cfChipOrigem(r) {
   // 27/09 ("Nubank vermelho?"): cor do chip segue o banco (antes todo débito saía vermelho do Bradesco)
@@ -19829,6 +19921,7 @@ function cfCand(r) {
   // Regra do Eduardo (10/09, caso Queluz×Google One): valor sozinho NUNCA elege — sem sinal
   // (nome/parcela/data) ou com gasto_novo/so_valor, a compra abre direto em "Novo gasto";
   // o quase-casamento fica só como info cinza nas colunas. Vincular manualmente segue livre.
+  if (r._semPrev) return null; // 15/12: ✕ "não é essa" na conferência
   if (r.vinculo) return { desc: r.vinculo.desc, valor: Number(r.vinculo.valor), n: r.vinculo.n || null, total: r.vinculo.total || null, tipo: r.vinculo.tipo || null, category: null, origem: 'vinculo' };
   const ev = r.ev || {};
   const temSinal = Array.isArray(ev.sinais) && ev.sinais.length > 0 && !ev.so_valor && !ev.gasto_novo;
@@ -19975,227 +20068,172 @@ async function confRecusar(r) {
   }
 }
 function bindReview() {
+  // 15/12/2026 — eventos da conferência nova (ver renderReview). Tudo por delegação no próprio quadro.
   const box = document.getElementById('finReview');
-  box.querySelectorAll('.cf-row').forEach(tr => {
-    tr.addEventListener('click', async e => {
-      if (e.target.closest('button, input, select')) return;
-      const id = tr.dataset.id;
-      confAberto = (confAberto === id) ? null : id;
-      renderReview();
-      // abriu dossiê de cartão: busca as previsões da fatura pro dropdown de vínculo
-      const r = CONF.find(x => x.id === id);
-      if (confAberto === id && r && !r._prevs && r.account_id && r.bill) {
-        try {
-          // sem filtro de conta: previsão de QUALQUER conta pode ser vinculada
-          // (caso Terapia 12/09: previsão no Bradesco, PIX saiu do Nubank)
-          const { data } = await window.sbClient.from('transactions')
-            .select('description,category,amount,installment_current,installment_total,source_file,raw,account_id')
-            .eq('source', 'forecast').in('source_file', ['projecao', 'recorrencia']);
-          r._prevs = (data || []).filter(f => (f.raw || {}).bill === r.bill)
-            .sort((a, b) => ((a.account_id === r.account_id) === (b.account_id === r.account_id))
-              ? Math.abs(Number(a.amount) - r.valor) - Math.abs(Number(b.amount) - r.valor)
-              : (a.account_id === r.account_id ? -1 : 1));
-          if (confAberto === id) renderReview();
-        } catch (e2) { console.warn('[finapp] previsões:', e2.message || e2); }
-      }
-    });
-  });
-  const tira = (id) => { CONF = CONF.filter(x => x.id !== id); window.__revJson = null; if (confAberto === id) confAberto = null; };
-  box.querySelectorAll('.btn-ap').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation();
-    const r = CONF.find(x => x.id === b.dataset.id); if (!r) return;
-    aprovaLinha(r, b);
-  }));
-  box.querySelectorAll('.cf-aba').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation();
-    const r = CONF.find(x => x.id === b.dataset.id); if (!r) return;
-    r._aba = b.dataset.aba;
-    renderReview();
-  }));
-  box.querySelectorAll('.cf-aprvprev').forEach(b => b.addEventListener('click', async e => {
-    e.stopPropagation();
-    const r = CONF.find(x => x.id === b.dataset.id); if (!r) return;
-    const cand = cfCand(r); if (!cand) return;
-    b.disabled = true;
+  if (!box || box._cfxLigado) return;
+  box._cfxLigado = true;
+  const achar = id => CONF.find(x => x.id === id);
+  let pop = null;
+  const fechaPop = () => { if (pop) { pop.remove(); pop = null; } };
+  document.addEventListener('click', e => { if (pop && !e.target.closest('.cfx-pop') && !e.target.closest('[data-cfx]')) fechaPop(); });
+  const abrePop = (el, cls, html) => {
+    fechaPop();
+    pop = document.createElement('div'); pop.className = 'cfx-pop ' + cls; pop.innerHTML = html;
+    document.body.appendChild(pop);
+    const r = el.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    pop.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + 'px';
+    pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    return pop;
+  };
+  const aprova = async (r, btn) => {
+    if (btn) btn.disabled = true;
     try {
-      if (cand.origem === 'calc') {
-        // adota a candidata calculada como vínculo (garante nome/categoria e o consumo da previsão)
+      const cand = cfCand(r);
+      if (cand) {
+        // ligada pelo nome: adota a previsão como vínculo (consome a previsão)
         const v = { desc: cand.desc, valor: cand.valor, n: cand.n, total: cand.total, tipo: cand.tipo };
-        if (r.k === 'cartao') {
+        if (r.k === 'cartao' && cand.origem !== 'vinculo') {
           await window.sbClient.from('import_review').update({
-            vinculo: v, descricao: cand.desc, categoria: cand.category || r.cat,
-            n_atual: cand.n, n_total: cand.total,
-            parcela: cand.total ? (cand.n + '/' + cand.total) : r.parcela,
+            vinculo: v, descricao: r.desc, categoria: r.cat,
+            n_atual: cand.n, n_total: cand.total, parcela: cand.total ? (cand.n + '/' + cand.total) : r.parcela,
             flag: 'planejado', updated_at: new Date().toISOString(),
           }).eq('id', r.id);
         }
-        r.vinculo = v; r.desc = cand.desc; if (cand.category) r.cat = cand.category;
-      }
-      await aprovaLinha(r, b);
-    } catch (err) { b.disabled = false; finToast('✗ Erro: ' + (err.message || err), true); }
-  }));
-  box.querySelectorAll('.cf-aprvnovo').forEach(b => b.addEventListener('click', async e => {
-    e.stopPropagation();
-    const r = CONF.find(x => x.id === b.dataset.id); if (!r) return;
-    const area = b.closest('.cf-dbox');
-    const dv = area.querySelector('.cf-desc'); const cv = area.querySelector('.cf-cat');
-    if (dv && dv.value.trim()) r.desc = dv.value.trim();
-    if (cv) r.cat = cv.value;
-    b.disabled = true;
-    try {
-      if (r.k === 'cartao') {
-        // gasto novo: nunca consome previsão (mesmo que o motor tenha quase casado)
+        r.vinculo = v;
+        // conta: a previsão só some se o nome aprovado for o da previsão (regra do nome) — mantém o nome dele
+        // quando já é o mesmo nome-base; senão usa o da previsão
+        if (r.k !== 'cartao') {
+          const base = s => String(s || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
+          if (base(r.desc) !== base(cand.desc)) r.desc = cand.desc;
+          if (cand.total && !r.parcela) r.parcela = cand.n + '/' + cand.total;
+        }
+      } else if (r.k === 'cartao') {
+        // gasto novo: nunca consome previsão
         const evN = Object.assign({}, r.ev || {}, { previsto: null, previsto_valor: null, diferenca: null, gasto_novo: true, sinais: ['gasto novo confirmado pelo Eduardo'] });
         await window.sbClient.from('import_review').update({
           vinculo: null, evidencia: evN, descricao: r.desc, categoria: r.cat, flag: 'firme', updated_at: new Date().toISOString(),
         }).eq('id', r.id);
         r.vinculo = null; r.ev = evN;
       }
-      await aprovaLinha(r, b);
-    } catch (err) { b.disabled = false; finToast('✗ Erro: ' + (err.message || err), true); }
-  }));
-  // (botão "não incluir" removido a pedido do Eduardo, 07/09: o que entrou no Pluggy fica na lista)
-  box.querySelectorAll('.cf-desc').forEach(inp => {
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-    inp.addEventListener('blur', async () => {
-      const r = CONF.find(x => x.id === inp.dataset.id); if (!r) return;
-      const v = inp.value.trim(); if (!v || v === r.desc) return;
-      r.desc = v; window.__revJson = null;
-      try { await confSalvaCampos(r, { desc: v }); finToast('✓ Nome salvo'); }
-      catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
-    });
-  });
-  box.querySelectorAll('.cf-cat').forEach(sel => {
-    sel.addEventListener('change', async () => {
-      const r = CONF.find(x => x.id === sel.dataset.id); if (!r) return;
-      r.cat = sel.value; window.__revJson = null;
-      try { await confSalvaCampos(r, { cat: sel.value }); finToast('✓ Salvo'); }
-      catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
-    });
-  });
-  async function cfVincula(r, f) {
-    const v = { desc: f.description, valor: Number(f.amount), n: f.installment_current || null, total: f.installment_total || null, tipo: f.source_file };
-    const difV = Math.round(Math.abs(Number(f.amount) - r.valor) * 100) / 100;
-    const evV = Object.assign({}, r.ev || {}, { previsto: f.description, previsto_valor: Number(f.amount), diferenca: difV, gasto_novo: false, sinais: ['vínculo manual do Eduardo'] });
-    try {
-      if (r.k === 'cartao') {
-        await window.sbClient.from('import_review').update({
-          vinculo: v, descricao: f.description, categoria: f.category || r.cat,
-          n_atual: f.installment_current || null, n_total: f.installment_total || null,
-          parcela: f.installment_total ? (f.installment_current + '/' + f.installment_total) : null,
-          evidencia: evV, flag: 'planejado', updated_at: new Date().toISOString(),
-        }).eq('id', r.id);
-        r.flag = 'planejado';
-        r.parcela = f.installment_total ? (f.installment_current + '/' + f.installment_total) : null;
-      }
-      // conta: vínculo é local — a aprovação usa desc/cat adotados e a supressão da previsão é automática
-      if (r.k !== 'cartao') r.parcela = f.installment_total ? (f.installment_current + '/' + f.installment_total) : r.parcela;
-      r.vinculo = v; r.desc = f.description; r.cat = f.category || r.cat;
-      r.ev = evV;
-      window.__revJson = null;
-      finToast('🔗 Vinculado a "' + f.description + '" — sai do planejamento quando você aprovar');
-      renderReview();
-    } catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
-  }
-  async function aprovaLinha(r, btn) {
-    if (btn) btn.disabled = true;
-    try {
       await confAprovar(r);
       CONF = CONF.filter(x => x.id !== r.id);
-      window.__revJson = null; if (confAberto === r.id) confAberto = null;
+      window.__revJson = null;
       finToast('✓ Aprovado' + (r.k === 'cartao' ? ' — entrou na fatura' : ' — entrou na conta'));
       renderReview();
     } catch (err) { if (btn) btn.disabled = false; finToast('✗ Erro: ' + (err.message || err), true); }
-  }
-  box.querySelectorAll('.cf-vincbtn').forEach(b => {
-    b.addEventListener('click', e => {
-      e.stopPropagation();
-      const r = CONF.find(x => x.id === b.dataset.id); if (!r || !r._prevs) return;
-      const f = r._prevs[parseInt(b.dataset.i, 10)]; if (!f) return;
-      cfVincula(r, f);
-    });
-  });
-  box.querySelectorAll('.cf-busca').forEach(inp => {
-    const aplica = () => {
-      const r = CONF.find(x => x.id === inp.dataset.id);
-      const q = inp.value.trim().toLowerCase();
-      if (r) r._busca = q;
-      const lista = inp.parentElement.querySelector('.cf-listap');
-      if (lista) lista.querySelectorAll('.cf-prow').forEach(row => {
-        row.style.display = !q || (row.dataset.nome || '').indexOf(q) >= 0 ? '' : 'none';
-      });
-    };
-    inp.addEventListener('input', aplica);
-    inp.addEventListener('click', e => e.stopPropagation());
-    if (inp.value) aplica();
-  });
-  box.querySelectorAll('.cf-fixo').forEach(lb => {
-    lb.addEventListener('click', e => {
-      e.stopPropagation();
-      if (lb.classList.contains('off')) return; // parcelado: não vira gasto fixo
-      const r = CONF.find(x => x.id === lb.dataset.id); if (!r) return;
-      r._fixo = !r._fixo;
-      lb.classList.toggle('on', r._fixo);
-      const hint = lb.closest('.cf-dbox').querySelector('.cf-fixohint');
-      if (hint) hint.style.display = r._fixo ? 'block' : 'none';
-    });
-  });
-  box.querySelectorAll('.cf-novo').forEach(b => {
-    b.addEventListener('click', async e => {
-      e.stopPropagation();
-      const r = CONF.find(x => x.id === b.dataset.id); if (!r) return;
-      const ev0 = r.ev || {};
-      try {
-        if (ev0.gasto_novo) {
-          // clique sem querer: desfaz e restaura o estado anterior (casamento do motor incluso)
-          const antes = ev0._antes || {};
-          const evV = Object.assign({}, ev0, {
-            gasto_novo: false, _antes: null,
-            previsto: antes.previsto != null ? antes.previsto : null,
-            previsto_valor: antes.previsto_valor != null ? antes.previsto_valor : null,
-            diferenca: antes.diferenca != null ? antes.diferenca : null,
-            sinais: antes.sinais || [],
-          });
-          const flagV = antes.flag || 'duvida';
-          await window.sbClient.from('import_review').update({
-            evidencia: evV, flag: flagV, updated_at: new Date().toISOString(),
-          }).eq('id', r.id);
-          r.ev = evV; r.flag = flagV;
-          finToast('↩ "Gasto novo" desfeito');
-        } else {
-          const evV = Object.assign({}, ev0, {
-            _antes: { previsto: ev0.previsto != null ? ev0.previsto : null, previsto_valor: ev0.previsto_valor != null ? ev0.previsto_valor : null, diferenca: ev0.diferenca != null ? ev0.diferenca : null, sinais: ev0.sinais || [], flag: r.flag },
-            previsto: null, previsto_valor: null, diferenca: null, gasto_novo: true,
-            sinais: ['gasto novo confirmado pelo Eduardo'],
-          });
-          await window.sbClient.from('import_review').update({
-            vinculo: null, evidencia: evV, flag: 'firme', updated_at: new Date().toISOString(),
-          }).eq('id', r.id);
-          r.vinculo = null; r.flag = 'firme'; r.ev = evV;
-          finToast('✚ Marcado como gasto novo — clique de novo pra desfazer');
-        }
-        window.__revJson = null;
-        renderReview();
-      } catch (e2) { finToast('✗ Erro: ' + (e2.message || e2), true); }
-    });
-  });
-  const lote = document.getElementById('confLote');
-  if (lote) lote.addEventListener('click', async () => {
-    const alvo = CONF.filter(r => r.k === 'cartao' && r.flag !== 'duvida');
-    if (!alvo.length) return;
-    if (!confirm('Aprovar ' + alvo.length + ' lançamento(s) sem dúvida? (planejados, prováveis e firmes)')) return;
-    lote.disabled = true;
-    let okc = 0;
-    for (const r of alvo) {
-      try { await confAprovar(r); CONF = CONF.filter(x => x.id !== r.id); okc++; }
-      catch (err) { console.warn('[finapp] lote:', err.message || err); }
+  };
+  const carregaPrevs = async r => {
+    if (r._prevs) return r._prevs;
+    const { data } = await window.sbClient.from('transactions')
+      .select('description,category,amount,date,installment_current,installment_total,source_file,raw,account_id')
+      .eq('source', 'forecast').in('source_file', ['projecao', 'recorrencia']);
+    // mesma fatura/mês; previsão de outra conta também vale (Terapia prevista no Bradesco, Pix saiu do Nubank)
+    r._prevs = (data || []).filter(f => (f.raw || {}).bill === r.bill)
+      .sort((a, b) => ((a.account_id === r.account_id) === (b.account_id === r.account_id))
+        ? String(a.description).localeCompare(String(b.description), 'pt')
+        : (a.account_id === r.account_id ? -1 : 1));
+    return r._prevs;
+  };
+  const liga = async (r, f) => {
+    r._antesPrev = r._antesPrev || { vinculo: r.vinculo || null, semPrev: !!r._semPrev, desc: r.desc, cat: r.cat, parcela: r.parcela };
+    const v = { desc: f.description, valor: Number(f.amount), n: f.installment_current || null, total: f.installment_total || null, tipo: f.source_file, category: f.category || null };
+    if (r.k === 'cartao') {
+      const evV = Object.assign({}, r.ev || {}, { previsto: f.description, previsto_valor: Number(f.amount), diferenca: Math.round(Math.abs(Number(f.amount) - r.valor) * 100) / 100, gasto_novo: false, sinais: ['vínculo manual do Eduardo'] });
+      const { error } = await window.sbClient.from('import_review').update({
+        vinculo: v, categoria: f.category || r.cat, n_atual: v.n, n_total: v.total,
+        parcela: v.total ? (v.n + '/' + v.total) : r.parcela, evidencia: evV, flag: 'planejado', updated_at: new Date().toISOString(),
+      }).eq('id', r.id);
+      if (error) throw error;
+      r.ev = evV; r.flag = 'planejado';
     }
-    window.__revJson = null; confAberto = null;
-    finToast('✓ ' + okc + ' aprovado(s)');
+    if (v.total) r.parcela = v.n + '/' + v.total;
+    r.vinculo = v; r._semPrev = false; if (f.category) r.cat = f.category;
+    window.__revJson = null;
     renderReview();
+  };
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cfx]'); if (!b) return;
+    e.stopPropagation();
+    const acao = b.dataset.cfx;
+    if (acao === 'lote') {
+      const alvo = CONF.filter(r => cfCand(r));
+      if (!alvo.length || !confirm('Aprovar ' + alvo.length + ' lançamento(s) ligados à previsão?')) return;
+      b.disabled = true;
+      for (const r of alvo) { await aprova(r, null); }
+      return;
+    }
+    const r = achar(b.dataset.id); if (!r) return;
+    if (acao === 'ok') return aprova(r, b);
+    if (acao === 'desliga') {
+      r._antesPrev = { vinculo: r.vinculo || null, semPrev: !!r._semPrev, desc: r.desc, cat: r.cat, parcela: r.parcela };
+      r._semPrev = true; r.vinculo = null; window.__revJson = null; renderReview(); return;
+    }
+    if (acao === 'volta') {
+      const a = r._antesPrev; if (!a) return;
+      r.vinculo = a.vinculo; r._semPrev = a.semPrev; r.desc = a.desc; r.cat = a.cat; r.parcela = a.parcela; r._antesPrev = null;
+      window.__revJson = null; renderReview(); return;
+    }
+    if (acao === 'cat') {
+      const p = abrePop(b, 'cats', REV_CATS.map(c => '<button data-c="' + cfEsc(c) + '"' + (c === r.cat ? ' class="on"' : '') + '><span>' + cfxCatEmoji(c) + '</span>' + cfEsc(c === 'TRANSFER' ? 'Transferência' : c) + '</button>').join(''));
+      p.addEventListener('click', async ev => {
+        const o = ev.target.closest('[data-c]'); if (!o) return;
+        const c = o.dataset.c; fechaPop();
+        r.cat = c; window.__revJson = null; renderReview();
+        try { await confSalvaCampos(r, { cat: c }); finToast('✓ Categoria salva'); }
+        catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
+      });
+      return;
+    }
+    if (acao === 'troca') {
+      const p = abrePop(b, 'prevs', '<input placeholder="Buscar previsão…"><button class="nn">✕ Sem previsão — é gasto novo</button><div class="tt">PREVISÕES DO MÊS</div><div class="lst"><div class="vazio">carregando…</div></div>');
+      const lst = p.querySelector('.lst');
+      p.querySelector('.nn').addEventListener('click', () => {
+        fechaPop();
+        r._antesPrev = r._antesPrev || { vinculo: r.vinculo || null, semPrev: !!r._semPrev, desc: r.desc, cat: r.cat, parcela: r.parcela };
+        r._semPrev = true; r.vinculo = null; window.__revJson = null; renderReview();
+      });
+      let prevs = [];
+      const pinta = q => {
+        const it = prevs.map((f, i) => [f, i]).filter(([f]) => !q || String(f.description).toLowerCase().includes(q.toLowerCase()));
+        lst.innerHTML = it.length ? '' : '<div class="vazio">nenhuma previsão com esse nome</div>';
+        it.forEach(([f, i]) => {
+          const outra = f.account_id !== r.account_id;
+          const kO = outra && window.__accIdToKey ? window.__accIdToKey[f.account_id] : null;
+          const nO = kO && DATA.accounts[kO] ? DATA.accounts[kO].name : 'outra conta';
+          const o = document.createElement('button'); o.className = 'op'; o.dataset.i = i;
+          o.innerHTML = '<span class="a">' + cfEsc(f.description) + (f.installment_total ? ' · ' + f.installment_current + '/' + f.installment_total : '') + '</span>'
+            + '<span class="b">' + cfBR(Number(f.amount)).replace('R$ ', '') + '</span>'
+            + '<span class="c">' + cfxCatEmoji(f.category) + ' ' + cfEsc(f.category || '') + ' · ' + (f.installment_total ? 'parcela' : 'recorrência') + ' · ' + String(f.date || '').slice(8, 10) + '/' + String(f.date || '').slice(5, 7) + (outra ? ' · ' + cfEsc(nO) : '') + '</span>';
+          lst.appendChild(o);
+        });
+      };
+      p.querySelector('input').addEventListener('input', ev => pinta(ev.target.value));
+      p.addEventListener('click', async ev => {
+        const o = ev.target.closest('.op'); if (!o) return;
+        const f = prevs[+o.dataset.i]; fechaPop();
+        try { await liga(r, f); finToast('🔗 Ligado a "' + f.description + '"'); }
+        catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
+      });
+      p.querySelector('input').focus();
+      try { prevs = await carregaPrevs(r); pinta(''); }
+      catch (e2) { lst.innerHTML = '<div class="vazio">erro ao carregar: ' + cfEsc(e2.message || e2) + '</div>'; }
+    }
+  });
+  // nome: edita no próprio texto; Enter salva
+  box.addEventListener('keydown', e => {
+    if (e.target.classList && e.target.classList.contains('cfx-nome') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  });
+  box.addEventListener('focusout', async e => {
+    const el = e.target; if (!el.classList || !el.classList.contains('cfx-nome')) return;
+    const r = achar(el.dataset.id); if (!r) return;
+    const v = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!v || v === r.desc) { el.textContent = r.desc; return; }
+    r.desc = v; window.__revJson = null;
+    try { await confSalvaCampos(r, { desc: v }); finToast('✓ Nome salvo'); }
+    catch (e2) { finToast('✗ NÃO salvou: ' + (e2.message || e2), true); }
   });
 }
-
 
 // ===== abre/fecha sincronizado: Insights + Caixa de entrada =====
 (function syncCoachInbox() {
