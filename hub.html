@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:47:34-03:00">
+<meta name="hub-build" content="2026-12-15T13:21:39-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -15622,6 +15622,22 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     if (id) { e.preventDefault(); window.openTaskPopup(id); }
   });
 
+  // ── Click no espaço vazio do dia → abre "Novo item" já naquele dia ──
+  // Pedido do Eduardo (15/12): clicar no quadradinho do dia e já criar ali, sem
+  // ter que abrir o + e depois escolher a data.
+  document.addEventListener('click', e => {
+    if (e.target.closest('.calM-ev, .calM-more, .calM-overflow, .calM-act, .eb-btn, .eb-actions')) return;
+    if (e.target.closest('input, textarea, button, a, select')) return;
+    const cell = e.target.closest('.calM-cell');
+    if (!cell || !cell.dataset.date) return;
+    // Não dispara no meio de um arraste nem quando o cara só selecionou texto.
+    if (document.querySelector('.calM-ev.is-dragging')) return;
+    try { if (String(window.getSelection() || '').length) return; } catch (_) {}
+    if (!window.hubQuickAddOpen) return;
+    e.preventDefault();
+    window.hubQuickAddOpen('pessoal', cell.dataset.date);
+  });
+
   // ── Long press no mobile: substitui o tap como gatilho da caixinha de ações ──
   // (No mobile: tap rápido = abre popup; long press = mostra caixinha — só faz sentido no calendário desktop com .calM-ev)
   let touchTimer = null;
@@ -16197,14 +16213,20 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   }
 
   // API pública
-  window.hubQuickAddOpen = function(presetArea) {
+  window.hubQuickAddOpen = function(presetArea, presetDate) {
     buildModal();
     const bd = $('hubQuickAddBackdrop');
     bd.style.display = 'flex';
     bd.getBoundingClientRect();
     requestAnimationFrame(() => bd.classList.add('aberto'));
     // Reset
+    // 15/12 — clicar num dia vazio do calendário já abre o "Novo item" naquele dia.
     qaSelDate = new Date();
+    if (presetDate instanceof Date && !isNaN(presetDate)) {
+      qaSelDate = new Date(presetDate.getFullYear(), presetDate.getMonth(), presetDate.getDate());
+    } else if (typeof presetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(presetDate)) {
+      qaSelDate = new Date(+presetDate.slice(0, 4), +presetDate.slice(5, 7) - 1, +presetDate.slice(8, 10));
+    }
     qaViewYear = qaSelDate.getFullYear();
     qaViewMonth = qaSelDate.getMonth();
     qaArea = (typeof presetArea === 'string' && presetArea) ? presetArea : 'pessoal';
