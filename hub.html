@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:41:07-03:00">
+<meta name="hub-build" content="2026-12-15T11:47:34-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -1046,10 +1046,8 @@ table.data-table tr:hover td { background: var(--bg); }
 .calM-ev { position: relative; margin-top: 5px; padding: 7px 9px; border-radius: 7px; border-left: 4px solid; color: #fff; cursor: pointer; min-height: 32px; margin-bottom: 0; }
 /* Item completo: opaco e fica no fim do dia (via JS sort por order/status) */
 .calM-ev.is-done { opacity: 0.4; }
-.calM-ev.is-done:hover { opacity: 0.7; }
 /* Regra Eduardo: cards do Santos completos NÃO desbotam — escurecem 30% (filter brightness) */
 .calM-ev.proj-santos.is-done { opacity: 1; filter: brightness(0.7); }
-.calM-ev.proj-santos.is-done:hover { filter: brightness(0.85); }
 .calM-ev::before { display: none; }
 .calW-card::before { display: none; }
 /* Tooltip de ações no calendário: opção 16 — cápsulas brancas circulares separadas
@@ -1210,8 +1208,9 @@ table.data-table tr:hover td { background: var(--bg); }
   .calM-grid:has(.calM-cell.has-more:hover) { overflow: visible; }
 }
 .calM-ev.is-done { opacity: .55; text-decoration: line-through; }
-/* Regra Eduardo (21/09): card concluído (ou já passado) volta a ficar 100% visível no hover. */
-.calM-ev.is-done:hover, .calM-ev.is-done.show-actions, .calM-ev.is-past:hover { opacity: 1; }
+/* Regra Eduardo (15/12): concluído NÃO volta à cor cheia no hover — voltar
+   confundia com "não concluído". Só o "já passou" (que não é conclusão) acende. */
+.calM-ev.is-past:hover { opacity: 1; }
 /* Já aconteceu (agenda espelhada): apagado, mas sem risco — não foi "concluído". */
 /* Item de agenda espelhada não tem ✓/✕, então não faz sentido esticar pra direita:
    no hover ele só cresce pra baixo pra mostrar o nome inteiro. */
@@ -1274,7 +1273,7 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 }
 /* Faixa de evento já concluído (ou do Google que já passou) desbota junto. */
 .calM-ev.calM-ev-span.is-done { opacity:.5; }
-.calM-ev.calM-ev-span.is-done:hover { opacity:.85; }
+.calM-ev.calM-ev-span.is-done:hover { opacity:.5; }
 /* Sem risco no nome: a faixa só desbota, igual aos outros concluídos (pedido
    do Eduardo, 14/12). O risco atravessando a barra inteira ficava pesado. */
 .calM-ev.calM-ev-span.is-done .ti { text-decoration:none !important; }
