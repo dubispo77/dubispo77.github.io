@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:21:31-03:00">
+<meta name="hub-build" content="2026-12-15T11:28:39-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11859,6 +11859,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       const visible = items.slice(0, 5);
       const extra = items.length - visible.length;
       const cardHtml = (it) => {
+        const soDela = window.hubSoDaSte && window.hubSoDaSte(it.raw || it) ? ' so-dela' : '';
         const spanClass = it.is_span
           ? ' calM-ev-span'
             + (it.span_cap_e ? ' calM-ev-span-cape' : '')
@@ -11888,7 +11889,6 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         const doGoogle = !!(window.hubDoGoogle && window.hubDoGoogle(it.raw || it));
         const compart = window.hubCompartilhado && window.hubCompartilhado(it.raw || it)
           ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : '';
-        const soDela = window.hubSoDaSte && window.hubSoDaSte(it.raw || it) ? ' so-dela' : '';
         const actions = soLeitura ? '' : `<div class="eb-actions">
           <button class="eb-btn calM-act" data-act="toggle" data-id="${it.id}" title="${it.is_done ? 'Desfazer' : 'Concluir'}">${it.is_done ? ICO_UNDO : ICO_CHECK}</button>
           ${doGoogle ? '' : `<button class="eb-btn calM-act" data-act="del" data-id="${it.id}" title="Apagar">${ICO_X}</button>`}
