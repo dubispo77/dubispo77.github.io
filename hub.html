@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:04:48-03:00">
+<meta name="hub-build" content="2026-12-15T11:21:31-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -11866,7 +11866,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
             + (it.span_ini ? ' calM-ev-span-ini' : '')
             + (it.span_rotulo ? ' calM-ev-span-rot' : '')
           : '';
-        const klass = `calM-ev event-block proj-${it.project}${it.hr ? ' has-hr' : ''}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}${(window.hubSoLeitura && window.hubSoLeitura(it.raw || it)) ? ' so-leitura' : ''}${spanClass}`;
+        const klass = `calM-ev event-block proj-${it.project}${it.hr ? ' has-hr' : ''}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}${(window.hubSoLeitura && window.hubSoLeitura(it.raw || it)) ? ' so-leitura' : ''}${soDela}${spanClass}`;
         const badges = [
           it.is_done ? '<span class="bd dn">✓</span>' : '',
           it.is_recurring ? window.HUB_ICO_SERIE : '',
@@ -11888,6 +11888,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         const doGoogle = !!(window.hubDoGoogle && window.hubDoGoogle(it.raw || it));
         const compart = window.hubCompartilhado && window.hubCompartilhado(it.raw || it)
           ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : '';
+        const soDela = window.hubSoDaSte && window.hubSoDaSte(it.raw || it) ? ' so-dela' : '';
         const actions = soLeitura ? '' : `<div class="eb-actions">
           <button class="eb-btn calM-act" data-act="toggle" data-id="${it.id}" title="${it.is_done ? 'Desfazer' : 'Concluir'}">${it.is_done ? ICO_UNDO : ICO_CHECK}</button>
           ${doGoogle ? '' : `<button class="eb-btn calM-act" data-act="del" data-id="${it.id}" title="Apagar">${ICO_X}</button>`}
@@ -12145,7 +12146,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     return cores.map(c => `<i style="background:${c}"></i>`).join('');
   }
   function mmRowHtml(it) {
-    const klass = `calMM-card event-block proj-${it.project}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}`;
+    const klass = `calMM-card event-block proj-${it.project}${it.is_done ? ' is-done' : ''}${it.is_past ? ' is-past' : ''}${it.is_overdue ? ' is-overdue' : ''}${window.hubSoDaSte && window.hubSoDaSte(it.raw || it) ? ' so-dela' : ''}`;
     let badge = '';
     if (it.is_overdue && it.raw && it.raw.date_start) {
       const _dStart = new Date(it.raw.date_start); _dStart.setHours(0,0,0,0);
@@ -12677,7 +12678,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         return 0;
       });
       const cards = sorted.length
-        ? sorted.map(it => `<div class="calW-card proj-${it.project}${it.is_past ? ' is-past' : ''}" data-item-id="${it.id}"><div class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</div>${it.hr ? `<div class="hr">${escHtml(it.hr)}</div>` : ''}${window.hubCompartilhado && window.hubCompartilhado(it.raw || it) ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : ''}</div>`).join('')
+        ? sorted.map(it => `<div class="calW-card proj-${it.project}${it.is_past ? ' is-past' : ''}${window.hubSoDaSte && window.hubSoDaSte(it.raw || it) ? ' so-dela' : ''}" data-item-id="${it.id}"><div class="ti">${it.is_recurring ? window.HUB_ICO_SERIE : ''}${escHtml(it.title)}</div>${it.hr ? `<div class="hr">${escHtml(it.hr)}</div>` : ''}${window.hubCompartilhado && window.hubCompartilhado(it.raw || it) ? '<span class="ev-share" title="Compartilhado com a Sté"></span>' : ''}</div>`).join('')
         : '<div class="calW-empty">—</div>';
       html += `<div class="calW-day ${isToday?'is-today':''} ${isPast?'is-past':''}" data-date="${ymd(d)}">
         <div class="calW-head ${isToday?'is-today':''}">
@@ -13539,7 +13540,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   <div class="tdm" id="tdm" role="document">
     <button class="tdm-close" id="tdmClose" type="button" aria-label="Fechar">✕</button>
     <div class="tdm-head" id="tdmHead">
-      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><button class="tdm-share-pill" id="tdmSharePill" type="button" style="display:none"><span class="tsp-av">Sté</span><span class="tsp-tx">Compartilhar</span></button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
+      <button class="tdm-area-pill" id="tdmAreaPill" type="button">—</button><button class="tdm-share-pill" id="tdmSharePill" type="button" style="display:none"><span class="tsp-av">Sté</span><span class="tsp-tx">Compartilhar</span></button><button class="tdm-ste-pill" id="tdmSoDela" type="button" style="display:none">só da Sté</button><span class="tdm-serie" id="tdmSerie"><svg class="bd rc" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 4v4h-4"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 20v-4h4"/></svg><span>recorrente</span></span>
       <div class="tdm-area-dropdown" id="tdmAreaDropdown" style="display:none"></div>
       <div class="tdm-when-row">
         <button class="tdm-when-date-card" id="tdmWhenDateBtn" type="button">
@@ -14496,6 +14497,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     const serieEl = document.getElementById('tdmSerie');
     if (serieEl) serieEl.style.display = (item.recurrence || (window.hubSerieKey && window.hubSerieKey(item))) ? 'inline-flex' : 'none';
     tdmRenderShare();
+    tdmRenderSoDela();
 
     // Agenda espelhada: trava o card inteiro em modo consulta.
     const tdmEl = document.getElementById('tdm');
@@ -15170,6 +15172,37 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
       ? 'Está na agenda dos Mozinhos — a Sté vê no Google dela. Clique pra tirar.'
       : 'Mandar pra agenda dos Mozinhos pra Sté ver no Google dela';
   }
+
+  // "Só da Sté": marca o compromisso como coisa dela. Só aparece nos itens da
+  // agenda dos Mozinhos — nos outros não faz sentido.
+  function tdmRenderSoDela() {
+    const pill = document.getElementById('tdmSoDela');
+    if (!pill) return;
+    const it = currentItem;
+    const cabe = !!it && (it.area === 'mozinhos');
+    pill.style.display = cabe ? 'inline-flex' : 'none';
+    if (!cabe) return;
+    const ligado = !!(window.hubSoDaSte && window.hubSoDaSte(it));
+    pill.classList.toggle('on', ligado);
+    pill.textContent = ligado ? 'só da Sté ✓' : 'só da Sté';
+    pill.title = ligado
+      ? 'Marcado como compromisso dela — clique de novo pra tirar'
+      : 'Marcar como compromisso só dela (fica listradinho no calendário)';
+  }
+
+  document.getElementById('tdmSoDela').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (!currentItem) return;
+    const ligado = !!(window.hubSoDaSte && window.hubSoDaSte(currentItem));
+    const meta = Object.assign({}, currentItem.metadata || {});
+    if (ligado) delete meta.so_dela; else meta.so_dela = true;
+    const { error } = await sb.from('items').update({ metadata: meta }).eq('id', currentItem.id);
+    if (error) { if (window.hubToast) window.hubToast('⚠ Não salvou: ' + error.message, true); return; }
+    currentItem.metadata = meta;
+    tdmRenderSoDela();
+    if (window.hubCalAtualizaItem) window.hubCalAtualizaItem(currentItem.id, { metadata: meta });
+    if (window.hubToast) window.hubToast(ligado ? 'Voltou a ser de vocês dois ✓' : 'Marcado como só dela ✓');
+  });
 
   document.getElementById('tdmSharePill').addEventListener('click', async (e) => {
     e.stopPropagation();
