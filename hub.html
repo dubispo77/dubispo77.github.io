@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T11:00:09-03:00">
+<meta name="hub-build" content="2026-12-15T11:04:48-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -15619,6 +15619,18 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
   let qaViewMonth = new Date().getMonth();
   let qaArea = 'pessoal';
   let qaSte = false;            // criar já compartilhado com a Sté
+  // Em Mozinhos o item JÁ nasce no calendário dela — o botão aqui faria uma
+  // segunda cópia e ela veria o compromisso duplicado. Então ele some.
+  function qaRenderSte() {
+    const b = document.getElementById('hqaSte');
+    if (!b) return;
+    const naAgendaDela = qaArea === 'mozinhos';
+    b.style.display = naAgendaDela ? 'none' : 'inline-flex';
+    if (naAgendaDela) qaSte = false;
+    b.classList.toggle('on', qaSte);
+    const tx = b.querySelector('.hqa-ste-tx');
+    if (tx) tx.textContent = qaSte ? 'Vai pra ela ✓' : 'Avisar';
+  }
   let qaAllDay = false;          // toggle "Dia inteiro"
   let qaAllDayTocado = false;    // ele mexeu no toggle? entao a area para de mandar
   let qaHora = '09:00';
@@ -15747,12 +15759,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     $('hqaPrevMonth').addEventListener('click', () => navMonth(-1));
     $('hqaNextMonth').addEventListener('click', () => navMonth(1));
     $('hqaAreaPill').addEventListener('click', toggleAreaDropdown);
-    $('hqaSte').addEventListener('click', () => {
-      qaSte = !qaSte;
-      const b = $('hqaSte');
-      b.classList.toggle('on', qaSte);
-      b.querySelector('.hqa-ste-tx').textContent = qaSte ? 'Vai pra ela ✓' : 'Avisar';
-    });
+    $('hqaSte').addEventListener('click', () => { qaSte = !qaSte; qaRenderSte(); });
     $('hqaAllDay').addEventListener('click', () => { qaAllDay = !qaAllDay; qaAllDayTocado = true; qaRenderWhen(); });
     $('hqaDurSw').addEventListener('click', () => { qaDurOn = !qaDurOn; qaRenderWhen(); });
     $('hqaTimeBtn').addEventListener('click', (e) => {
@@ -15889,6 +15896,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
         qaArea = slug;
         qaParentId = subId || null;
         $('hqaAreaPill').textContent = areaLabel();
+        qaRenderSte();
         if (!qaAllDayTocado) { qaAllDay = QA_AREAS_DIA_INTEIRO.includes(qaArea); qaRenderWhen(); }
         dd.style.display = 'none';
       });
@@ -15986,6 +15994,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     if (error) { alert('Erro: ' + error.message); return; }
     if (window.loadRoadmapSubs) await window.loadRoadmapSubs();
     qaArea = slug; qaParentId = data.id;
+    qaRenderSte();
     qaExpandedAreas.add(slug);
     if (parentId) qaExpandedSubs.add(parentId);
     $('hqaAreaPill').textContent = areaLabel();
@@ -16101,7 +16110,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     if (data && QA_AREA_CAL[qaArea] && window.syncToGcal) window.syncToGcal('insert', data.id);
     // Avisar a Sté: manda uma cópia pra agenda dos Mozinhos sem mexer na categoria
     // nem na cor do item — mesma coisa que a pílula do card faz.
-    if (data && qaSte) {
+    if (data && qaSte && qaArea !== 'mozinhos') {
       sb.functions.invoke('gcal-write', { body: { action: 'compartilhar', item_id: data.id } })
         .then(({ data: r, error: e }) => {
           if (e || (r && r.error)) { if (window.hubToast) window.hubToast('⚠ Criei, mas não compartilhei com a Sté', true); }
@@ -16141,10 +16150,7 @@ setupGenericArea('eventos',  { color: '#ea580c', icon: '🎟️', subtitle: 'Com
     qaAddrSession = null;
     $('hqaTitle').value = '';
     qaSte = false;
-    if ($('hqaSte')) {
-      $('hqaSte').classList.remove('on');
-      $('hqaSte').querySelector('.hqa-ste-tx').textContent = 'Avisar';
-    }
+    qaRenderSte();
     qaHora = '09:00';
     qaDurOn = false;
     if ($('hqaRep')) $('hqaRep').value = '';
