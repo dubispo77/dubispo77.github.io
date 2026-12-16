@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T10:47:22-03:00">
+<meta name="hub-build" content="2026-12-16T11:12:25-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -20202,7 +20202,10 @@ function bindReview() {
       });
       let prevs = [];
       const pinta = q => {
-        const it = prevs.map((f, i) => [f, i]).filter(([f]) => !q || String(f.description).toLowerCase().includes(q.toLowerCase()));
+        // 16/12: previsão que outra linha da fila já está usando não aparece de novo
+        const usadas = CONF.filter(x => x.id !== r.id).map(cfCand).filter(Boolean);
+        const livre = f => !usadas.some(c => c.desc === f.description && Math.abs(Number(c.valor) - Number(f.amount)) < 0.005);
+        const it = prevs.map((f, i) => [f, i]).filter(([f]) => livre(f) && (!q || String(f.description).toLowerCase().includes(q.toLowerCase())));
         lst.innerHTML = it.length ? '' : '<div class="vazio">nenhuma previsão com esse nome</div>';
         it.forEach(([f, i]) => {
           const outra = f.account_id !== r.account_id;
