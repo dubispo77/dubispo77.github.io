@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T10:34:45-03:00">
+<meta name="hub-build" content="2026-12-16T10:36:17-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19658,13 +19658,17 @@ function cfxLinha(r) {
     // 16/12: a forma só aparece se o texto do Pluggy ainda não diz (Pix/NuPay/crédito pessoal já vêm escritos; boleto não)
     + (inf.forma && !String(inf.texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().includes(inf.forma.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase())
       ? '<div class="cfx-sub">' + cfEsc(inf.forma) + '</div>' : '')
-    + (inf.recebedor || inf.doc ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
+    // 16/12: quem recebeu só aparece quando o texto do banco não traz o nome (Pix já vem com "DES:/REM:"; boleto não)
+    + ((inf.recebedor || inf.doc) && !/\b(DES|REM)\s*:/i.test(inf.texto || '') ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
   return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
     + cfxData(r)
     + '<div class="cfx-nm"><span class="cfx-nome" contenteditable="true" spellcheck="false" data-id="' + r.id + '">' + cfEsc(r.desc) + '</span>'
     + (r.parcela ? '<span class="cfx-parc">' + cfEsc(r.parcela) + '</span>' : '')
     + sub
-    + (inf.texto ? '<div class="cfx-pg" title="nome exato que veio do Pluggy">' + cfEsc(inf.texto) + '</div>' : '') + '</div>'
+    // 16/12: texto do Pluggy quebrado no 1º " - ": tipo da operação numa linha, o resto (DES:/DOCTO) na outra
+    + (inf.texto ? (() => { const t = String(inf.texto).replace(/\s+/g, ' ').trim(); const k = t.indexOf(' - ');
+        const partes = k > 0 ? [t.slice(0, k), t.slice(k + 3)] : [t];
+        return partes.map(x => '<div class="cfx-pg" title="nome exato que veio do Pluggy">' + cfEsc(x) + '</div>').join(''); })() : '') + '</div>'
     + '<button class="cfx-cat" data-cfx="cat" data-id="' + r.id + '"><span class="ce">' + cfxCatEmoji(r.cat) + '</span><span class="cn">' + cfEsc(r.cat === 'TRANSFER' ? 'Transferência' : r.cat) + '</span><span class="cv">⌄</span></button>'
     + prev
     + '<div class="cfx-val' + (r.valor >= 0 ? ' pos' : '') + '">' + (r.valor < 0 ? '−' : '+') + cfBR(r.valor).replace('R$ ', '') + '</div>'
@@ -19694,7 +19698,7 @@ function cfxCss() {
 #finapp .cfx-sub{font-size:12.5px;color:#8a8598;margin-top:2px;line-height:1.35}
 #finapp .cfx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #finapp .cfx-doc{color:#b0abbd;font-size:11.5px}
-#finapp .cfx-pg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#7a7590;background:#f5f4f8;border-radius:6px;padding:3px 7px;margin-top:5px;display:inline-block;max-width:100%}
+#finapp .cfx-pg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#7a7590;background:#f5f4f8;border-radius:6px;padding:3px 7px;margin-top:4px;display:table;max-width:100%}
 #finapp .cfx-cat{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #e6e3ee;background:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;color:#17141f;cursor:pointer;text-align:left}
 #finapp .cfx-cat:hover{border-color:#6d4ae0;background:#faf8ff}
 #finapp .cfx-cat .ce{font-size:15px;width:18px;text-align:center}#finapp .cfx-cat .cn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#finapp .cfx-cat .cv{color:#9a95a8;font-size:12px}
