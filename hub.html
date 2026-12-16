@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-15T13:39:42-03:00">
+<meta name="hub-build" content="2026-12-16T10:33:25-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19653,14 +19653,15 @@ function cfxLinha(r) {
     prev = '<div class="cfx-prev"><button class="cfx-add" data-cfx="troca" data-id="' + r.id + '"><span class="cfx-ib">' + CFX_SVG.mais + '</span>Ligar previsão</button>'
       + (r._antesPrev ? '<button class="cfx-ib undo" data-cfx="volta" data-id="' + r.id + '" title="Voltar como estava">' + CFX_SVG.undo + '</button>' : '') + '</div>';
   }
-  const sub = [inf.banco ? '<span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) : '', cfEsc(inf.forma),
-    inf.recebedor ? cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') : (inf.doc ? '<span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '')]
-    .filter(Boolean).join(' · ');
+  // 16/12 (pedido): cada informação na sua linha — banco / forma / quem recebeu + documento / texto exato do Pluggy
+  const sub = (inf.banco ? '<div class="cfx-sub"><span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) + '</div>' : '')
+    + (inf.forma ? '<div class="cfx-sub">' + cfEsc(inf.forma) + '</div>' : '')
+    + (inf.recebedor || inf.doc ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
   return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
     + cfxData(r)
     + '<div class="cfx-nm"><span class="cfx-nome" contenteditable="true" spellcheck="false" data-id="' + r.id + '">' + cfEsc(r.desc) + '</span>'
     + (r.parcela ? '<span class="cfx-parc">' + cfEsc(r.parcela) + '</span>' : '')
-    + '<div class="cfx-sub">' + sub + '</div>'
+    + sub
     + (inf.texto ? '<div class="cfx-pg" title="nome exato que veio do Pluggy">' + cfEsc(inf.texto) + '</div>' : '') + '</div>'
     + '<button class="cfx-cat" data-cfx="cat" data-id="' + r.id + '"><span class="ce">' + cfxCatEmoji(r.cat) + '</span><span class="cn">' + cfEsc(r.cat === 'TRANSFER' ? 'Transferência' : r.cat) + '</span><span class="cv">⌄</span></button>'
     + prev
@@ -19688,7 +19689,7 @@ function cfxCss() {
 #finapp .cfx-nome{font-size:15px;font-weight:600;color:#17141f;outline:none;border-radius:6px;padding:1px 5px;margin:-1px -5px;cursor:text}
 #finapp .cfx-nome:hover{background:#f3f1f8}#finapp .cfx-nome:focus{background:#fff;box-shadow:0 0 0 2px #6d4ae0}
 #finapp .cfx-parc{font-size:12px;font-weight:600;color:#9a95a8;margin-left:7px}
-#finapp .cfx-sub{font-size:12.5px;color:#8a8598;margin-top:3px;line-height:1.4}
+#finapp .cfx-sub{font-size:12.5px;color:#8a8598;margin-top:2px;line-height:1.35}
 #finapp .cfx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #finapp .cfx-doc{color:#b0abbd;font-size:11.5px}
 #finapp .cfx-pg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#7a7590;background:#f5f4f8;border-radius:6px;padding:3px 7px;margin-top:5px;display:inline-block;max-width:100%}
