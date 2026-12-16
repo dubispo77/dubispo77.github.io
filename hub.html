@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T10:37:53-03:00">
+<meta name="hub-build" content="2026-12-16T10:47:22-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19620,7 +19620,7 @@ function cfxInfo(r) {
   const pd = p.paymentData || {};
   const met = String(pd.paymentMethod || '').toUpperCase(), op = String(p.operationType || '').toUpperCase();
   let forma = '';
-  if (r.k === 'cartao') forma = r.parcela ? 'cartão · parcela ' + r.parcela : 'cartão';
+  if (r.k === 'cartao') forma = r.parcela ? 'cartão de crédito · parcela ' + r.parcela : 'cartão de crédito';
   else if (met === 'PIX' || op === 'PIX') forma = 'Pix';
   else if (met === 'BOLETO' || op === 'BOLETO') forma = 'boleto';
   else if (/CREDITO/.test(op)) forma = 'crédito pessoal';
