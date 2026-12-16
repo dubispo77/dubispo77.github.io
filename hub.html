@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T10:36:17-03:00">
+<meta name="hub-build" content="2026-12-16T10:37:53-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19657,7 +19657,7 @@ function cfxLinha(r) {
   const sub = (inf.banco ? '<div class="cfx-sub"><span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) + '</div>' : '')
     // 16/12: a forma só aparece se o texto do Pluggy ainda não diz (Pix/NuPay/crédito pessoal já vêm escritos; boleto não)
     + (inf.forma && !String(inf.texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().includes(inf.forma.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase())
-      ? '<div class="cfx-sub">' + cfEsc(inf.forma) + '</div>' : '')
+      ? '<div class="cfx-pg">' + cfEsc(inf.forma.toUpperCase()) + '</div>' : '')
     // 16/12: quem recebeu só aparece quando o texto do banco não traz o nome (Pix já vem com "DES:/REM:"; boleto não)
     + ((inf.recebedor || inf.doc) && !/\b(DES|REM)\s*:/i.test(inf.texto || '') ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
   return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
