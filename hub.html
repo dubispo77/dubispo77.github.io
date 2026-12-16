@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T10:33:25-03:00">
+<meta name="hub-build" content="2026-12-16T10:34:45-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19655,7 +19655,9 @@ function cfxLinha(r) {
   }
   // 16/12 (pedido): cada informação na sua linha — banco / forma / quem recebeu + documento / texto exato do Pluggy
   const sub = (inf.banco ? '<div class="cfx-sub"><span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) + '</div>' : '')
-    + (inf.forma ? '<div class="cfx-sub">' + cfEsc(inf.forma) + '</div>' : '')
+    // 16/12: a forma só aparece se o texto do Pluggy ainda não diz (Pix/NuPay/crédito pessoal já vêm escritos; boleto não)
+    + (inf.forma && !String(inf.texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().includes(inf.forma.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase())
+      ? '<div class="cfx-sub">' + cfEsc(inf.forma) + '</div>' : '')
     + (inf.recebedor || inf.doc ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
   return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
     + cfxData(r)
