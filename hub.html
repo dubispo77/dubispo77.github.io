@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-27T13:02:11-03:00">
+<meta name="hub-build" content="2026-12-27T13:26:59-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -20925,6 +20925,7 @@ try { finMob.render(); } catch (e) { console.warn('[finMob] 1º desenho', e); }
         if (a.bank === 'Bradesco' && a.type === 'savings') return 'brad-poup';
         if (a.bank === 'Bradesco' && a.type === 'credit_card') return 'brad-card';
         if (a.bank === 'Nubank' && a.bank_subtype === 'PJ') return 'nub-pj';
+        if (a.bank === 'Nubank' && a.type === 'savings') return 'nub-caixinha'; // 27/12: caixinhas = investimentos do Pluggy (caixinha-sync)
         if (a.bank === 'Nubank' && a.type === 'credit_card') return 'nub-card';
         if (a.bank === 'Nubank' && a.type === 'checking') return 'nub-cc';
         if (a.bank === 'Itaú' && a.type === 'checking') return 'itau';
