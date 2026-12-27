@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-16T11:12:25-03:00">
+<meta name="hub-build" content="2026-12-27T13:02:11-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19548,7 +19548,7 @@ async function loadReview() { // nome mantido — é o ponto de entrada chamado 
       // 15/12: recarregar não pode apagar o que ele fez na tela (✕ desligado, ligado à mão, ↶)
       const antigo = new Map((CONF || []).map(x => [x.id, x]));
       lista.forEach(x => { const o = antigo.get(x.id); if (!o) return;
-        ['_semPrev', '_antesPrev', '_prevs'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
+        ['_semPrev', '_antesPrev', '_prevs', '_fixo'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; });
         if (o.vinculo && !x.vinculo) x.vinculo = o.vinculo;
         if (o.k === 'conta' && o.parcela && !x.parcela) x.parcela = o.parcela; });
       CONF = lista;
@@ -19650,8 +19650,11 @@ function cfxLinha(r) {
       + '</div><div class="cfx-icons"><button class="cfx-ib" data-cfx="troca" data-id="' + r.id + '" title="Trocar previsão">' + CFX_SVG.troca + '</button>'
       + '<button class="cfx-ib x" data-cfx="desliga" data-id="' + r.id + '" title="Não é essa — vira gasto novo">' + CFX_SVG.x + '</button></div></div>';
   } else {
-    prev = '<div class="cfx-prev"><button class="cfx-add" data-cfx="troca" data-id="' + r.id + '"><span class="cfx-ib">' + CFX_SVG.mais + '</span>Ligar previsão</button>'
-      + (r._antesPrev ? '<button class="cfx-ib undo" data-cfx="volta" data-id="' + r.id + '" title="Voltar como estava">' + CFX_SVG.undo + '</button>' : '') + '</div>';
+    // 27/12 (pedido): de volta o botão de "nova mensalidade fixa" — liga = ao aprovar, cadastra recorrência mensal
+    prev = '<div class="cfx-prev col"><div class="cfx-prev"><button class="cfx-add" data-cfx="troca" data-id="' + r.id + '"><span class="cfx-ib">' + CFX_SVG.mais + '</span>Ligar previsão</button>'
+      + (r._antesPrev ? '<button class="cfx-ib undo" data-cfx="volta" data-id="' + r.id + '" title="Voltar como estava">' + CFX_SVG.undo + '</button>' : '') + '</div>'
+      + '<button class="cfx-fixo' + (r._fixo ? ' on' : '') + '" data-cfx="fixo" data-id="' + r.id + '" title="Ao aprovar, cadastra como mensalidade fixa (previsto nos próximos meses)">'
+      + '<span class="cfx-ib">🔁</span>' + (r._fixo ? 'Mensalidade fixa ✓' : 'Nova mensalidade fixa') + '</button></div>';
   }
   // 16/12 (pedido): cada informação na sua linha — banco / forma / quem recebeu + documento / texto exato do Pluggy
   const sub = (inf.banco ? '<div class="cfx-sub"><span class="cfx-dot" style="background:' + inf.cor + '"></span>' + cfEsc(inf.banco) + '</div>' : '')
@@ -19703,6 +19706,11 @@ function cfxCss() {
 #finapp .cfx-cat:hover{border-color:#6d4ae0;background:#faf8ff}
 #finapp .cfx-cat .ce{font-size:15px;width:18px;text-align:center}#finapp .cfx-cat .cn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#finapp .cfx-cat .cv{color:#9a95a8;font-size:12px}
 #finapp .cfx-prev{display:flex;align-items:center;gap:10px;min-width:0}
+#finapp .cfx-prev.col{flex-direction:column;align-items:flex-start;gap:6px}
+#finapp .cfx-fixo{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:#8a85a0;cursor:pointer;white-space:nowrap}
+#finapp .cfx-fixo .cfx-ib{font-size:14px;border-style:dashed;border-color:#cfc8e4}
+#finapp .cfx-fixo:hover{color:#0f6e56}#finapp .cfx-fixo:hover .cfx-ib{border-color:#0f6e56;background:#effaf5}
+#finapp .cfx-fixo.on{color:#0f6e56}#finapp .cfx-fixo.on .cfx-ib{border-style:solid;border-color:#0f6e56;background:#e3f6ee}
 #finapp .cfx-ptxt{flex:1;min-width:0}
 #finapp .cfx-pnome{font-size:13.5px;font-weight:600;color:#17141f}
 #finapp .cfx-l2{font-size:12.5px;color:#9a95a8;line-height:1.45;white-space:nowrap}
@@ -20176,6 +20184,7 @@ function bindReview() {
       r._antesPrev = { vinculo: r.vinculo || null, semPrev: !!r._semPrev, desc: r.desc, cat: r.cat, parcela: r.parcela };
       r._semPrev = true; r.vinculo = null; window.__revJson = null; renderReview(); return;
     }
+    if (acao === 'fixo') { r._fixo = !r._fixo; window.__revJson = null; renderReview(); return; }
     if (acao === 'volta') {
       const a = r._antesPrev; if (!a) return;
       r.vinculo = a.vinculo; r._semPrev = a.semPrev; r.desc = a.desc; r.cat = a.cat; r.parcela = a.parcela; r._antesPrev = null;
