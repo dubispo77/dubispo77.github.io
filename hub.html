@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:40:42-03:00">
+<meta name="hub-build" content="2026-12-28T17:46:06-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18929,7 +18929,7 @@ function dnPos(legend) {
 // 28/12: tabela de categorias (despesas) com detalhe por gasto
 const CT_OPEN = new Set();
 const ctEsc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ctNome = d => String(d || '').replace(/^\[[^\]]+\]\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+\d+\/\d+\s*$/, '').trim() || '—';
+const ctNome = d => String(d || '').replace(/^\[[^\]]+\]\s*/, '').replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s+\d+\/\d+\s*$/, '').trim() || '—'; // 28/12: parênteses com texto fazem parte do nome (só a parcela sai)
 function ctDados() {
   const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const fim = y < hoje.slice(0, 4) ? y + '-12' : hoje; const nMes = Math.max(1, +fim.slice(5, 7));
