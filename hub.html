@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:26:13-03:00">
+<meta name="hub-build" content="2026-12-28T18:28:40-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3668,6 +3668,11 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #ctTT .chip small{display:block;font-size:11.5px;color:#b9b4c9}#ctTT .chip b{font-size:15px;font-weight:600}#ctTT .chip b i{font-style:normal;font-size:10.5px;color:#b9b4c9;font-weight:400;margin-right:1px}
 #ctTT .dash{display:inline-block;width:16px;border-top:2px dashed #fff;vertical-align:3px;margin-right:4px}
 #ctTT svg text{font-family:inherit}
+#hubAutoNome{position:fixed;z-index:10001;display:none;background:#fff;border:1px solid #e3e0ea;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.12);overflow:hidden;font-size:13.5px;color:#17141f}
+#hubAutoNome .an-it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}
+#hubAutoNome .an-it.on,#hubAutoNome .an-it:hover{background:#f3f2f6}
+#hubAutoNome mark{background:#fde8c8;color:inherit;border-radius:3px;padding:0 1px}
+#hubAutoNome small{font-size:11.5px;color:#9a95a8;flex:none}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
 #finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 2px;max-width:980px}
 #finapp .rg-ar{flex:none;width:32px;height:38px;border-radius:9px;border:1.5px solid #d9d6e0;background:#fff;color:#45434c;font-size:15px;cursor:pointer}
@@ -4087,7 +4092,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
             <label><input type="radio" name="pafTipo" value="d" checked> Despesa</label>
             <label><input type="radio" name="pafTipo" value="r"> Receita</label>
           </div>
-          <input id="pafDesc" type="text" placeholder="Descrição (ex.: Presente Bia)" required list="hubNomesList" autocomplete="off">
+          <input id="pafDesc" type="text" placeholder="Descrição (ex.: Presente Bia)" required data-autonome autocomplete="off">
           <input id="pafVal" type="text" inputmode="decimal" placeholder="Valor (R$)" required>
           <input id="pafData" type="date" required>
           <select id="pafCat"></select>
@@ -19000,16 +19005,43 @@ function ctTip(slug, nm, y) {
   const H = hb + 26;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
-// 28/12 (pedido): autocompletar com os nomes que já existem no financeiro — refeito na hora, sempre atualizado
+// 28/12 (pedido): autocompletar (opção 2) — lista própria com o trecho digitado destacado e quantas vezes o nome já apareceu.
+// Os nomes vêm do financeiro na hora (sempre atualizado). Vale para qualquer campo com data-autonome.
 window.hubNomesAtualiza = function () {
-  let dl = document.getElementById('hubNomesList');
-  if (!dl) { dl = document.createElement('datalist'); dl.id = 'hubNomesList'; document.body.appendChild(dl); }
   const cont = {}; (DATA.transactions || []).forEach(t => { const n = ctNome(t.desc); if (n && n !== '—') cont[n] = (cont[n] || 0) + 1; });
-  const nomes = Object.keys(cont).sort((a, b) => cont[b] - cont[a] || a.localeCompare(b, 'pt-BR'));
-  dl.innerHTML = nomes.map(n => '<option value="' + ctEsc(n) + '">').join('');
-  return nomes.length;
+  window.__hubNomes = Object.entries(cont); return window.__hubNomes.length;
 };
-document.addEventListener('focusin', e => { const i = e.target; if (i && i.getAttribute && i.getAttribute('list') === 'hubNomesList') window.hubNomesAtualiza(); });
+(function () {
+  const nz = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let box = null, inp = null, itens = [], sel = 0;
+  const fecha = () => { if (box) box.style.display = 'none'; itens = []; };
+  const pos = () => { if (!box || !inp) return; const r = inp.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.top = (r.bottom + 4) + 'px'; box.style.width = Math.max(240, r.width) + 'px'; };
+  const pinta = () => { box.querySelectorAll('.an-it').forEach((el, k) => el.classList.toggle('on', k === sel)); };
+  function mostra() {
+    if (!inp) return; const q = inp.value.trim(); if (!window.__hubNomes) window.hubNomesAtualiza();
+    if (!q) { fecha(); return; }
+    const nq = nz(q);
+    itens = window.__hubNomes.filter(([n]) => nz(n).includes(nq) && n !== q)
+      .sort((a, b) => (nz(a[0]).startsWith(nq) ? 0 : 1) - (nz(b[0]).startsWith(nq) ? 0 : 1) || b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, 8);
+    if (!itens.length) { fecha(); return; }
+    if (!box) { box = document.createElement('div'); box.id = 'hubAutoNome'; document.body.appendChild(box);
+      box.addEventListener('mousedown', e => { const it = e.target.closest('.an-it'); if (!it) return; e.preventDefault(); escolhe(+it.dataset.k); }); }
+    sel = 0;
+    box.innerHTML = itens.map(([n, c], k) => { const i = nz(n).indexOf(nq); const hl = i < 0 ? ctEsc(n) : ctEsc(n.slice(0, i)) + '<mark>' + ctEsc(n.slice(i, i + q.length)) + '</mark>' + ctEsc(n.slice(i + q.length));
+      return `<div class="an-it" data-k="${k}"><span>${hl}</span><small>${c}×</small></div>`; }).join('');
+    box.style.display = 'block'; pos(); pinta();
+  }
+  function escolhe(k) { if (!inp || !itens[k]) return; inp.value = itens[k][0]; inp.dispatchEvent(new Event('input', { bubbles: true })); fecha(); inp.focus(); }
+  document.addEventListener('focusin', e => { const t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-autonome')) { inp = t; window.hubNomesAtualiza(); } });
+  document.addEventListener('input', e => { if (e.target === inp && inp && inp.hasAttribute('data-autonome') && !e.isTrusted === false) mostra(); });
+  document.addEventListener('keydown', e => { if (!box || box.style.display !== 'block' || e.target !== inp) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % itens.length; pinta(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + itens.length) % itens.length; pinta(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { if (itens[sel]) { e.preventDefault(); e.stopPropagation(); escolhe(sel); } }
+    else if (e.key === 'Escape') { e.stopPropagation(); fecha(); } }, true);
+  document.addEventListener('focusout', e => { if (e.target === inp) setTimeout(fecha, 120); });
+  window.addEventListener('scroll', pos, true); window.addEventListener('resize', pos);
+})();
 // 28/12 (pedido): QUALQUER troca de nome no hub segue o mesmo padrão — aviso "vai mudar no hub inteiro" (sim/não) e muda tudo
 window.hubRenomearTudo = async function (oldDesc, newDesc, revert) {
   const old = ctNome(oldDesc), novo = ctNome(newDesc);
@@ -19042,7 +19074,7 @@ window.hubEditarGasto = function (old, slug) {
   const cats = Object.entries(DATA.cats).map(([k, c]) => c.name).filter((v, i, a) => v && a.indexOf(v) === i && !/^Transfer/i.test(v)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const m = document.createElement('div'); m.className = 'ct-modal';
   m.innerHTML = `<div class="bx"><h4>Editar gasto</h4><div style="height:12px"></div>
-    <label class="ct-f"><span>Nome</span><input type="text" class="ct-in2" value="${ctEsc(old)}" list="hubNomesList" autocomplete="off"></label>
+    <label class="ct-f"><span>Nome</span><input type="text" class="ct-in2" value="${ctEsc(old)}" data-autonome autocomplete="off"></label>
     <label class="ct-f"><span>Categoria</span><select class="ct-sel">${cats.map(c => `<option${c === catOld ? ' selected' : ''}>${ctEsc(c)}</option>`).join('')}</select></label>
     <div class="bt"><button type="button" class="nao">Cancelar</button><button type="button" class="sim">Continuar</button></div></div>`;
   window.hubNomesAtualiza(); document.body.appendChild(m); const inp = m.querySelector('.ct-in2'), sel = m.querySelector('.ct-sel'); inp.focus(); inp.select();
