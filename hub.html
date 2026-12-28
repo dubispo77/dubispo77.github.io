@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:12:14-03:00">
+<meta name="hub-build" content="2026-12-28T15:13:37-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3631,7 +3631,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .rg-seg button{border:0;background:#fff;padding:10px 14px;font-size:13.5px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit}
 #finapp .rg-seg button+button{border-left:1.5px solid #d9d6e0}#finapp .rg-seg button.on{background:#45434c;color:#fff}
 #finapp .rg-seg button:disabled{color:#8f8a9c;background:#f6f5f9;cursor:help}
-#finapp .rg-x{flex:none;border:0;background:none;font-size:12.5px;color:#45434c;text-decoration:underline;cursor:pointer;visibility:hidden}
+#finapp .rg-x{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:#ecebf0;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit;visibility:hidden}#finapp .rg-x:hover{background:#e1dfe7}
 #finapp .rg-row.ativa .rg-x{visibility:visible}
 #finapp .rg-hint{text-align:center;font-size:14.5px;color:#3a3646;min-height:20px;margin:4px 0 14px}#finapp .rg-hint b{font-weight:600;color:#17141f}#finapp .rg-hint span{color:#7a7486}
 #finapp .rg-off{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .2s}
@@ -4123,7 +4123,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
     <div style="display:flex;justify-content:center;margin:22px 0 12px"><div class="dn-tabs" id="donut-tabs"></div></div>
-    <div class="rg-row" id="rg-row"><div class="rg-box" id="rg-box"></div><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">limpar</button></div>
+    <div class="rg-row" id="rg-row"><div class="rg-box" id="rg-box"></div><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">✕ Limpar</button></div>
     <div class="rg-hint" id="rg-hint"></div>
     <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
       <div class="panel">
