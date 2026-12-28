@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:57:00-03:00">
+<meta name="hub-build" content="2026-12-28T16:57:51-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18947,10 +18947,10 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   const f = v => Math.round(v).toLocaleString('pt-BR'), mx = Math.max(a, b) || 1, BW = 150, up = a > b, col = a >= b ? '#dc2626' : '#16a34a';
   const p = b >= 0.5 ? Math.round((a / b - 1) * 100) : null;
   const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
-  const svg = `<svg width="215" height="28" style="vertical-align:middle;overflow:visible"><text x="0" y="9" font-size="9.5" fill="#9a95a8">${lab || 'ant.'} R$ ${f(b)}</text>`
-    + (b >= 0.5 ? `<rect x="1" y="13" width="${b / mx * BW}" height="12" rx="3" fill="none" stroke="#9a95a8" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : '')
-    + (a >= 0.5 ? `<rect x="1" y="15.5" width="${a / mx * BW}" height="7" rx="2" fill="${col}"/>` : '')
-    + `<text x="${BW + 6}" y="23" font-size="10.5" font-weight="600" fill="var(--ink,#17141f)"><tspan font-size="8" fill="#9a95a8" font-weight="500">R$</tspan>${f(a)}</text></svg>`;
+  const svg = `<svg width="215" height="30" style="vertical-align:middle;overflow:visible"><text x="0" y="10" font-size="10.5" fill="#7a7486">${lab || 'ant.'} <tspan font-size="8.5" fill="#9a95a8">R$</tspan><tspan font-size="11.5" font-weight="600" fill="#3a3646">${f(b)}</tspan></text>`
+    + (b >= 0.5 ? `<rect x="1" y="15" width="${b / mx * BW}" height="12" rx="3" fill="none" stroke="#9a95a8" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : '')
+    + (a >= 0.5 ? `<rect x="1" y="17.5" width="${a / mx * BW}" height="7" rx="2" fill="${col}"/>` : '')
+    + `<text x="${BW + 6}" y="25" font-size="10.5" font-weight="600" fill="var(--ink,#17141f)"><tspan font-size="8" fill="#9a95a8" font-weight="500">R$</tspan>${f(a)}</text></svg>`;
   return `<span class="ct-va">${svg}${pct}</span>`; }
 const ctH = (t, y) => `<span class="ct-hh">${t}<i>${y}</i></span>`;
 function renderCatTabela() {
