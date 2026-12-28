@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:00:27-03:00">
+<meta name="hub-build" content="2026-12-28T16:12:33-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3641,6 +3641,16 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tr em{position:absolute;left:50%;top:-4px;width:2px;height:15px;margin-left:-1px;background:var(--ink)}
 #finapp .ct-pc{display:inline-block;width:58px;text-align:left;font-size:12px}
 #finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
+#finapp .ct-ed{border:0;background:none;color:var(--muted,#7a7486);cursor:pointer;font-size:13px;margin-left:6px;opacity:0;padding:0 4px}
+#finapp .ct-tab tr.it:hover .ct-ed{opacity:1}
+#finapp .ct-in{font:inherit;font-size:13px;padding:3px 8px;border:1.5px solid #45434c;border-radius:7px;width:70%;color:var(--ink);background:#fff}
+.ct-modal{position:fixed;inset:0;z-index:10000;background:rgba(20,16,30,.45);display:flex;align-items:center;justify-content:center}
+.ct-modal .bx{background:#fff;border-radius:16px;padding:22px 24px;max-width:440px;width:92%;color:#17141f;font-size:14px;line-height:1.55;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ct-modal h4{margin:0 0 10px;font-size:17px}
+.ct-modal .tr{background:#f6f5f9;border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+.ct-modal .bt{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.ct-modal button{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid #d9d6e0;background:#fff;color:#3a3646}
+.ct-modal button.sim{background:#45434c;border-color:#45434c;color:#fff}
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -18933,7 +18943,7 @@ function renderCatTabela() {
     tm += c.mes; ta += c.ano;
     h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="ct-dot" style="background:${cor}"></span>${ctEsc(nome)}</td><td>${ctR(c.mes)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td>${ctR(med)}</td><td>${ctR(c.ano)}</td></tr>`;
     if (o) Object.entries(c.its).sort((a, b) => b[1].ano - a[1].ano).forEach(([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
-      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span>${ctEsc(nm)}</td><td>${ctR(it.mes)}</td><td></td><td>${ctR(it.ano / nMes)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span><span class="ct-nm">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Renomear em todo o hub">✎</button></td><td>${ctR(it.mes)}</td><td></td><td>${ctR(it.ano / nMes)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:27%"><col style="width:15%"><col style="width:26%"><col style="width:15%"><col style="width:17%"></colgroup>
     <thead><tr><th>Categoria</th><th>${mesTxt}</th><th class="c">vs. média/${y.slice(2)}</th><th>Média/mês</th><th>Total ${y}</th></tr></thead><tbody>${h}</tbody>
@@ -18959,6 +18969,34 @@ function ctTip(slug, nm, y) {
   const H = hb + 26;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
+// 28/12 (pedido): renomear gasto no hub inteiro, com aviso sim/não
+document.addEventListener('click', e => {
+  const ed = e.target.closest && e.target.closest('#ct-card .ct-ed'); if (!ed) return;
+  e.stopPropagation(); const tr = ed.closest('tr.it'), old = tr.dataset.it, td = ed.closest('td');
+  const span = td.querySelector('.ct-nm'); span.style.display = 'none'; ed.style.display = 'none';
+  const inp = document.createElement('input'); inp.className = 'ct-in'; inp.value = old; td.appendChild(inp); inp.focus(); inp.select();
+  const volta = () => { inp.remove(); span.style.display = ''; ed.style.display = ''; };
+  let feito = false;
+  const ok = async () => { if (feito) return; feito = true; const novo = inp.value.trim(); if (!novo || novo === old) return volta();
+    let info; try { const r = await window.sbClient.rpc('renomear_gasto', { p_old: old, p_new: novo, p_aplicar: false }); if (r.error) throw r.error; info = r.data; } catch (err) { finToast('✗ ' + (err.message || err), true); return volta(); }
+    const mes = d => d ? RG_MN[+d.slice(5, 7) - 1] + '/' + d.slice(2, 4) : '';
+    const m = document.createElement('div'); m.className = 'ct-modal';
+    m.innerHTML = `<div class="bx"><h4>Isso vai mudar o nome no hub inteiro</h4><div class="tr">“${ctEsc(old)}” → “${ctEsc(novo)}”</div>
+      <div>${info.lancamentos} lançamento${info.lancamentos === 1 ? '' : 's'}${info.de ? `, de ${mes(info.de)} a ${mes(info.ate)}` : ''}, vão ser renomeados — cada um no seu mês, com o mesmo valor.</div>
+      ${info.ja_existentes ? `<div style="margin-top:6px">Já existe “${ctEsc(novo)}” com ${info.ja_existentes} lançamento${info.ja_existentes === 1 ? '' : 's'}: <b>os dois vão virar um só.</b></div>` : ''}
+      ${info.recorrencias ? `<div style="margin-top:6px">${info.recorrencias} recorrência${info.recorrencias === 1 ? '' : 's'} e as previsões futuras também mudam.</div>` : ''}
+      <div style="margin-top:6px;color:#7a7486;font-size:13px">O que vem antes entre colchetes (ex.: [ML]) e a parcela (ex.: 3/10) continuam iguais.</div>
+      <div class="bt"><button type="button" class="nao">Não</button><button type="button" class="sim">Sim, mudar tudo</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector('.nao').onclick = () => { m.remove(); volta(); };
+    m.querySelector('.sim').onclick = async () => { m.querySelector('.sim').textContent = 'Mudando…';
+      try { const r = await window.sbClient.rpc('renomear_gasto', { p_old: old, p_new: novo, p_aplicar: true }); if (r.error) throw r.error;
+        m.remove(); finToast('✓ “' + old + '” agora é “' + novo + '” em todo o hub'); if (window.finRecarregar) await window.finRecarregar(); }
+      catch (err) { m.remove(); volta(); finToast('✗ Não mudou: ' + (err.message || err), true); } };
+  };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } if (ev.key === 'Escape') { feito = true; volta(); } });
+  inp.addEventListener('blur', () => setTimeout(() => { if (!feito && document.activeElement !== inp) { feito = true; volta(); } }, 150));
+}, true);
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
 // 28/12 (pedido): caixinha só aparece depois de 2 s parado no gasto
 let ctTimer = null, ctRow = null, ctXY = [0, 0];
