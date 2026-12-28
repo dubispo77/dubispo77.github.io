@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:49:07-03:00">
+<meta name="hub-build" content="2026-12-28T15:50:44-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18939,11 +18939,11 @@ function renderCatTabela() {
     <thead><tr><th>Categoria</th><th>${mesTxt}</th><th class="c">vs. média/${y.slice(2)}</th><th>Média/mês</th><th>Total ${y}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c"><span class="${pm > 0 ? 'ct-up' : 'ct-dn'}">${pm > 0 ? '+' : ''}${pm}% vs. média</span></td><td>${ctR(ta / nMes)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · traço no meio da barra = média do mês, barra cheia = 2× a média</div>`;
-  box._ct = { y, cats };
+  box._ct = { y, cats, nMes };
 }
 function ctTip(slug, nm, y) {
   const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; const it = c && c.its[nm]; if (!it) return '';
-  const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), mx = Math.max(...ks.map(k => it.m[k])), avg = it.ano / ks.length;
+  const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), avg = it.ano / (box._ct.nMes || 12), mx = Math.max(avg, ...ks.map(k => it.m[k])); // 28/12: média = total ÷ meses já passados no ano
   const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 400, H = 190, top = 38, bot = 38, cw = W / 12, Y = v => top + (H - top - bot) * (1 - v / mx);
   let s = `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#d6d2e2" stroke-dasharray="3 3"/>`;
   for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, x = i * cw + cw * .2, w = cw * .6;
