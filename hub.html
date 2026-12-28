@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:47:23-03:00">
+<meta name="hub-build" content="2026-12-28T16:48:01-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18953,13 +18953,13 @@ function renderCatTabela() {
   let tm = 0, ta = 0, tant = 0, h = '';
   lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
     tm += c.mes; ta += c.ano; tant += c.ant || 0;
-    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td>${ctR(med)}</td><td>${ctR(c.mes)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td class="c">${ctVsAnt(c.mes, c.ant || 0)}</td><td>${ctR(c.ano)}</td></tr>`;
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td>${ctR(c.mes)}</td><td>${ctR(med)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td class="c">${ctVsAnt(c.mes, c.ant || 0)}</td><td>${ctR(c.ano)}</td></tr>`;
     if (o) Object.entries(c.its).filter(([, it]) => it.ano >= 0.5).sort((a, b) => (b[1].mes >= 0.5) - (a[1].mes >= 0.5) || (a[1].mes >= 0.5 ? b[1].mes - a[1].mes : a[0].localeCompare(b[0], 'pt-BR'))).forEach( /* 28/12: com valor no mês (maior→menor), depois sem valor (A→Z) */ ([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
-      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span><span class="ct-nm">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Renomear em todo o hub">✎</button></td><td>${ctR(it.ano / nMes)}</td><td>${ctR(it.mes)}</td><td></td><td class="c">${ctVsAnt(it.mes, it.ant || 0)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span><span class="ct-nm">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Renomear em todo o hub">✎</button></td><td>${ctR(it.mes)}</td><td>${ctR(it.ano / nMes)}</td><td></td><td class="c">${ctVsAnt(it.mes, it.ant || 0)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:24%"><col style="width:12%"><col style="width:12%"><col style="width:22%"><col style="width:13%"><col style="width:17%"></colgroup>
-    <thead><tr><th>Categoria</th><th class="r">${ctH('Média', y)}</th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. média', y)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total', y)}</th></tr></thead><tbody>${h}</tbody>
-    <tfoot><tr><td>Total</td><td>${ctR(ta / nMes)}</td><td>${ctR(tm)}</td><td class="c"><span class="${pm > 0 ? 'ct-up' : 'ct-dn'}">${pm > 0 ? '+' : ''}${pm}% vs. média</span></td><td class="c">${ctVsAnt(tm, tant)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
+    <thead><tr><th>Categoria</th><th class="r">${ctH(mesNome, yy)}</th><th class="r">${ctH('Média/mês', y)}</th><th class="c">${ctH('vs. média', y)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total', y)}</th></tr></thead><tbody>${h}</tbody>
+    <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td>${ctR(ta / nMes)}</td><td class="c"><span class="${pm > 0 ? 'ct-up' : 'ct-dn'}">${pm > 0 ? '+' : ''}${pm}% vs. média</span></td><td class="c">${ctVsAnt(tm, tant)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · traço no meio da barra = média do mês, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes };
 }
@@ -19044,11 +19044,11 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
   tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip(ctRow.dataset.cat, ctRow.dataset.it, box._ct.y); ctPos(); tt.style.opacity = 1; }
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; const tw = tt.offsetWidth || 410; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 16); if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
-document.addEventListener('mousemove', e => { const nm = e.target.closest && e.target.closest('#ct-card .ct-nmc, #ct-card .ct-nm'); const r = nm ? nm.closest('tr') : null; /* 28/12: só em cima do nome, parado 1,2 s */ ctXY = [e.clientX, e.clientY];
+document.addEventListener('mousemove', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat, #ct-card tr.it'); /* 28/12: linha toda, mouse parado 2 s */ ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT'); const aberto = tt && tt.style.opacity === '1';
-  if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1200); return; }
+  if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1800); return; }
   if (r && aberto) { ctPos(); return; }
-  if (r) { clearTimeout(ctTimer); ctTimer = setTimeout(ctShow, 1200); } });
+  if (r) { clearTimeout(ctTimer); ctTimer = setTimeout(ctShow, 1800); } });
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
   // 28/12 (pedido): faixa contínua que rola — do 1º mês com dado até o último planejado
