@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:34:49-03:00">
+<meta name="hub-build" content="2026-12-28T14:35:47-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18291,8 +18291,7 @@ function donutMeses(modo) {
 }
 function computeDonut(kind) {
   const modo = DONUT_MODO[kind] || 'mes', { ms, div } = donutMeses(modo);
-  // 28/12 (pedido): só o que já está confirmado — previsão pendente fica fora (compra na fatura aberta conta, é real)
-  const tx = ms.flatMap(m => txOf(m, t => !t.tr && (t.st !== 'pending' || t.sf === 'fatura_aberta') && (kind === 'despesas' ? t.val < 0 : t.val > 0)));
+  const tx = ms.flatMap(m => txOf(m, t => !t.tr && (kind === 'despesas' ? t.val < 0 : t.val > 0)));
   const byCat = {};
   tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val) / div);
   let entries = Object.entries(byCat).filter(e => e[1] >= 1).sort((a,b) => b[1] - a[1]); // 28/12: some com o que dá menos de R$ 1 (ex.: rendimento Invest Fácil)
