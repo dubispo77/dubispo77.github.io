@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:45:08-03:00">
+<meta name="hub-build" content="2026-12-28T14:45:56-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3632,10 +3632,12 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .donut-legend{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) 64px;column-gap:18px;row-gap:0;justify-content:stretch;width:100%}
 #finapp .legend-header > span{font-size:10px;padding-bottom:6px;margin-bottom:2px}
 #finapp .legend-header > span:nth-child(3){text-align:center}
-#finapp .donut-legend{max-height:270px;overflow-y:scroll;align-content:start;padding-right:16px;scrollbar-width:thin;scrollbar-color:#9a95a8 #efedf3}
+#finapp .donut-legend{max-height:270px;overflow-y:scroll;align-content:start;padding-right:16px;scrollbar-width:thin;scrollbar-color:#dcd9e2 #f4f3f7}
+#finapp .donut-legend:hover,#finapp .donut-legend.rolando{scrollbar-color:#8a8598 #efedf3}
 #finapp .donut-legend::-webkit-scrollbar{width:5px}
-#finapp .donut-legend::-webkit-scrollbar-track{background:#efedf3;border-radius:3px}
-#finapp .donut-legend::-webkit-scrollbar-thumb{background:#9a95a8;border-radius:3px}
+#finapp .donut-legend::-webkit-scrollbar-track{background:#f4f3f7;border-radius:3px}
+#finapp .donut-legend::-webkit-scrollbar-thumb{background:#dcd9e2;border-radius:3px;transition:background .2s}
+#finapp .donut-legend:hover::-webkit-scrollbar-thumb,#finapp .donut-legend.rolando::-webkit-scrollbar-thumb{background:#8a8598}
 #finapp .legend-header > span{position:sticky;top:0;background:var(--card,#fff);z-index:1}#finapp .legend-header > span:nth-child(4){text-align:right}
 #finapp .legend-item > *{padding:6px 0;border-bottom:1px solid var(--border)}
 #finapp .legend-name{font-size:14px}
@@ -18834,6 +18836,7 @@ function renderDonut(targetId, totalId, legendId, data, valueLabel) {
       (data.lista || data.segs).map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value"><small class="rs">R$</small>${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
     : '<div class="empty-state">Sem dados neste período.</div>';
 }
+document.addEventListener('scroll', e => { const l = e.target; if (!l.classList || !l.classList.contains('donut-legend')) return; l.classList.add('rolando'); clearTimeout(l._rt); l._rt = setTimeout(() => l.classList.remove('rolando'), 900); }, true);
 function renderDonutTabs(kind) {
   const el = document.getElementById('donut-tabs'); if (!el) return; // 28/12: uma aba só pros dois cards
   const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
