@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:11:19-03:00">
+<meta name="hub-build" content="2026-12-28T14:12:15-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18959,7 +18959,7 @@ const G30 = (function(){
   let N = 0, host = null;
   const grupo = t => { host.insertAdjacentHTML('beforeend', `<h2 class="g-grp">${t}</h2><div class="g-grid"></div>`); };
   const SHOW = new Set([3, 4, 12, 14, 18, 19, 21]); // escolhidos por ele em 28/09 (12 e 21 aguardando versão nova)
-  const card = (tit, why, html, wide, foot) => { N++; if (!SHOW.has(N)) return; host.lastElementChild.insertAdjacentHTML('beforeend', `<div class="g-card${wide ? ' wide' : ''}"><h3>${tit}</h3><div class="why">${why}</div>${html}${foot ? `<div class="foot">${foot}</div>` : ''}</div>`); };
+  const card = (tit, why, html, wide, foot) => { N++; if (!SHOW.has(N)) return; host.lastElementChild.insertAdjacentHTML('beforeend', `<div class="g-card${wide ? ' wide' : ''}"><h3>${tit}</h3>${why ? `<div class="why">${why}</div>` : '<div style="height:10px"></div>'}${html}${foot ? `<div class="foot">${foot}</div>` : ''}</div>`); };
   const hero = (b, s, cor) => `<div class="g-hero"><b${cor ? ` style="color:${cor}"` : ''}>${b}</b><span>${s}</span></div>`;
   const svg = (W, H, s) => `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
   function barrasMes(B0, ms, W, H, L, T, B, min, max, fn, ticks = 4, fmt = k) {
@@ -19130,7 +19130,7 @@ const G30 = (function(){
       DATA.transactions.forEach(t => { if (!DUE[t.acc] || t.tr || t.val >= 0) return; const b = t.bill || t.d.slice(0, 7); if (!ms.includes(b)) return; const n = CARD_NOME[t.acc]; ((tab[b] = tab[b] || {})[n] = (tab[b][n] || 0) - t.val); });
       const W = 1100, H = 260, L = 40, T = 10, B = 28, max = niceMax(Math.max(1, ...ms.map(m => Object.values(tab[m] || {}).reduce((a, b) => a + b, 0))));
       const s = barrasMes(B0, ms, W, H, L, T, B, 0, max, (m, i, x, w, Y) => { let b = 0, o = ''; Object.keys(CARD_COR).forEach(c => { const v = (tab[m] || {})[c] || 0; if (!v) return; o += `<rect x="${x}" y="${Y(b + v) + 1}" width="${w}" height="${Math.max(0, Y(b) - Y(b + v) - 1)}" rx="2" fill="${CARD_COR[c]}" opacity="${m > HOJE ? .5 : 1}" data-tip="<b>Fatura ${c} · ${ml(m)}${futTxt(m)}</b><br>${R(v)}"/>`; b += v; }); return o; }, 3);
-      card('Faturas dos 3 cartões', 'Soma das faturas por mês de vencimento. Claras = previstas (só o que já está parcelado ou é recorrente).', svg(W, H + 6, s) + leg(Object.entries(CARD_COR).map(([c, v]) => [v, c])), true);
+      card('Fatura Cartões de Crédito', '', svg(W, H + 6, s) + leg(Object.entries(CARD_COR).map(([c, v]) => [v, c])), true);
     })();
     (function () { // 15
       const idOf = { 'brad-card': 'bccf960f-8766-4058-b4c9-1ca401a2df56', 'nub-card': 'df0396d3-7c58-4ded-948b-1bbe1dd50c8d', 'mp-card': '9fd2b8fd-c0e8-479b-9687-985323e812c7' };
