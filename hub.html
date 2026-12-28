@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:46:06-03:00">
+<meta name="hub-build" content="2026-12-28T17:53:10-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17811,10 +17811,7 @@ document.addEventListener('focusout', e => {
   if (!t) return;
   if (!v) { cell.textContent = t.desc; return; }
   if (v === t.desc) return;
-  const antes = t.desc;
-  DATA.transactions.forEach(x => { if (x.desc === antes && x.acc === t.acc && (x.id === t.id || (x.parc && t.parc))) x.desc = v; });
-  t.desc = v;
-  persistTxEdit(t.id, { description: v, description_clean: v });
+  window.hubRenomearTudo(t.desc, v, () => { cell.textContent = t.desc; }); // 28/12: mesmo padrão do hub inteiro (aviso sim/não)
 });
 // valor previsto: linha manual → muda o valor; linha de recorrência → vale SÓ pra este mês
 // (suprime a previsão do mês e cria uma linha manual com o valor novo — a recorrência segue igual nos outros meses)
@@ -18994,6 +18991,28 @@ function ctTip(slug, nm, y) {
   const H = hb + 26;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
+// 28/12 (pedido): QUALQUER troca de nome no hub segue o mesmo padrão — aviso "vai mudar no hub inteiro" (sim/não) e muda tudo
+window.hubRenomearTudo = async function (oldDesc, newDesc, revert) {
+  const old = ctNome(oldDesc), novo = ctNome(newDesc);
+  if (!novo || novo === old) { revert && revert(); return; }
+  let info; try { const r = await window.sbClient.rpc('editar_gasto', { p_old: old, p_new: novo, p_cat_old: null, p_cat_new: null, p_aplicar: false }); if (r.error) throw r.error; info = r.data; }
+  catch (err) { finToast('✗ ' + (err.message || err), true); revert && revert(); return; }
+  const per = (() => { const ms = (info.meses || []); if (!ms.length) return '—'; const set = new Set(ms); const anos = [...new Set(ms.map(x => x.slice(0, 4)))].sort();
+    return '<div class="mc">' + anos.map(y => `<div class="mc-y">${y}</div><div class="mc-r">${RG_MN.map((n, k) => { const on = set.has(y + '-' + String(k + 1).padStart(2, '0')); return `<span class="${on ? 'on' : ''}" title="${n}/${y.slice(2)}">${n}</span>`; }).join('')}</div>`).join('') + '</div>'; })();
+  const lin = (a, b) => `<div class="rw"><span>${a}</span><b>${b}</b></div>`;
+  const m = document.createElement('div'); m.className = 'ct-modal';
+  m.innerHTML = `<div class="bx"><h4>Mudar “${ctEsc(old)}” para<br>“${ctEsc(novo)}”?</h4><div style="height:12px"></div>
+    ${lin('Lançamentos renomeados', info.lancamentos)}<div class="rw" style="display:block"><span>Meses</span>${per}</div>
+    ${info.ja_existentes ? lin('Já com o novo nome', info.ja_existentes) + lin('Total depois', (info.lancamentos + info.ja_existentes) + ' lançamentos') : ''}
+    ${info.recorrencias ? lin('Recorrências / previsões futuras', info.recorrencias) : ''}
+    <div class="bt"><button type="button" class="nao">Não</button><button type="button" class="sim">Sim, mudar tudo</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('.nao').onclick = () => { m.remove(); revert && revert(); };
+  m.querySelector('.sim').onclick = async () => { m.querySelector('.sim').textContent = 'Mudando…';
+    try { const r = await window.sbClient.rpc('editar_gasto', { p_old: old, p_new: novo, p_cat_old: null, p_cat_new: null, p_aplicar: true }); if (r.error) throw r.error;
+      m.remove(); finToast('✓ “' + old + '” agora é “' + novo + '” em todo o hub'); if (window.finRecarregar) await window.finRecarregar(); }
+    catch (err) { m.remove(); revert && revert(); finToast('✗ Não mudou: ' + (err.message || err), true); } };
+};
 // 28/12 (pedido): lápis edita NOME e CATEGORIA no hub inteiro, com aviso sim/não
 document.addEventListener('click', e => {
   const ed = e.target.closest && e.target.closest('#ct-card .ct-ed'); if (!ed) return;
@@ -20664,8 +20683,7 @@ document.addEventListener('focusout', e => {
   const t = (window.__shownTx || []).find(x => x.id === txId);
   const v = td.textContent.trim();
   if (!t || !v || v === t.desc) return;
-  t.desc = v;
-  persistTxEdit(txId, { description: v, description_clean: v });
+  window.hubRenomearTudo(t.desc, v, () => { td.textContent = t.desc; }); // 28/12: mesmo padrão do hub inteiro (aviso sim/não)
 });
 
 function finAviso(msg) {
