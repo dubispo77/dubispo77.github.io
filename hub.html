@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:10:15-03:00">
+<meta name="hub-build" content="2026-12-28T19:11:50-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17212,6 +17212,7 @@ const DATA = {
   },
   cats: {
     moradia:     { name:'Moradia',          ci:'ci-moradia',     icon:'i-house',   color:'#ea580c' },
+    caixinha:    { name:'Caixinha',         ci:'ci-extras',      icon:'i-bank',    color:'#5a0480' }, // 28/12: dinheiro guardado na caixinha Nubank
     imposto:     { name:'Imposto',          ci:'ci-imposto',     icon:'i-lion',    color:'#f87171' },
     saude:       { name:'Saúde',            ci:'ci-saude',       icon:'i-pill',    color:'#dc2626' },
     suplementos: { name:'Suplementos',      ci:'ci-suplementos', icon:'i-pill',    color:'#10b981' }, /* 16/11 a pedido do Eduardo */
@@ -19860,7 +19861,7 @@ document.addEventListener('click', async e => {
 // Layout escolhido em 06/09: conciliação "previsto × chegou × diferença" (opção 10)
 // com dossiê expansível por linha (opção 5). Cartão vem da sala de espera import_review
 // (tx_id null até aprovar → RPC aprovar_review cria a transação); conta vem de inbox_transactions.
-const REV_CATS = ['Alimentação','Aluguel','Assinaturas','Coisas para casa','Conveniência','Doações','Extras','Green','Imposto','Investimento','Lazer','Mercado','Moradia','Pessoais','Presentes','Profissionais','Reembolso','Resgate','Salário','Saúde','Seguros','Suplementos','Transporte','TRANSFER'];
+const REV_CATS = ['Alimentação','Aluguel','Assinaturas','Caixinha','Coisas para casa','Conveniência','Doações','Extras','Green','Imposto','Investimento','Lazer','Mercado','Moradia','Pessoais','Presentes','Profissionais','Reembolso','Resgate','Salário','Saúde','Seguros','Suplementos','Transporte','TRANSFER'];
 // tipo de cada categoria (r=receita, d=despesa, n=neutra) + emoji do ícone — decisão do Eduardo 07/09:
 // dropdown "inteligente com todas": o grupo do sinal do lançamento vem primeiro, mas nada some.
 const CAT_META = {
@@ -19870,7 +19871,7 @@ const CAT_META = {
   'Investimento':['📈','d'], 'Lazer':['🏖️','d'], 'Mercado':['🛒','d'], 'Moradia':['🏠','d'],
   'Pessoais':['👕','d'], 'Presentes':['🎁','d'], 'Profissionais':['💼','d'], 'Saúde':['💊','d'],
   'Seguros':['🛡️','d'], 'Suplementos':['💪','d'], 'Transporte':['🚗','d'],
-  'Extras':['📦','d'], 'TRANSFER':['🔀','n'],
+  'Extras':['📦','d'], 'Caixinha':['🐷','d'], 'TRANSFER':['🔀','n'],
 };
 function cfCatSelect(id, atual, valor) {
   const rotulo = c => c === 'TRANSFER' ? 'Transferência' : c; // valor continua 'TRANSFER' (o motor depende dele)
