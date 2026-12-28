@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T20:00:46-03:00">
+<meta name="hub-build" content="2026-12-28T20:03:23-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19163,15 +19163,15 @@ document.addEventListener('click', e => { const r = e.target.closest && e.target
 // 28/12 (pedido): caixinha da CATEGORIA — linha com área, média pontilhada e régua de valores embaixo (opção 3)
 function ctTipCat(slug, ref) { // 28/12 (pedido): DOIS gráficos de linha — "Ano" e "Últimos 12 meses" (um embaixo do outro); mesmas regras da caixinha do gasto
   const cc = DATA.cats[slug] || {}, cor = cc.color || '#ff8a5c', f = v => Math.round(v).toLocaleString('pt-BR');
-  const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0'), refU = ref > hoje ? hoje : ref, y = refU.slice(0, 4);
+  const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0'), refU = ref > hoje ? hoje : ref, y = ref.slice(0, 4); // 28/12 (pedido): ano que não começou fica com o gráfico vazio
   const por = {}, porC = {}; DATA.transactions.forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0) return; const k = t.d.slice(0, 7); if (k > hoje) return; por[k] = (por[k] || 0) - t.val; if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) - t.val; });
   const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; });
-  const kR = +y * 12 + (+refU.slice(5, 7) - 1), ult = []; for (let k = kR - 11; k <= kR; k++) { const yy = Math.floor(k / 12), mm = k % 12; ult.push([RG_MN[mm], porC[yy + '-' + String(mm + 1).padStart(2, '0')] || 0, String(yy).slice(2)]); }
+  const kR = +refU.slice(0, 4) * 12 + (+refU.slice(5, 7) - 1), ult = []; for (let k = kR - 11; k <= kR; k++) { const yy = Math.floor(k / 12), mm = k % 12; ult.push([RG_MN[mm], porC[yy + '-' + String(mm + 1).padStart(2, '0')] || 0, String(yy).slice(2)]); }
   const bloco = (tit, sub, lin) => {
     const ate = lin.map(x => x[1]).filter(v => v !== null), tot = ate.reduce((a, v) => a + v, 0), avg = tot / (ate.length || 1), mx = Math.max(avg, ...ate), mn = Math.min(avg, ...ate.filter(v => v > 0));
     const W = 560, H = 192, top = 14, bot = 58, L = 24, R = 24, lo = Math.max(0, mn - (mx - mn) * .35), Y = v => top + (H - top - bot) * (1 - (Math.max(v, lo) - lo) / ((mx - lo) || 1)), X = i => L + i * (W - L - R) / 11;
     const pts = ate.map((v, i) => [X(i), Y(v)]);
-    let s = `<path d="M${X(0)} ${H - bot} L${pts.map(p => p.join(' ')).join(' L')} L${X(pts.length - 1)} ${H - bot} Z" fill="${cor}" opacity=".22"/><line x1="${L}" x2="${W - R}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.5"/>`;
+    let s = !pts.length ? '' : `<path d="M${X(0)} ${H - bot} L${pts.map(p => p.join(' ')).join(' L')} L${X(pts.length - 1)} ${H - bot} Z" fill="${cor}" opacity=".22"/><line x1="${L}" x2="${W - R}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.5"/>`;
     pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#1f1b2d" stroke-width="1.5"/>`);
     s += `<line x1="10" x2="${W - 10}" y1="${H - bot + 3}" y2="${H - bot + 3}" stroke="#3a3550"/>`;
     lin.forEach(([lb, v, aa], i) => { const x = X(i);
