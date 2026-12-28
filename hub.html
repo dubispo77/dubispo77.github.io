@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:46:58-03:00">
+<meta name="hub-build" content="2026-12-28T15:05:20-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3619,6 +3619,22 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .dn-tabs button{border:0;background:none;font:inherit;color:var(--muted,#7a7486);padding:5px 11px;cursor:pointer}
 #finapp .dn-tabs button+button{border-left:1px solid var(--line,#e6e3ee)}
 #finapp .dn-tabs button.on{background:rgba(127,127,127,.14);color:var(--ink);font-weight:600}
+/* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
+#finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 6px;max-width:980px}
+#finapp .rg-ar{flex:none;width:32px;height:38px;border-radius:9px;border:1.5px solid #d9d6e0;background:#fff;color:#45434c;font-size:15px;cursor:pointer}
+#finapp .rg-box{flex:1;min-width:0;display:grid;grid-template-columns:repeat(12,1fr);background:#fff;border:1.5px solid #d9d6e0;border-radius:11px;overflow:hidden}
+#finapp .rg-m{text-align:center;cursor:pointer;user-select:none;padding:10px 0;font-size:13.5px;color:#3a3646;white-space:nowrap;border:0;background:none;font-family:inherit}
+#finapp .rg-m b{font-weight:400;color:#9a95a8;font-size:12px}
+#finapp .rg-m.j{border-left:1.5px solid #d9d6e0}
+#finapp .rg-m.in{background:#45434c;color:#fff;font-weight:600}#finapp .rg-m.in b{color:#cfcbd8}
+#finapp .rg-seg{flex:none;display:inline-flex;border:1.5px solid #d9d6e0;border-radius:11px;overflow:hidden;background:#fff}
+#finapp .rg-seg button{border:0;background:#fff;padding:10px 14px;font-size:13.5px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit}
+#finapp .rg-seg button+button{border-left:1.5px solid #d9d6e0}#finapp .rg-seg button.on{background:#45434c;color:#fff}
+#finapp .rg-seg button:disabled{color:#8f8a9c;background:#f6f5f9;cursor:help}
+#finapp .rg-x{flex:none;border:0;background:none;font-size:12.5px;color:#45434c;text-decoration:underline;cursor:pointer;visibility:hidden}
+#finapp .rg-row.ativa .rg-x{visibility:visible}
+#finapp .rg-hint{text-align:center;font-size:12px;color:#7a7486;min-height:16px;margin-bottom:14px}
+#finapp .rg-off{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .2s}
 /* 28/12: aba única dos donuts — opção 2 (branca, contorno cinza, ativa grafite) */
 #finapp #donut-tabs{border:1.5px solid #d9d6e0;border-radius:11px;background:#fff;font-size:14px}
 #finapp #donut-tabs button{padding:9px 21px;color:#3a3646;font-weight:500}
@@ -4103,10 +4119,12 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
   <div class="tab-content" id="tab-graficos">
 
     <!-- Seletor de mês interativo dos donuts -->
-    <div class="month-selector global-month"><button class="gm-prev">‹</button><span class="month-pill gm-label"></span><button class="gm-next">›</button></div>
+    <div class="month-selector global-month" id="donut-gm"><button class="gm-prev">‹</button><span class="month-pill gm-label"></span><button class="gm-next">›</button></div>
 
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
-    <div style="display:flex;justify-content:center;margin:22px 0 18px"><div class="dn-tabs" id="donut-tabs"></div></div>
+    <div style="display:flex;justify-content:center;margin:22px 0 12px"><div class="dn-tabs" id="donut-tabs"></div></div>
+    <div class="rg-row" id="rg-row"><button type="button" class="rg-ar" data-rg="-1" aria-label="Voltar um mês">‹</button><div class="rg-box" id="rg-box"></div><button type="button" class="rg-ar" data-rg="1" aria-label="Avançar um mês">›</button><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">limpar</button></div>
+    <div class="rg-hint" id="rg-hint"></div>
     <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
       <div class="panel">
         <div class="panel-title dn-head"><span>Receitas por categoria</span></div>
@@ -18295,7 +18313,14 @@ document.addEventListener('keydown', e => {
 // ===== DONUTS (dados p/ renderDonut) =====
 // 28/12 (pedido): abas Mês / Total do ano / Média mensal nos dois donuts
 const DONUT_MODO = { receitas: 'mes', despesas: 'mes' };
+// 28/12: régua de meses — quando marcada, manda nos donuts (abas e seletor de cima ficam apagados)
+const RG = { a: null, b: null, wait: false, w0: null, modo: 't' };
+const rgK = m => +m.slice(0, 4) * 12 + (+m.slice(5, 7) - 1), rgM = k => Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0');
+const RG_MN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function rgAtivo() { return RG.a !== null; }
+function rgN() { return rgAtivo() ? Math.abs(RG.b - RG.a) + 1 : 0; }
 function donutMeses(modo) {
+  if (rgAtivo()) { const lo = Math.min(RG.a, RG.b), hi = Math.max(RG.a, RG.b), ms = []; for (let k = lo; k <= hi; k++) ms.push(rgM(k)); return { ms, div: ms.length > 1 && RG.modo === 'm' ? ms.length : 1 }; }
   if (modo === 'mes') return { ms: [currentMonth], div: 1 };
   const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const ms = []; for (let i = 1; i <= 12; i++) { const m = y + '-' + String(i).padStart(2, '0'); if (m <= hoje || y < hoje.slice(0, 4)) ms.push(m); }
@@ -18318,13 +18343,13 @@ function computeDonut(kind) {
     const cc = DATA.cats[slug] || {};
     const name = slug === '__outros' ? 'Outros' : (cc.name || slug);
     const color = slug === '__outros' ? '#6b7280' : (cc.color || '#9ca3af');
-    const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
+    const dec = (rgAtivo() ? rgN() === 1 : (DONUT_MODO[kind] || 'mes') === 'mes') ? 2 : 0;
     const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
     off += pct/100*C;
     return seg;
   }); };
   const lista = mk(todas), segs = mk(entries);
-  const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
+  const dec = (rgAtivo() ? rgN() === 1 : (DONUT_MODO[kind] || 'mes') === 'mes') ? 2 : 0;
   return { total: Math.abs(total).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), segs, lista };
 }
 
@@ -18850,6 +18875,26 @@ function dnPos(legend) {
   if (tot <= vis + 1) { tr.style.display = 'none'; return; } tr.style.display = '';
   const th_h = Math.max(24, h * vis / tot); th.style.height = th_h + 'px'; th.style.top = ((h - th_h) * legend.scrollTop / (tot - vis)) + 'px';
 }
+function renderRegua() {
+  const box = document.getElementById('rg-box'); if (!box) return;
+  if (RG.w0 === null) RG.w0 = rgK(currentMonth) - 11;
+  const on = rgAtivo(), lo = on ? Math.min(RG.a, RG.b) : -1, hi = on ? Math.max(RG.a, RG.b) : -1, n = rgN();
+  let h = ''; for (let k = RG.w0; k < RG.w0 + 12; k++) h += `<button type="button" class="rg-m${k % 12 === 0 && k !== RG.w0 ? ' j' : ''}${k >= lo && k <= hi ? ' in' : ''}" data-k="${k}">${RG_MN[k % 12]}<b>/${String(Math.floor(k / 12)).slice(2)}</b></button>`;
+  box.innerHTML = h;
+  document.getElementById('rg-row').classList.toggle('ativa', on);
+  document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses na régua' : ''; });
+  const tabs = document.getElementById('donut-tabs'); if (tabs) tabs.parentElement.classList.toggle('rg-off', on);
+  const gm = document.getElementById('donut-gm'); if (gm) gm.classList.toggle('rg-off', on);
+  const lab = k => RG_MN[k % 12] + '/' + String(Math.floor(k / 12)).slice(2);
+  document.getElementById('rg-hint').textContent = on ? (RG.wait ? 'agora clique no último mês do período' : 'valendo a régua: ' + lab(lo) + (n > 1 ? ' até ' + lab(hi) + ' · ' + n + ' meses' : '') + ' · as abas de cima estão desativadas') : 'marque meses na régua para ver um período (pode atravessar anos)';
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest && e.target.closest('#rg-box .rg-m');
+  if (m) { const k = +m.dataset.k; if (!RG.wait && RG.a !== null && RG.a === RG.b && RG.a === k) { RG.a = RG.b = null; } else if (!RG.wait) { RG.a = RG.b = k; RG.wait = true; } else { RG.b = k; RG.wait = false; } applyDonutMonth(); return; }
+  const ar = e.target.closest && e.target.closest('.rg-ar'); if (ar) { RG.w0 += +ar.dataset.rg; renderRegua(); return; }
+  const sg = e.target.closest && e.target.closest('#rg-seg button'); if (sg && !sg.disabled) { RG.modo = sg.dataset.m; applyDonutMonth(); return; }
+  if (e.target.closest && e.target.closest('#rg-x')) { RG.a = RG.b = null; RG.wait = false; applyDonutMonth(); }
+});
 function renderDonutTabs(kind) {
   const el = document.getElementById('donut-tabs'); if (!el) return; // 28/12: uma aba só pros dois cards
   const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
@@ -18858,11 +18903,13 @@ function renderDonutTabs(kind) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; DONUT_MODO.receitas = DONUT_MODO.despesas = b.dataset.modo; /* 28/12: um clique troca os dois cards */ applyDonutMonth(); });
 function applyDonutMonth() {
-  const rot = (k, base) => ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
+  const rgOn = rgAtivo(), rgMulti = rgN() > 1;
+  const rot = (k, base) => rgOn ? (!rgMulti ? base : RG.modo === 'm' ? 'Média/mês' : 'Total no período') : ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
   renderDonut('donut-despesas-segs', 'donut-despesas-total', 'donut-despesas-legend', computeDonut('despesas'), rot('despesas', 'Gasto'));
   renderDonut('donut-receitas-segs', 'donut-receitas-total', 'donut-receitas-legend', computeDonut('receitas'), rot('receitas', 'Recebido'));
   renderDonutTabs('despesas');
-  ['despesas', 'receitas'].forEach(k => { const t = document.getElementById('donut-' + k + '-total'); const sub = t && t.nextElementSibling; if (sub) sub.textContent = ({ mes: 'no mês', ano: 'no ano', media: 'por mês' })[DONUT_MODO[k] || 'mes']; });
+  ['despesas', 'receitas'].forEach(k => { const t = document.getElementById('donut-' + k + '-total'); const sub = t && t.nextElementSibling; if (sub) sub.textContent = rgOn ? (!rgMulti ? 'no mês' : RG.modo === 'm' ? 'por mês' : 'no período') : ({ mes: 'no mês', ano: 'no ano', media: 'por mês' })[DONUT_MODO[k] || 'mes']; });
+  renderRegua();
   bindDonutTooltips();
 }
 applyDonutMonth();
