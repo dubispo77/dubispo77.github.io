@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:11:31-03:00">
+<meta name="hub-build" content="2026-12-28T15:12:14-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18892,7 +18892,7 @@ function renderRegua() {
 }
 document.addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('#rg-box .rg-m');
-  if (m) { const k = +m.dataset.k; if (!RG.wait && RG.a !== null && RG.a === RG.b && RG.a === k) { RG.a = RG.b = null; } else if (!RG.wait) { RG.a = RG.b = k; RG.wait = true; } else { RG.b = k; RG.wait = false; } applyDonutMonth(); return; }
+  if (m) { const k = +m.dataset.k; if (RG.a !== null && RG.a === RG.b && RG.a === k) { RG.a = RG.b = null; RG.wait = false; /* 28/12: 1 clique no mês marcado já desmarca */ } else if (!RG.wait) { RG.a = RG.b = k; RG.wait = true; } else { RG.b = k; RG.wait = false; } applyDonutMonth(); return; }
   const ar = e.target.closest && e.target.closest('.rg-ar'); if (ar) { const bx = document.getElementById('rg-box'); bx.scrollLeft += (+ar.dataset.rg) * 64 * 6; return; }
   const sg = e.target.closest && e.target.closest('#rg-seg button'); if (sg && !sg.disabled) { RG.modo = sg.dataset.m; applyDonutMonth(); return; }
   if (e.target.closest && e.target.closest('#rg-x')) { RG.a = RG.b = null; RG.wait = false; applyDonutMonth(); }
