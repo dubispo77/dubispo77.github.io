@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:44:44-03:00">
+<meta name="hub-build" content="2026-12-28T14:45:08-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19036,7 +19036,7 @@ const G30 = (function(){
     const B0 = base(); const { HOJE, HOJE_D, ULT, REAL12, PROX12, TUDO, CAT, q, renda, desp, PLANO } = B0;
     const futTxt = m => m > HOJE ? ' (previsto)' : (m === HOJE ? ' (em andamento)' : '');
     const cor = c => CAT[c] || '#94a3b8';
-    N = 0; host.innerHTML = `<div class="g-stamp">Recalculado agora (${HOJE_D.split('-').reverse().join('/')}) com o que está no banco · passe o mouse pra ver os valores</div>`;
+    N = 0; host.innerHTML = ''; // 28/12: aviso 'Recalculado agora' removido a pedido
 
     // ============ DÍVIDAS ============
     grupo('Dívidas');
