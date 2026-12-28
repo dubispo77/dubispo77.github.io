@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:05:20-03:00">
+<meta name="hub-build" content="2026-12-28T15:06:30-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3622,8 +3622,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
 #finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 6px;max-width:980px}
 #finapp .rg-ar{flex:none;width:32px;height:38px;border-radius:9px;border:1.5px solid #d9d6e0;background:#fff;color:#45434c;font-size:15px;cursor:pointer}
-#finapp .rg-box{flex:1;min-width:0;display:grid;grid-template-columns:repeat(12,1fr);background:#fff;border:1.5px solid #d9d6e0;border-radius:11px;overflow:hidden}
-#finapp .rg-m{text-align:center;cursor:pointer;user-select:none;padding:10px 0;font-size:13.5px;color:#3a3646;white-space:nowrap;border:0;background:none;font-family:inherit}
+#finapp .rg-box{flex:1;min-width:0;display:flex;background:#fff;border:1.5px solid #d9d6e0;border-radius:11px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}#finapp .rg-box::-webkit-scrollbar{display:none}
+#finapp .rg-m{flex:none;width:64px;text-align:center;cursor:pointer;user-select:none;padding:10px 0;font-size:13.5px;color:#3a3646;white-space:nowrap;border:0;background:none;font-family:inherit}
 #finapp .rg-m b{font-weight:400;color:#9a95a8;font-size:12px}
 #finapp .rg-m.j{border-left:1.5px solid #d9d6e0}
 #finapp .rg-m.in{background:#45434c;color:#fff;font-weight:600}#finapp .rg-m.in b{color:#cfcbd8}
@@ -4123,7 +4123,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
     <div style="display:flex;justify-content:center;margin:22px 0 12px"><div class="dn-tabs" id="donut-tabs"></div></div>
-    <div class="rg-row" id="rg-row"><button type="button" class="rg-ar" data-rg="-1" aria-label="Voltar um mês">‹</button><div class="rg-box" id="rg-box"></div><button type="button" class="rg-ar" data-rg="1" aria-label="Avançar um mês">›</button><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">limpar</button></div>
+    <div class="rg-row" id="rg-row"><button type="button" class="rg-ar" data-rg="-1" aria-label="Voltar">‹</button><div class="rg-box" id="rg-box"></div><button type="button" class="rg-ar" data-rg="1" aria-label="Avançar">›</button><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">limpar</button></div>
     <div class="rg-hint" id="rg-hint"></div>
     <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
       <div class="panel">
@@ -18877,10 +18877,12 @@ function dnPos(legend) {
 }
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
-  if (RG.w0 === null) RG.w0 = rgK(currentMonth) - 11;
+  // 28/12 (pedido): faixa contínua que rola — do 1º mês com dado até o último planejado
+  const k0 = rgK(MONTHS[0] || currentMonth), k1 = Math.max(rgK(MONTHS[MONTHS.length - 1] || currentMonth), rgK(currentMonth));
   const on = rgAtivo(), lo = on ? Math.min(RG.a, RG.b) : -1, hi = on ? Math.max(RG.a, RG.b) : -1, n = rgN();
-  let h = ''; for (let k = RG.w0; k < RG.w0 + 12; k++) h += `<button type="button" class="rg-m${k % 12 === 0 && k !== RG.w0 ? ' j' : ''}${k >= lo && k <= hi ? ' in' : ''}" data-k="${k}">${RG_MN[k % 12]}<b>/${String(Math.floor(k / 12)).slice(2)}</b></button>`;
-  box.innerHTML = h;
+  let h = ''; for (let k = k0; k <= k1; k++) h += `<button type="button" class="rg-m${k % 12 === 0 && k !== k0 ? ' j' : ''}${k >= lo && k <= hi ? ' in' : ''}" data-k="${k}">${RG_MN[k % 12]}<b>/${String(Math.floor(k / 12)).slice(2)}</b></button>`;
+  const sl = box.scrollLeft; box.innerHTML = h;
+  if (RG.w0 === null) { RG.w0 = 1; requestAnimationFrame(() => { box.style.scrollBehavior = 'auto'; box.scrollLeft = Math.max(0, (rgK(currentMonth) - k0 + 1) * 64 - box.clientWidth); box.style.scrollBehavior = ''; }); } else box.scrollLeft = sl;
   document.getElementById('rg-row').classList.toggle('ativa', on);
   document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses na régua' : ''; });
   const tabs = document.getElementById('donut-tabs'); if (tabs) tabs.parentElement.classList.toggle('rg-off', on);
@@ -18891,7 +18893,7 @@ function renderRegua() {
 document.addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('#rg-box .rg-m');
   if (m) { const k = +m.dataset.k; if (!RG.wait && RG.a !== null && RG.a === RG.b && RG.a === k) { RG.a = RG.b = null; } else if (!RG.wait) { RG.a = RG.b = k; RG.wait = true; } else { RG.b = k; RG.wait = false; } applyDonutMonth(); return; }
-  const ar = e.target.closest && e.target.closest('.rg-ar'); if (ar) { RG.w0 += +ar.dataset.rg; renderRegua(); return; }
+  const ar = e.target.closest && e.target.closest('.rg-ar'); if (ar) { const bx = document.getElementById('rg-box'); bx.scrollLeft += (+ar.dataset.rg) * 64 * 6; return; }
   const sg = e.target.closest && e.target.closest('#rg-seg button'); if (sg && !sg.disabled) { RG.modo = sg.dataset.m; applyDonutMonth(); return; }
   if (e.target.closest && e.target.closest('#rg-x')) { RG.a = RG.b = null; RG.wait = false; applyDonutMonth(); }
 });
