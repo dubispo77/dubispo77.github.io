@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:23:57-03:00">
+<meta name="hub-build" content="2026-12-28T14:26:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18284,7 +18284,7 @@ function computeDonut(kind) {
   const tx = ms.flatMap(m => txOf(m, t => !t.tr && (kind === 'despesas' ? t.val < 0 : t.val > 0)));
   const byCat = {};
   tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val) / div);
-  let entries = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
+  let entries = Object.entries(byCat).filter(e => e[1] >= 1).sort((a,b) => b[1] - a[1]); // 28/12: some com o que dá menos de R$ 1 (ex.: rendimento Invest Fácil)
   if (kind === 'despesas' && entries.length > 5) {
     const rest = entries.slice(4).reduce((s,e) => s + e[1], 0);
     entries = entries.slice(0,4).concat([['__outros', rest]]);
