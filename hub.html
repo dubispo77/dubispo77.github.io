@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:58:11-03:00">
+<meta name="hub-build" content="2026-12-28T18:08:09-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3890,6 +3890,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .pd-val-ed:focus{ outline:2px solid #7c3aed; background:#fff; }
 #finapp .paf-ok{ background:#6d28d9; color:#fff; border:0; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer; }
 #finapp .paf-cancel{ background:transparent; border:1px solid #ddd6ee; border-radius:8px; padding:8px 12px; cursor:pointer; }
+#finapp .pd-ed{border:0;background:none;color:#9a95a8;cursor:pointer;font-size:13px;margin-left:6px;opacity:0;padding:0 4px}#finapp tr:hover .pd-ed{opacity:1}#finapp .pd-ed:hover{color:#45434c}#finapp .pd-desc-ed{outline:none;border-radius:5px;padding:1px 3px}#finapp .pd-desc-ed:focus{box-shadow:0 0 0 2px #45434c}
 #finapp .pd-del{ border:0; background:transparent; color:#b4a9c8; cursor:pointer; font-size:14px; padding:0 4px; }
 #finapp .plan-detail table.pd-tb td.pd-del-cell{ padding-left:0; padding-right:0; text-align:center; }
 #finapp .pd-del:hover{ color:var(--red); }
@@ -17734,7 +17735,7 @@ function planDetailRow(slug, m) {
       + tx.map(t => '<tr data-txid="' + (t.id || '') + '" data-txi="' + DATA.transactions.indexOf(t) + '">'
         + '<td>' + statusIcon(t.st) + '</td>'
         + '<td style="white-space:nowrap;color:var(--muted);font-weight:600">' + dayLabel(effDate(t)) + '</td>'
-        + (t.id ? '<td class="pd-desc-ed" contenteditable spellcheck="false" data-desc="' + t.id + '" title="Clique pra renomear — salva em todo lugar">' + t.desc + '</td>' : '<td>' + t.desc + '</td>')
+        + (t.id ? '<td class="pd-desc-td"><span class="pd-desc-ed" contenteditable spellcheck="false" data-desc="' + t.id + '" title="Clique pra renomear — salva em todo lugar">' + t.desc + '</span><button type="button" class="pd-ed" data-ed="' + t.id + '" title="Editar nome e categoria em todo o hub">✎</button></td>' : '<td>' + t.desc + '</td>')
         + '<td><span class="cat-cell pd-cat" title="Trocar categoria">' + miniCi(t.cat) + '<span class="cat-name">' + DATA.cats[t.cat].name + '</span></span></td>'
         + '<td>' + parcCell(t.parc) + '</td>'
         + '<td>' + accBadge(t.acc) + '</td>'
@@ -17753,6 +17754,8 @@ function planDetailRow(slug, m) {
   }
   return html + '</div></td></tr>';
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pd-ed'); if (!b) return; e.stopPropagation();
+  const t = DATA.transactions.find(x => x.id === b.dataset.ed); if (t && window.hubEditarGasto) window.hubEditarGasto(ctNome(t.desc), t.cat); }, true);
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
   const del = e.target.closest('.plan-detail .pd-del');
@@ -19020,10 +19023,13 @@ window.hubRenomearTudo = async function (oldDesc, newDesc, revert) {
       m.remove(); finToast('✓ “' + old + '” agora é “' + novo + '” em todo o hub'); if (window.finRecarregar) await window.finRecarregar(); }
     catch (err) { m.remove(); revert && revert(); finToast('✗ Não mudou: ' + (err.message || err), true); } };
 };
-// 28/12 (pedido): lápis edita NOME e CATEGORIA no hub inteiro, com aviso sim/não
+// 28/12 (pedido): lápis edita NOME e CATEGORIA no hub inteiro, com aviso sim/não — mesma janela em todas as abas
 document.addEventListener('click', e => {
   const ed = e.target.closest && e.target.closest('#ct-card .ct-ed'); if (!ed) return;
-  e.stopPropagation(); const tr = ed.closest('tr.it'), old = tr.dataset.it, slug = tr.dataset.cat, catOld = (DATA.cats[slug] || {}).name || slug;
+  e.stopPropagation(); const tr = ed.closest('tr.it'); window.hubEditarGasto(tr.dataset.it, tr.dataset.cat);
+}, true);
+window.hubEditarGasto = function (old, slug) {
+  const catOld = (DATA.cats[slug] || {}).name || slug;
   const cats = Object.entries(DATA.cats).map(([k, c]) => c.name).filter((v, i, a) => v && a.indexOf(v) === i && !/^Transfer/i.test(v)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const m = document.createElement('div'); m.className = 'ct-modal';
   m.innerHTML = `<div class="bx"><h4>Editar gasto</h4><div style="height:12px"></div>
@@ -19053,7 +19059,7 @@ document.addEventListener('click', e => {
         m.remove(); finToast('✓ “' + novo + '”' + (catNew !== catOld ? ' agora em ' + catNew : '') + ' — mudou em todo o hub'); if (window.finRecarregar) await window.finRecarregar(); }
       catch (err) { m.remove(); finToast('✗ Não mudou: ' + (err.message || err), true); } };
   };
-}, true);
+};
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
 // 28/12 (pedido): caixinha da CATEGORIA — linha com área, média pontilhada e régua de valores embaixo (opção 3)
 function ctTipCat(slug, y) {
