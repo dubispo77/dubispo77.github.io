@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:25:36-03:00">
+<meta name="hub-build" content="2026-12-28T19:26:26-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19016,7 +19016,7 @@ function ctTip2(slug, nm, ref) { // ref = 'YYYY-MM' do mês aberto
   const y = ref.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const nAno = y < hoje.slice(0, 4) || y > hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7);
   const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; }); // 28/12 (pedido): mês que ainda não chegou não tem barra
-  const kRef = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1), ult = []; for (let k = kRef - 11; k <= kRef; k++) { const yy = Math.floor(k / 12), mm = k % 12; const kk = yy + '-' + String(mm + 1).padStart(2, '0'); ult.push([RG_MN[mm] + '/' + String(yy).slice(2), kk > hoje ? null : (porC[kk] || 0)]); } // 28/12 (pedido): últimos 12 meses sem previsão — só o confirmado
+  const refU = ref > hoje ? hoje : ref, kRef = +refU.slice(0, 4) * 12 + (+refU.slice(5, 7) - 1), ult = []; // 28/12 (pedido): janela termina no último mês que já chegou for (let k = kRef - 11; k <= kRef; k++) { const yy = Math.floor(k / 12), mm = k % 12; const kk = yy + '-' + String(mm + 1).padStart(2, '0'); ult.push([RG_MN[mm] + '/' + String(yy).slice(2), kk > hoje ? null : (porC[kk] || 0)]); } // 28/12 (pedido): últimos 12 meses sem previsão — só o confirmado
   const totA = ano.reduce((a, x) => a + x[1], 0), totU = ult.reduce((a, x) => a + x[1], 0); if (!totA && !totU) return '';
   const nA = ano.filter(x => x[1] !== null).length, avgA = nA ? totA / nA : 0, nU = ult.filter(x => x[1] !== null).length, avgU = nU ? totU / nU : 0;
   const graf = (lin, avg) => { const W = 300, L = 46, BW = 165, rh = 23, mx = Math.max(avg, ...lin.map(x => x[1])) || 1, Xv = v => L + v / mx * BW, xa = Xv(avg), hb = lin.length * rh + 4;
