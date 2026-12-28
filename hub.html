@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:53:11-03:00">
+<meta name="hub-build" content="2026-12-28T15:57:39-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3642,12 +3642,12 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-pc{display:inline-block;width:58px;text-align:left;font-size:12px}
 #finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
-#ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:400px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #ctTT h5{margin:0;font-size:15.5px;font-weight:600}#ctTT .sub{color:#b9b4c9;font-size:13px;margin-top:2px}
 #ctTT .chip{background:#3a3550;border-radius:8px;padding:4px 10px;text-align:center;line-height:1.25;flex:none}
 #ctTT .chip small{display:block;font-size:11.5px;color:#b9b4c9}#ctTT .chip b{font-size:15px;font-weight:600}#ctTT .chip b i{font-style:normal;font-size:10.5px;color:#b9b4c9;font-weight:400;margin-right:1px}
-#ctTT .dash{display:inline-block;width:14px;border-top:1.5px dashed #d6d2e2;vertical-align:3px;margin-right:4px}
+#ctTT .dash{display:inline-block;width:16px;border-top:2px dashed #fff;vertical-align:3px;margin-right:4px}
 #ctTT svg text{font-family:inherit}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
 #finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 2px;max-width:980px}
@@ -18944,13 +18944,17 @@ function renderCatTabela() {
 function ctTip(slug, nm, y) {
   const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; const it = c && c.its[nm]; if (!it) return '';
   const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), avg = it.ano / (box._ct.nMes || 12), mx = Math.max(avg, ...ks.map(k => it.m[k])); // 28/12: média = total ÷ meses já passados no ano
-  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 400, H = 190, top = 38, bot = 38, cw = W / 12, Y = v => top + (H - top - bot) * (1 - v / mx);
-  let s = `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#d6d2e2" stroke-dasharray="3 3"/>`;
-  for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, x = i * cw + cw * .2, w = cw * .6;
-    s += v ? `<rect x="${x}" y="${Y(v)}" width="${w}" height="${H - bot - Y(v)}" rx="3" fill="${cor}"/>` : `<rect x="${x}" y="${H - bot - 2}" width="${w}" height="2" rx="1" fill="#3a3550"/>`;
-    if (v) s += `<text x="${x + w / 2}" y="${Y(v) - 17}" text-anchor="middle" font-size="9.5" fill="#b9b4c9">R$</text><text x="${x + w / 2}" y="${Y(v) - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${f(v)}</text>`;
-    s += `<text x="${x + w / 2}" y="${H - bot + 15}" text-anchor="middle" font-size="12" fill="#d6d2e2">${MN[i]}</text>`; }
-  const yb = H - bot + 33; s += `<path d="M6 ${yb - 12} v4 H${W - 6} v-4" fill="none" stroke="#4a4462"/><text x="${W / 2}" y="${yb + 3}" text-anchor="middle" font-size="12" font-weight="600" fill="#d6d2e2">${y}</text>`;
+  // 28/12 (pedido): barras deitadas, um mês por linha, valor no fim; média = linha pontilhada em pé (destacada)
+  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 380, L = 36, BW = 230, rh = 23, mxH = Math.max(avg, ...ks.map(k => it.m[k])), Xv = v => L + v / mxH * BW;
+  let s = '';
+  for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, yy = i * rh + 6;
+    s += `<text x="0" y="${yy + 13}" font-size="12.5" fill="#d6d2e2">${MN[i]}</text>`;
+    s += v ? `<rect x="${L}" y="${yy + 2}" width="${Xv(v) - L}" height="14" rx="4" fill="${cor}"/><text x="${Xv(v) + 8}" y="${yy + 14}" font-size="13" font-weight="600" fill="#fff"><tspan font-size="10" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`
+           : `<text x="${L + 6}" y="${yy + 14}" font-size="11.5" fill="#6f6987">—</text>`; }
+  const xa = Xv(avg), hb = 12 * rh + 6;
+  s = `<line x1="${xa}" x2="${xa}" y1="0" y2="${hb + 2}" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>` + s;
+  s += `<text x="${W / 2}" y="${hb + 20}" text-anchor="middle" font-size="12" font-weight="600" fill="#d6d2e2">${y}</text>`;
+  const H = hb + 26;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
