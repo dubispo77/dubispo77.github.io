@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:53:10-03:00">
+<meta name="hub-build" content="2026-12-28T17:58:11-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3290,8 +3290,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .status-icon.pending{ background: #f59e0b; }
 #finapp .status-icon.overdue{ background: var(--red); }
 #finapp .status-icon svg.status-svg{ width: 12px; height: 12px; stroke: white; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
-#finapp .tx-del{ visibility: hidden; border: 0; background: transparent; color: var(--red); font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1; vertical-align: middle; }
-#finapp tr:hover .tx-del{ visibility: visible; }
+#finapp .tx-del{ visibility: visible; opacity:.35; min-width:22px; border: 0; background: transparent; color: var(--red); font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 4px; line-height: 1; vertical-align: middle; }
+#finapp tr:hover .tx-del{ visibility: visible; opacity:1; }
 #finapp .tx-del:hover{ transform: scale(1.25); }
 #finapp .cat-icon-classic{
     display: inline-flex;
@@ -17741,7 +17741,7 @@ function planDetailRow(slug, m) {
         + (t.id && t.st === 'pending' && t.sf === 'recorrencia'
             ? '<td class="pd-val-ed" contenteditable spellcheck="false" data-edit="' + t.id + '" title="Clique pra ajustar o valor previsto" style="text-align:right;white-space:nowrap;color:' + cor + '">' + fmt(t.val) + '</td>'
             : '<td style="text-align:right;white-space:nowrap;color:' + cor + '">' + fmt(t.val) + '</td>')
-        + '<td class="pd-del-cell">' + (t.manual && t.id ? '<button type="button" class="pd-del" data-del="' + t.id + '" title="Apagar esta linha manual">✕</button>' : '') + '</td>'
+        + '<td class="pd-del-cell">' + (t.id && (t.manual || (t.st === 'pending' && (t.sf === 'projecao' || t.sf === 'recorrencia'))) ? '<button type="button" class="pd-del" data-del="' + t.id + '" title="Excluir esta previsão deste mês">✕</button>' : '') + '</td>'
         + '</tr>').join('')
       + '<tr class="pd-tot"><td></td><td colspan="5"><div class="pd-chips">'
         + '<span class="pd-chip n">' + tx.length + ' lançamento' + (tx.length > 1 ? 's' : '') + '</span>'
@@ -17761,6 +17761,13 @@ document.addEventListener('click', e => {
     const id = del.dataset.del;
     const t = DATA.transactions.find(x => x.id === id);
     if (!t || !window.sbClient) return;
+    if (!t.manual) { // 28/12: previsão automática (recorrência/parcela) — exclui só deste mês e não volta no recálculo
+      window.sbClient.rpc('deletar_previsao', { p_id: id }).then(async ({ data, error }) => {
+        if (error || (data && data.ok === false)) { finToast('✗ NÃO apagou: ' + ((error && error.message) || data.erro), true); return; }
+        finToast('✓ Previsão excluída deste mês: ' + t.desc); if (window.finRecarregar) await window.finRecarregar();
+      });
+      return;
+    }
     window.sbClient.from('transactions').delete().eq('id', id).eq('source', 'forecast').then(({ error }) => {
       if (error) { finToast('✗ NÃO apagou: ' + error.message, true); return; }
       DATA.transactions.splice(DATA.transactions.indexOf(t), 1);
