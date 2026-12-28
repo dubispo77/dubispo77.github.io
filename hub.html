@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:40:42-03:00">
+<meta name="hub-build" content="2026-12-28T14:41:52-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3631,7 +3631,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .donut-wrap svg{max-width:240px}
 #finapp .donut-legend{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) 64px;column-gap:18px;row-gap:0;justify-content:stretch;width:100%}
 #finapp .legend-header > span{font-size:10px;padding-bottom:6px;margin-bottom:2px}
-#finapp .legend-header > span:nth-child(3){text-align:center}#finapp .legend-header > span:nth-child(4){text-align:right}
+#finapp .legend-header > span:nth-child(3){text-align:center}
+#finapp .donut-legend{max-height:270px;overflow-y:auto;align-content:start;padding-right:4px}
+#finapp .legend-header > span{position:sticky;top:0;background:var(--card,#fff);z-index:1}#finapp .legend-header > span:nth-child(4){text-align:right}
 #finapp .legend-item > *{padding:6px 0;border-bottom:1px solid var(--border)}
 #finapp .legend-name{font-size:14px}
 #finapp .legend-value{font-size:14.5px;text-align:center}
@@ -18301,10 +18303,7 @@ function computeDonut(kind) {
   const byCat = {};
   tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val) / div);
   let entries = Object.entries(byCat).filter(e => e[1] >= 1).sort((a,b) => b[1] - a[1]); // 28/12: some com o que dá menos de R$ 1 (ex.: rendimento Invest Fácil)
-  if (kind === 'despesas' && entries.length > 5) {
-    const rest = entries.slice(4).reduce((s,e) => s + e[1], 0);
-    entries = entries.slice(0,4).concat([['__outros', rest]]);
-  }
+  // 28/12 (pedido): sem agrupar em 'Outros' — todas as categorias, a lista rola
   const total = entries.reduce((s,e) => s + e[1], 0);
   const C = 628.3; let off = 0;
   const segs = entries.map(([slug, v]) => {
