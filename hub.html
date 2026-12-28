@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:28:41-03:00">
+<meta name="hub-build" content="2026-12-28T17:40:42-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17842,7 +17842,7 @@ document.addEventListener('focusout', async e => {
       if (e1) throw e1;
       await sb.from('transactions').delete().eq('id', t.id).eq('source', 'forecast');
       const uid = (await sb.auth.getUser()).data.user.id;
-      const desc2 = t.desc + ' (' + rot + ')';
+      const desc2 = t.desc; // 28/12 (pedido): sem “(mês/aa)” no nome — o banco não apaga ajuste manual pela supressão
       const { data: ins, error: e2 } = await sb.from('transactions').insert({
         user_id: uid, account_id: accId, date: t.d, description: desc2, description_clean: desc2,
         amount: novo, type: novo >= 0 ? 'CREDIT' : 'DEBIT', category: DATA.cats[t.cat].name, category_auto: false, is_transfer: false,
