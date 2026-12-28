@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:18:17-03:00">
+<meta name="hub-build" content="2026-12-28T16:20:36-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3628,6 +3628,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab td{padding:9px 8px;border-bottom:1px solid var(--border,#efedf3);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 #finapp .ct-tab tr.cat{cursor:pointer}#finapp .ct-tab tr.cat:hover td{background:rgba(127,127,127,.06)}
 #finapp .ct-tab tr.cat td:first-child{font-weight:600}
+#finapp .ct-tab .ct-ic{width:24px;height:24px;margin-right:9px;vertical-align:middle}#finapp .ct-tab .ct-ic svg.iconic{width:12px;height:12px}
 #finapp .ct-chev{display:inline-block;width:14px;color:var(--muted,#7a7486);font-size:10px;transition:transform .15s}
 #finapp .ct-tab tr.cat.open .ct-chev{transform:rotate(90deg)}
 #finapp .ct-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
@@ -18942,7 +18943,7 @@ function renderCatTabela() {
   let tm = 0, ta = 0, h = '';
   lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
     tm += c.mes; ta += c.ano;
-    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="ct-dot" style="background:${cor}"></span>${ctEsc(nome)}</td><td>${ctR(c.mes)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td>${ctR(med)}</td><td>${ctR(c.ano)}</td></tr>`;
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span>${ctEsc(nome)}</td><td>${ctR(c.mes)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td>${ctR(med)}</td><td>${ctR(c.ano)}</td></tr>`;
     if (o) Object.entries(c.its).sort((a, b) => b[1].ano - a[1].ano).forEach(([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span><span class="ct-nm">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Renomear em todo o hub">✎</button></td><td>${ctR(it.mes)}</td><td></td><td>${ctR(it.ano / nMes)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
