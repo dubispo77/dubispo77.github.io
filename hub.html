@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:42:03-03:00">
+<meta name="hub-build" content="2026-12-28T14:43:56-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18303,10 +18303,12 @@ function computeDonut(kind) {
   const byCat = {};
   tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val) / div);
   let entries = Object.entries(byCat).filter(e => e[1] >= 1).sort((a,b) => b[1] - a[1]); // 28/12: some com o que dá menos de R$ 1 (ex.: rendimento Invest Fácil)
-  // 28/12 (pedido): sem agrupar em 'Outros' — todas as categorias, a lista rola
+  // 28/12 (pedido): rosca agrupa em 'Outros' (despesas, > 5 fatias); a tabela lista TODAS as categorias e rola
   const total = entries.reduce((s,e) => s + e[1], 0);
   const C = 628.3; let off = 0;
-  const segs = entries.map(([slug, v]) => {
+  const todas = entries;
+  if (kind === 'despesas' && entries.length > 5) { const rest = entries.slice(4).reduce((s,e) => s + e[1], 0); entries = entries.slice(0,4).concat([['__outros', rest]]); }
+  const mk = list => { off = 0; return list.map(([slug, v]) => {
     const pct = total ? v / total * 100 : 0;
     const cc = DATA.cats[slug] || {};
     const name = slug === '__outros' ? 'Outros' : (cc.name || slug);
@@ -18315,9 +18317,10 @@ function computeDonut(kind) {
     const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
     off += pct/100*C;
     return seg;
-  });
+  }); };
+  const lista = mk(todas), segs = mk(entries);
   const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
-  return { total: Math.abs(total).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), segs };
+  return { total: Math.abs(total).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), segs, lista };
 }
 
 // ===== MÊS GLOBAL =====
@@ -18825,7 +18828,7 @@ function renderDonut(targetId, totalId, legendId, data, valueLabel) {
   totalText.innerHTML = '<tspan font-size="11" font-weight="500" fill="#7a7486">R$ </tspan>' + data.total;
   legend.innerHTML = data.segs.length
     ? `<div class="legend-header"><span></span><span>Categoria</span><span>${valueLabel || 'Valor'}</span><span>%</span></div>` +
-      data.segs.map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value"><small class="rs">R$</small>${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
+      (data.lista || data.segs).map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value"><small class="rs">R$</small>${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
     : '<div class="empty-state">Sem dados neste período.</div>';
 }
 function renderDonutTabs(kind) {
