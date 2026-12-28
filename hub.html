@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:09:51-03:00">
+<meta name="hub-build" content="2026-12-28T14:11:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19154,6 +19154,7 @@ const G30 = (function(){
       card('De onde vem o dinheiro', 'Renda empilhada por fonte, 12 meses pra trás e 12 pra frente.', svg(W, H + 6, s) + leg(fontes.map(([f, c]) => [c, f])));
     })();
     (function () { // 18
+      N++; return; // 28/12: removido a pedido
       const W = 560, H = 240, L = 40, T = 10, B = 28;
       const s = barrasMes(B0, TUDO, W, H, L, T, B, 0, 30, (m, i, x, w, Y) => { const r = renda(m), v = -(q(m).Imposto || 0), p = r ? Math.min(30, v / r * 100) : 0; if (v <= 0) return ''; return `<rect x="${x}" y="${Y(p)}" width="${w}" height="${Y(0) - Y(p)}" rx="2" fill="#f87171" opacity="${m > HOJE ? .55 : 1}" data-tip="<b>${ml(m)}${futTxt(m)}</b><br>Impostos pagos: ${R(v)}<br>${(v / (r || 1) * 100).toFixed(1).replace('.', ',')}% da renda"/>` + (p >= 8 ? `<text x="${x + w / 2}" y="${Y(p) - 4}" text-anchor="middle" style="fill:var(--g-ink);font-weight:700">${Math.round(v / r * 100)}%</text>` : ''); }, 3, v => Math.round(v) + '%');
       card('Quanto da renda vai pra imposto (pago por fora)', 'Carnê-Leão, IRPF, MEI e contadora que saem da sua conta. O IR do holerite não aparece aqui.', svg(W, H + 6, s));
@@ -19180,6 +19181,7 @@ const G30 = (function(){
       card('Em que dia da semana você gasta mais', 'Compras do dia a dia nos últimos 12 meses, pela data da compra.', svg(W, H, s), false, tot ? `Os dois dias mais caros somam ${Math.round((top2[0] + top2[1]) / tot * 100)}% do total.` : '');
     })();
     (function () { // 21
+      N++; return; // 28/12: removido a pedido
       const agg = {}; compras.forEach(c => { const cn = B0.nome(c.t); if (/Moradia|Imposto|Seguros|Saúde/.test(cn)) return; let m = c.t.desc.replace(/^\[([^\]]+)\].*$/, '$1').replace(/\s*\(.*$/, '').replace(/\s+\d+\/\d+$/, '').trim(); if (/^ml$/i.test(m)) m = 'Mercado Livre'; if (/^ifood$/i.test(m)) m = 'iFood'; const o = agg[m] = agg[m] || { n: 0, v: 0 }; o.n++; o.v += c.v; });
       const d = Object.entries(agg).sort((a, b) => b[1].v - a[1].v).slice(0, 12); if (!d.length) return;
       const W = 560, L = 120, rh = 22, T = 4, H = T + d.length * rh + 6, max = niceMax(d[0][1].v), X = v => L + (W - L - 90) * v / max;
