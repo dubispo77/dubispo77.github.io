@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:28:54-03:00">
+<meta name="hub-build" content="2026-12-28T14:32:32-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18828,7 +18828,7 @@ function renderDonutTabs(kind) {
   const modo = DONUT_MODO[kind] || 'mes';
   el.innerHTML = [['mes', mesTxt], ['ano', 'Total ' + y], ['media', 'Média mensal']].map(([k, t]) => `<button type="button" data-modo="${k}" class="${k === modo ? 'on' : ''}">${t}</button>`).join('');
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; const kind = b.closest('.dn-tabs').dataset.kind; DONUT_MODO[kind] = b.dataset.modo; applyDonutMonth(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; DONUT_MODO.receitas = DONUT_MODO.despesas = b.dataset.modo; /* 28/12: um clique troca os dois cards */ applyDonutMonth(); });
 function applyDonutMonth() {
   const rot = (k, base) => ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
   renderDonut('donut-despesas-segs', 'donut-despesas-total', 'donut-despesas-legend', computeDonut('despesas'), rot('despesas', 'Gasto'));
