@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:15:50-03:00">
+<meta name="hub-build" content="2026-12-28T19:18:32-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3662,6 +3662,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab th:not(:first-child),#finapp .ct-tab td:not(:first-child){text-align:center}
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#ctTT .g2{display:grid;grid-template-columns:1fr 1fr;gap:22px}#ctTT .g2h{margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #3a3550}#ctTT .g2t{font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em}#ctTT .g2s{font-size:11.5px;color:#b9b4c9;margin-top:1px}#ctTT .g2m{display:flex;gap:14px;font-size:12px;color:#b9b4c9;margin-top:5px}#ctTT .g2m b{color:#fff;font-weight:600}#ctTT .g2m i{font-style:normal;font-size:9.5px;color:#b9b4c9;font-weight:400;margin-right:1px}
 #ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #ctTT h5{margin:0;font-size:15.5px;font-weight:600}#ctTT .sub{color:#b9b4c9;font-size:13px;margin-top:2px}
 #ctTT .chip{background:#3a3550;border-radius:8px;padding:4px 10px;text-align:center;line-height:1.25;flex:none}
@@ -19008,6 +19009,27 @@ function renderCatTabela() {
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · traço no meio da barra = média do mês, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes };
 }
+// 28/12 (pedido): caixinha do gasto com DOIS gráficos lado a lado — "Ano" e "Últimos 12 meses" (opção A, títulos em destaque)
+function ctTip2(slug, nm, ref) { // ref = 'YYYY-MM' do mês aberto
+  const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', f = v => Math.round(v).toLocaleString('pt-BR');
+  const por = {}; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0 || ctNome(t.desc) !== nm) return; const k = t.d.slice(0, 7); por[k] = (por[k] || 0) - t.val; });
+  const y = ref.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
+  const nAno = y < hoje.slice(0, 4) || y > hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7);
+  const ano = RG_MN.map((n, i) => [n, por[y + '-' + String(i + 1).padStart(2, '0')] || 0]);
+  const kRef = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1), ult = []; for (let k = kRef - 11; k <= kRef; k++) { const yy = Math.floor(k / 12), mm = k % 12; ult.push([RG_MN[mm] + '/' + String(yy).slice(2), por[yy + '-' + String(mm + 1).padStart(2, '0')] || 0]); }
+  const totA = ano.reduce((a, x) => a + x[1], 0), totU = ult.reduce((a, x) => a + x[1], 0); if (!totA && !totU) return '';
+  const avgA = totA / nAno, avgU = totU / 12;
+  const graf = (lin, avg) => { const W = 300, L = 46, BW = 165, rh = 23, mx = Math.max(avg, ...lin.map(x => x[1])) || 1, Xv = v => L + v / mx * BW, xa = Xv(avg), hb = lin.length * rh + 4;
+    let s = `<line x1="${xa}" x2="${xa}" y1="0" y2="${hb}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
+    lin.forEach(([lb, v], i) => { const yy = i * rh + 3; s += `<text x="0" y="${yy + 13}" font-size="11.5" fill="#d6d2e2">${lb}</text>`;
+      if (v) { const xl0 = Xv(v) + 7, lw = 14 + f(v).length * 7.5, xl = (xa > Xv(v) - 4 && xa < xl0 + lw + 6) ? Math.max(xl0, xa + 8) : xl0;
+        s += `<rect x="${L}" y="${yy + 3}" width="${Xv(v) - L}" height="13" rx="3" fill="${cor}"/><text x="${xl}" y="${yy + 14}" font-size="12" font-weight="600" fill="#fff"><tspan font-size="9" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`; }
+      else s += `<text x="${L + 5}" y="${yy + 14}" font-size="11" fill="#6f6987">—</text>`; });
+    return `<svg viewBox="0 0 ${W} ${hb + 2}" width="100%">${s}</svg>`; };
+  const cab = (tit, sub, avg, tot) => `<div class="g2h"><div class="g2t">${tit}</div><div class="g2s">${sub}</div><div class="g2m"><span><span class="dash"></span>média <b><i>R$</i>${f(avg)}</b></span><span>total <b><i>R$</i>${f(tot)}</b></span></div></div>`;
+  return `<div class="hd" style="margin-bottom:10px"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ctEsc((DATA.cats[slug] || {}).name || '')}</div></div></div>
+    <div class="g2"><div>${cab('Ano ' + y, 'jan a dez', avgA, totA)}${graf(ano, avgA)}</div><div>${cab('Últimos 12 meses', ult[0][0] + ' → ' + ult[11][0], avgU, totU)}${graf(ult, avgU)}</div></div>`;
+}
 // 28/12: mesma caixinha usada no Planejamento — monta os dados do gasto direto do financeiro (qualquer ano, inclui previsões)
 function ctItemAno(slug, nm, y) {
   const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
@@ -19164,10 +19186,10 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
   if (!tt) { tt = document.createElement('div'); tt.id = 'ctTT'; document.body.appendChild(tt); }
   const box = document.getElementById('ct-card');
   if (ctRow.classList.contains('pd-desc-ed')) { // 28/12 (pedido): Planejamento — mesma caixinha do gasto, ano do mês aberto
-    const t = DATA.transactions.find(x => x.id === ctRow.dataset.desc); if (!t) return; tt.style.width = '390px';
-    const h = ctTip(t.cat, ctNome(t.desc), t.d.slice(0, 4), true); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
-  const ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '390px';
-  tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip(ctRow.dataset.cat, ctRow.dataset.it, box._ct.y); ctPos(); tt.style.opacity = 1; }
+    const t = DATA.transactions.find(x => x.id === ctRow.dataset.desc); if (!t) return; tt.style.width = '700px';
+    const h = ctTip2(t.cat, ctNome(t.desc), t.d.slice(0, 7)); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
+  const ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '700px';
+  tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth); ctPos(); tt.style.opacity = 1; }
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; const tw = tt.offsetWidth || 410; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 16); if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
 document.addEventListener('mousemove', e => { const td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, .plan-detail .pd-desc-ed'); const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
