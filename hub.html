@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:09:37-03:00">
+<meta name="hub-build" content="2026-12-28T18:10:28-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17735,7 +17735,7 @@ function planDetailRow(slug, m) {
       + tx.map(t => '<tr data-txid="' + (t.id || '') + '" data-txi="' + DATA.transactions.indexOf(t) + '">'
         + '<td>' + statusIcon(t.st) + '</td>'
         + '<td style="white-space:nowrap;color:var(--muted);font-weight:600">' + dayLabel(effDate(t)) + '</td>'
-        + (t.id ? '<td class="pd-desc-td"><span class="pd-desc-ed" contenteditable spellcheck="false" data-desc="' + t.id + '" title="Clique pra renomear — salva em todo lugar">' + t.desc + '</span><button type="button" class="pd-ed" data-ed="' + t.id + '" title="Editar nome e categoria em todo o hub">✎</button></td>' : '<td>' + t.desc + '</td>')
+        + (t.id ? '<td class="pd-desc-td"><span class="pd-desc-ed" data-desc="' + t.id + '">' + t.desc + '</span><button type="button" class="pd-ed" data-ed="' + t.id + '" title="Editar nome e categoria em todo o hub">✎</button></td>' : '<td>' + t.desc + '</td>')
         + '<td><span class="cat-cell pd-cat" title="Trocar categoria">' + miniCi(t.cat) + '<span class="cat-name">' + DATA.cats[t.cat].name + '</span></span></td>'
         + '<td>' + parcCell(t.parc) + '</td>'
         + '<td>' + accBadge(t.acc) + '</td>'
@@ -18812,10 +18812,9 @@ function setupEditableTable() {
     if (!tr.cells.length) return;
     // Coluna 4 (Descrição): contenteditable — Eduardo limpa o texto bruto do banco
     const tdDesc = tr.cells[3];
-    if (tdDesc) {
-      tdDesc.setAttribute('contenteditable', 'true');
-      tdDesc.spellcheck = false;
-      tdDesc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tdDesc.blur(); } });
+    if (tdDesc && tr.dataset.txid && !tdDesc.querySelector('.pd-ed')) { // 28/12 (pedido): nome só muda pelo lápis (mesma janela/aviso do hub inteiro)
+      tdDesc.classList.add('pd-desc-td');
+      tdDesc.insertAdjacentHTML('beforeend', '<button type="button" class="pd-ed" data-ed="' + tr.dataset.txid + '" title="Editar nome e categoria em todo o hub">✎</button>');
     }
     // Coluna 6 (Categoria): clique abre o picker com ícones (ver openCatPicker)
     const tdCat = tr.cells[5];
