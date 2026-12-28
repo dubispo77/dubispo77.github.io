@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:02:56-03:00">
+<meta name="hub-build" content="2026-12-28T17:04:18-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3638,9 +3638,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab tr.it td.nm span.b{display:inline-block;height:5px;border-radius:3px;vertical-align:middle;margin-right:7px}
 #finapp .ct-tab small.rs{font-size:.62em;font-weight:500;color:var(--muted,#7a7486);margin-right:2px}
 #finapp .ct-vm{display:inline-flex;align-items:center;gap:8px}
-#finapp .ct-tr{position:relative;display:inline-block;width:170px;height:7px;border-radius:4px;background:rgba(127,127,127,.15)}
-#finapp .ct-tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-#finapp .ct-tr em{position:absolute;left:50%;top:-4px;width:2px;height:15px;margin-left:-1px;background:var(--ink)}
+#finapp .ct-tr{position:relative;display:inline-block;width:170px;height:13px;border-radius:5px;background:rgba(127,127,127,.15)}
+#finapp .ct-tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+#finapp .ct-tr em{position:absolute;left:50%;top:-5px;width:2.5px;height:23px;margin-left:-1px;background:var(--ink)}
 #finapp .ct-va{display:inline-grid;grid-template-columns:88px 112px 76px 66px;align-items:center;column-gap:8px}#finapp .ct-va>.ct-chip{justify-self:end}#finapp .ct-va>svg{justify-self:start}#finapp .ct-va>.ct-vat{text-align:right}#finapp .ct-va>.ct-vp{text-align:left;min-width:0}#finapp .ct-chip{background:#f3f2f6;border:1px solid #e6e3ee;border-radius:6px;padding:1px 6px;font-size:9.6px;white-space:nowrap;color:#3a3646}#finapp .ct-chip b{font-weight:600}#finapp .ct-vat{font-size:13px;font-weight:600;white-space:nowrap}#finapp .ct-vp{font-size:12px;font-weight:600;white-space:nowrap;min-width:58px;text-align:left}
 #finapp .ct-pc{display:inline-block;width:74px;text-align:left;font-size:12px}
 #finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
@@ -18949,9 +18949,9 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
   // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
   const chip = `<span class="ct-chip">${lab || 'ant.'} <b><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</b></span>`;
-  const W2 = 110, svg = `<svg width="${W2 + 2}" height="16" style="vertical-align:middle;flex:none">`
-    + (b >= 0.5 ? `<rect x="1" y="2" width="${b / mx * W2}" height="12" rx="3" fill="none" stroke="#9a95a8" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : '')
-    + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="7" rx="2" fill="${col}"/>` : '') + `</svg>`;
+  const W2 = 110, svg = `<svg width="${W2 + 2}" height="22" style="vertical-align:middle;flex:none">`
+    + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#9a95a8" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
+    + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + `</svg>`;
   const atual = `<span class="ct-vat"><small class="rs">R$</small>${f(a)}</span>`;
   return `<span class="ct-va">${chip}${svg}${atual}${pct}</span>`; }
 const ctH = (t, y) => `<span class="ct-hh">${t}<i>${y}</i></span>`;
@@ -18968,7 +18968,7 @@ function renderCatTabela() {
     if (o) Object.entries(c.its).filter(([, it]) => it.ano >= 0.5).sort((a, b) => (b[1].mes >= 0.5) - (a[1].mes >= 0.5) || (a[1].mes >= 0.5 ? b[1].mes - a[1].mes : a[0].localeCompare(b[0], 'pt-BR'))).forEach( /* 28/12: com valor no mês (maior→menor), depois sem valor (A→Z) */ ([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="ct-dot" style="background:${cor};width:7px;height:7px"></span><span class="ct-nm">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Renomear em todo o hub">✎</button></td><td>${ctR(it.mes)}</td><td>${ctR(it.ano / nMes)}</td><td></td><td class="c">${ctVsAnt(it.mes, it.ant || 0, antLab)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
-  box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:19%"><col style="width:10%"><col style="width:10%"><col style="width:24%"><col style="width:26%"><col style="width:11%"></colgroup>
+  box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:17%"><col style="width:9%"><col style="width:9%"><col style="width:23%"><col style="width:32%"><col style="width:10%"></colgroup>
     <thead><tr><th>Categoria</th><th class="r">${ctH(mesNome, yy)}</th><th class="r">${ctH('Média/ano', y)}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td>${ctR(ta / nMes)}</td><td class="c"><span class="${pm > 0 ? 'ct-up' : 'ct-dn'}">${pm > 0 ? '▲ +' : pm < 0 ? '▼ ' : ''}${pm}% vs. média</span></td><td class="c">${ctVsAnt(tm, tant, antLab)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · traço no meio da barra = média do mês, barra cheia = 2× a média</div>`;
