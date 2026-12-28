@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:18:32-03:00">
+<meta name="hub-build" content="2026-12-28T19:21:58-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17656,7 +17656,7 @@ function renderPlan() {
   document.querySelectorAll('.plan-modo button').forEach(b => b.classList.toggle('on', b.dataset.pmodo === PVIEW.modo));
   const lado = t => !t.tr && (REC ? t.val > 0 : t.val < 0);
   const gastoSlugs = new Set(txOf(m, lado).map(t => t.cat));
-  const slugs = [...new Set([...(REC ? [] : slugsComMeta(m)), ...gastoSlugs])].filter(sl => DATA.cats[sl]); // meta de categoria ainda não carregada não quebra a tabela
+  const slugs = [...new Set([...(REC ? [] : slugsComMeta(m)), ...(!REC && m >= '2027-01' ? ['caixinha'] : []), ...gastoSlugs])].filter(sl => DATA.cats[sl]); // meta de categoria ainda não carregada não quebra a tabela
   let rows = slugs.map(slug => {
     const meta = REC ? 0 : metaDe(slug, m);
     const pagas = Math.abs(txOf(m, t => lado(t) && t.cat === slug && (t.st === 'paid' || t.st === 'half')).reduce((s,t) => s + t.val, 0));
