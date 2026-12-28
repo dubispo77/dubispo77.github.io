@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:29:17-03:00">
+<meta name="hub-build" content="2026-12-28T18:31:08-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3848,6 +3848,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .plan-detail .pd-wrap{ padding:6px 18px 12px 46px; }
 #finapp .plan-detail table.pd-tb{ width:100%; border-collapse:collapse; font-size:12.5px; }
 #finapp .plan-detail table.pd-tb th{ text-align:left; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:#a89eb8; padding:6px 8px; border-bottom:1px solid #ece9f3; font-weight:700; }
+#finapp .plan-detail table.pd-tb th.pd-sort{cursor:pointer;user-select:none}#finapp .plan-detail table.pd-tb th.pd-sort:hover{color:#45434c}#finapp .plan-detail table.pd-tb th.pd-sort.on{color:#45434c}#finapp .pd-ind{font-size:9px;margin-left:4px}
 #finapp .plan-detail table.pd-tb td{ padding:7px 8px; border-bottom:1px solid #f1eff6; vertical-align:middle; }
 #finapp .plan-detail .pd-cat{ display:inline-flex; align-items:center; gap:7px; cursor:pointer; padding:3px 8px 3px 3px; border-radius:999px; border:1px solid transparent; font-size:12.5px; white-space:nowrap; }
 #finapp .plan-detail .pd-cat:hover{ border-color:#d9d2ea; background:#f7f5fc; }
@@ -17725,10 +17726,15 @@ function renderPlan() {
 // Clicar na linha da categoria abre embaixo TUDO que pertence a ela no mês: pagas e previstas,
 // com data, parcela, conta e valor — a mesma lista que compõe "Total gasto" daquela linha.
 const PLAN_OPEN = new Set();
+const PD_SORT = { k: 'data', dir: 1 };
 function planDetailRow(slug, m) {
   const REC = PVIEW.modo === 'r', cor = REC ? '#16a34a' : 'var(--red)';
+  // 28/12 (pedido): ordenar por qualquer coluna (clique no título; clique de novo inverte)
+  const PK = { st: t => (t.st === 'paid' ? 0 : t.st === 'half' ? 1 : 2), data: t => effDate(t), desc: t => (t.desc || '').toLowerCase(), cat: t => ((DATA.cats[t.cat] || {}).name || '').toLowerCase(),
+    parc: t => (t.parc ? t.parc[0] / (t.parc[1] || 1) : -1), conta: t => ((DATA.accounts[t.acc] || {}).name || t.acc || '').toLowerCase(), valor: t => Math.abs(t.val) };
+  const fk = PK[PD_SORT.k] || PK.data;
   const tx = txOf(m, t => !t.tr && (REC ? t.val > 0 : t.val < 0) && t.cat === slug)
-    .slice().sort((a, b) => effDate(a).localeCompare(effDate(b)) || a.desc.localeCompare(b.desc));
+    .slice().sort((a, b) => { const x = fk(a), y = fk(b); const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR'); return (c * PD_SORT.dir) || effDate(a).localeCompare(effDate(b)) || a.desc.localeCompare(b.desc); });
   let html = '<tr class="plan-detail" data-plan-detail="' + slug + '"><td colspan="' + PCOLS.length + '"><div class="pd-wrap">';
   if (!tx.length) {
     html += '<div class="pd-empty">Nada lançado em ' + monthLabel(m) + ' nesta categoria.</div>';
@@ -17736,7 +17742,8 @@ function planDetailRow(slug, m) {
     const pagas = tx.filter(t => t.st === 'paid' || t.st === 'half');
     const prevs = tx.filter(t => !(t.st === 'paid' || t.st === 'half'));
     const soma = a => a.reduce((s2, t) => s2 + t.val, 0);
-    html += '<table class="pd-tb"><tr><th style="width:26px"></th><th style="width:70px">Data</th><th>Descrição</th><th style="width:170px">Categoria</th><th style="width:60px">Parcela</th><th style="width:190px">Conta</th><th style="text-align:right;width:120px">Valor</th><th style="width:22px"></th></tr>'
+    const TH = (k, txt, st) => '<th class="pd-sort' + (PD_SORT.k === k ? ' on' : '') + '" data-pdsort="' + k + '" style="' + (st || '') + '">' + txt + (PD_SORT.k === k ? '<span class="pd-ind">' + (PD_SORT.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+    html += '<table class="pd-tb"><tr>' + TH('st', '', 'width:26px') + TH('data', 'Data', 'width:70px') + TH('desc', 'Descrição') + TH('cat', 'Categoria', 'width:170px') + TH('parc', 'Parcela', 'width:60px') + TH('conta', 'Conta', 'width:190px') + TH('valor', 'Valor', 'text-align:right;width:120px') + '<th style="width:22px"></th></tr>'
       + tx.map(t => '<tr data-txid="' + (t.id || '') + '" data-txi="' + DATA.transactions.indexOf(t) + '">'
         + '<td>' + statusIcon(t.st) + '</td>'
         + '<td style="white-space:nowrap;color:var(--muted);font-weight:600">' + dayLabel(effDate(t)) + '</td>'
@@ -17759,6 +17766,8 @@ function planDetailRow(slug, m) {
   }
   return html + '</div></td></tr>';
 }
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.plan-detail th.pd-sort'); if (!h) return; e.stopPropagation();
+  const k = h.dataset.pdsort; if (PD_SORT.k === k) PD_SORT.dir *= -1; else { PD_SORT.k = k; PD_SORT.dir = (k === 'valor' ? -1 : 1); } renderAll(); }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pd-ed'); if (!b) return; e.stopPropagation();
   const t = DATA.transactions.find(x => x.id === b.dataset.ed); if (t && window.hubEditarGasto) window.hubEditarGasto(ctNome(t.desc), t.cat); }, true);
 document.addEventListener('click', e => {
