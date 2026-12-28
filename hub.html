@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:13:21-03:00">
+<meta name="hub-build" content="2026-12-28T14:21:11-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3610,6 +3610,12 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .legend-dot{ width: 14px; height: 14px; border-radius: 50%; }
 #finapp .legend-name{ font-weight: 500; color: var(--ink); white-space: nowrap; }
 #finapp .legend-value{ font-weight: 700; color: var(--ink); white-space: nowrap; }
+#finapp .dn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#finapp .dn-tabs{display:inline-flex;border:1px solid var(--line,#e6e3ee);border-radius:9px;overflow:hidden;font-size:12.5px;font-weight:500}
+#finapp .dn-tabs button{border:0;background:none;font:inherit;color:var(--muted,#7a7486);padding:5px 11px;cursor:pointer}
+#finapp .dn-tabs button+button{border-left:1px solid var(--line,#e6e3ee)}
+#finapp .dn-tabs button.on{background:rgba(127,127,127,.14);color:var(--ink);font-weight:600}
+#finapp .legend-value small.rs{font-size:.62em;font-weight:500;color:var(--muted,#7a7486);margin-right:2px}
 #finapp .legend-pct{ color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
 @media (max-width: 800px) {#finapp .donut-with-legend{ grid-template-columns: 1fr; }}
 #finapp .cat-list-row{
@@ -4076,7 +4082,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
     <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
       <div class="panel">
-        <div class="panel-title">Receitas por categoria</div>
+        <div class="panel-title dn-head"><span>Receitas por categoria</span><div class="dn-tabs" id="donut-receitas-tabs" data-kind="receitas"></div></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -4097,7 +4103,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
         </div>
       </div>
       <div class="panel">
-        <div class="panel-title">Despesas por categoria</div>
+        <div class="panel-title dn-head"><span>Despesas por categoria</span><div class="dn-tabs" id="donut-despesas-tabs" data-kind="despesas"></div></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -18260,10 +18266,20 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== DONUTS (dados p/ renderDonut) =====
+// 28/12 (pedido): abas Mês / Total do ano / Média mensal nos dois donuts
+const DONUT_MODO = { receitas: 'mes', despesas: 'mes' };
+function donutMeses(modo) {
+  if (modo === 'mes') return { ms: [currentMonth], div: 1 };
+  const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
+  const ms = []; for (let i = 1; i <= 12; i++) { const m = y + '-' + String(i).padStart(2, '0'); if (m <= hoje || y < hoje.slice(0, 4)) ms.push(m); }
+  if (!ms.length) ms.push(currentMonth);
+  return { ms, div: modo === 'media' ? ms.length : 1 };
+}
 function computeDonut(kind) {
-  const tx = txOf(currentMonth, t => !t.tr && (kind === 'despesas' ? t.val < 0 : t.val > 0));
+  const modo = DONUT_MODO[kind] || 'mes', { ms, div } = donutMeses(modo);
+  const tx = ms.flatMap(m => txOf(m, t => !t.tr && (kind === 'despesas' ? t.val < 0 : t.val > 0)));
   const byCat = {};
-  tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val));
+  tx.forEach(t => byCat[t.cat] = (byCat[t.cat] || 0) + Math.abs(t.val) / div);
   let entries = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
   if (kind === 'despesas' && entries.length > 5) {
     const rest = entries.slice(4).reduce((s,e) => s + e[1], 0);
@@ -18275,11 +18291,13 @@ function computeDonut(kind) {
     const pct = total ? v / total * 100 : 0;
     const name = slug === '__outros' ? 'Outros' : DATA.cats[slug].name;
     const color = slug === '__outros' ? '#6b7280' : DATA.cats[slug].color;
-    const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
+    const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
+    const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
     off += pct/100*C;
     return seg;
   });
-  return { total: fmt(total), segs };
+  const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
+  return { total: Math.abs(total).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), segs };
 }
 
 // ===== MÊS GLOBAL =====
@@ -18784,15 +18802,25 @@ function renderDonut(targetId, totalId, legendId, data, valueLabel) {
   const legend = document.getElementById(legendId);
   if (!segs || !totalText || !legend) return;
   segs.innerHTML = data.segs.map(s => `<circle class="seg" data-name="${s.name}" data-value="${s.value}" data-pct="${s.pct}" r="100" fill="none" stroke="${s.color}" stroke-width="50" stroke-dasharray="${s.dasharray}" stroke-dashoffset="${s.offset}" transform="rotate(-90)"/>`).join('');
-  totalText.textContent = data.total;
+  totalText.innerHTML = '<tspan font-size="11" font-weight="500" fill="#7a7486">R$ </tspan>' + data.total;
   legend.innerHTML = data.segs.length
     ? `<div class="legend-header"><span></span><span>Categoria</span><span>${valueLabel || 'Valor'}</span><span>%</span></div>` +
-      data.segs.map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value">R$ ${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
-    : '<div class="empty-state">Sem dados neste mês.</div>';
+      data.segs.map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value"><small class="rs">R$</small>${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
+    : '<div class="empty-state">Sem dados neste período.</div>';
 }
+function renderDonutTabs(kind) {
+  const el = document.getElementById('donut-' + kind + '-tabs'); if (!el) return;
+  const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
+  const modo = DONUT_MODO[kind] || 'mes';
+  el.innerHTML = [['mes', mesTxt], ['ano', 'Total ' + y], ['media', 'Média mensal']].map(([k, t]) => `<button type="button" data-modo="${k}" class="${k === modo ? 'on' : ''}">${t}</button>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; const kind = b.closest('.dn-tabs').dataset.kind; DONUT_MODO[kind] = b.dataset.modo; applyDonutMonth(); });
 function applyDonutMonth() {
-  renderDonut('donut-despesas-segs', 'donut-despesas-total', 'donut-despesas-legend', computeDonut('despesas'), 'Gasto');
-  renderDonut('donut-receitas-segs', 'donut-receitas-total', 'donut-receitas-legend', computeDonut('receitas'), 'Recebido');
+  const rot = (k, base) => ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
+  renderDonut('donut-despesas-segs', 'donut-despesas-total', 'donut-despesas-legend', computeDonut('despesas'), rot('despesas', 'Gasto'));
+  renderDonut('donut-receitas-segs', 'donut-receitas-total', 'donut-receitas-legend', computeDonut('receitas'), rot('receitas', 'Recebido'));
+  renderDonutTabs('despesas'); renderDonutTabs('receitas');
+  ['despesas', 'receitas'].forEach(k => { const t = document.getElementById('donut-' + k + '-total'); const sub = t && t.nextElementSibling; if (sub) sub.textContent = ({ mes: 'no mês', ano: 'no ano', media: 'por mês' })[DONUT_MODO[k] || 'mes']; });
   bindDonutTooltips();
 }
 applyDonutMonth();
