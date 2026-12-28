@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:10:28-03:00">
+<meta name="hub-build" content="2026-12-28T18:26:13-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -4087,7 +4087,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
             <label><input type="radio" name="pafTipo" value="d" checked> Despesa</label>
             <label><input type="radio" name="pafTipo" value="r"> Receita</label>
           </div>
-          <input id="pafDesc" type="text" placeholder="Descrição (ex.: Presente Bia)" required>
+          <input id="pafDesc" type="text" placeholder="Descrição (ex.: Presente Bia)" required list="hubNomesList" autocomplete="off">
           <input id="pafVal" type="text" inputmode="decimal" placeholder="Valor (R$)" required>
           <input id="pafData" type="date" required>
           <select id="pafCat"></select>
@@ -19000,6 +19000,16 @@ function ctTip(slug, nm, y) {
   const H = hb + 26;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
+// 28/12 (pedido): autocompletar com os nomes que já existem no financeiro — refeito na hora, sempre atualizado
+window.hubNomesAtualiza = function () {
+  let dl = document.getElementById('hubNomesList');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'hubNomesList'; document.body.appendChild(dl); }
+  const cont = {}; (DATA.transactions || []).forEach(t => { const n = ctNome(t.desc); if (n && n !== '—') cont[n] = (cont[n] || 0) + 1; });
+  const nomes = Object.keys(cont).sort((a, b) => cont[b] - cont[a] || a.localeCompare(b, 'pt-BR'));
+  dl.innerHTML = nomes.map(n => '<option value="' + ctEsc(n) + '">').join('');
+  return nomes.length;
+};
+document.addEventListener('focusin', e => { const i = e.target; if (i && i.getAttribute && i.getAttribute('list') === 'hubNomesList') window.hubNomesAtualiza(); });
 // 28/12 (pedido): QUALQUER troca de nome no hub segue o mesmo padrão — aviso "vai mudar no hub inteiro" (sim/não) e muda tudo
 window.hubRenomearTudo = async function (oldDesc, newDesc, revert) {
   const old = ctNome(oldDesc), novo = ctNome(newDesc);
@@ -19032,10 +19042,10 @@ window.hubEditarGasto = function (old, slug) {
   const cats = Object.entries(DATA.cats).map(([k, c]) => c.name).filter((v, i, a) => v && a.indexOf(v) === i && !/^Transfer/i.test(v)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const m = document.createElement('div'); m.className = 'ct-modal';
   m.innerHTML = `<div class="bx"><h4>Editar gasto</h4><div style="height:12px"></div>
-    <label class="ct-f"><span>Nome</span><input type="text" class="ct-in2" value="${ctEsc(old)}"></label>
+    <label class="ct-f"><span>Nome</span><input type="text" class="ct-in2" value="${ctEsc(old)}" list="hubNomesList" autocomplete="off"></label>
     <label class="ct-f"><span>Categoria</span><select class="ct-sel">${cats.map(c => `<option${c === catOld ? ' selected' : ''}>${ctEsc(c)}</option>`).join('')}</select></label>
     <div class="bt"><button type="button" class="nao">Cancelar</button><button type="button" class="sim">Continuar</button></div></div>`;
-  document.body.appendChild(m); const inp = m.querySelector('.ct-in2'), sel = m.querySelector('.ct-sel'); inp.focus(); inp.select();
+  window.hubNomesAtualiza(); document.body.appendChild(m); const inp = m.querySelector('.ct-in2'), sel = m.querySelector('.ct-sel'); inp.focus(); inp.select();
   m.querySelector('.nao').onclick = () => m.remove();
   m.addEventListener('keydown', ev => { if (ev.key === 'Escape') m.remove(); if (ev.key === 'Enter' && ev.target === inp) m.querySelector('.sim').click(); });
   m.querySelector('.sim').onclick = async () => {
