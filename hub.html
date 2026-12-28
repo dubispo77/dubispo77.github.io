@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:57:51-03:00">
+<meta name="hub-build" content="2026-12-28T17:00:33-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3623,8 +3623,6 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-card{margin-top:18px}
 #finapp .ct-tab{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
 #finapp .ct-tab th{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#7a7486);text-align:right;padding:8px 8px;border-bottom:1px solid var(--border,#e6e3ee)}
-/* 28/12: valores centralizados com o título de cada coluna */
-#finapp .ct-tab th,#finapp .ct-tab td{text-align:center}
 #finapp .ct-tab th:first-child,#finapp .ct-tab td:first-child{text-align:left}
 #finapp .ct-tab th{vertical-align:bottom}#finapp .ct-hh{display:inline-flex;flex-direction:column;align-items:center;gap:4px}#finapp .ct-hh i{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#9a95a8;background:#f6f5f9;border:1px solid #efedf3;border-radius:5px;padding:0 6px;line-height:16px}
 #finapp .ct-tab th.c,#finapp .ct-tab td.c{text-align:center}
@@ -3658,6 +3656,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 .ct-modal .bt{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .ct-modal button{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid #d9d6e0;background:#fff;color:#3a3646}
 .ct-modal button.sim{background:#45434c;border-color:#45434c;color:#fff}
+/* 28/12: valores centralizados com o título de cada coluna (só a 1ª fica à esquerda) */
+#finapp .ct-tab th:not(:first-child),#finapp .ct-tab td:not(:first-child){text-align:center}
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
