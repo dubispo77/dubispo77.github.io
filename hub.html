@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:57:39-03:00">
+<meta name="hub-build" content="2026-12-28T16:00:27-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18945,11 +18945,13 @@ function ctTip(slug, nm, y) {
   const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; const it = c && c.its[nm]; if (!it) return '';
   const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), avg = it.ano / (box._ct.nMes || 12), mx = Math.max(avg, ...ks.map(k => it.m[k])); // 28/12: média = total ÷ meses já passados no ano
   // 28/12 (pedido): barras deitadas, um mês por linha, valor no fim; média = linha pontilhada em pé (destacada)
-  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 380, L = 36, BW = 230, rh = 23, mxH = Math.max(avg, ...ks.map(k => it.m[k])), Xv = v => L + v / mxH * BW;
+  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 380, L = 36, BW = 215, rh = 23, mxH = Math.max(avg, ...ks.map(k => it.m[k])), Xv = v => L + v / mxH * BW;
   let s = '';
   for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, yy = i * rh + 6;
     s += `<text x="0" y="${yy + 13}" font-size="12.5" fill="#d6d2e2">${MN[i]}</text>`;
-    s += v ? `<rect x="${L}" y="${yy + 2}" width="${Xv(v) - L}" height="14" rx="4" fill="${cor}"/><text x="${Xv(v) + 8}" y="${yy + 14}" font-size="13" font-weight="600" fill="#fff"><tspan font-size="10" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`
+    // 28/12: se o valor cairia em cima/colado na linha da média, pula para depois dela com folga
+    const xl0 = Xv(v) + 8, xaL = Xv(avg), lw = 14 + String(f(v)).length * 8, xl = (xaL > Xv(v) - 4 && xaL < xl0 + lw + 6) ? Math.max(xl0, xaL + 9) : xl0;
+    s += v ? `<rect x="${L}" y="${yy + 2}" width="${Xv(v) - L}" height="14" rx="4" fill="${cor}"/><text x="${xl}" y="${yy + 14}" font-size="13" font-weight="600" fill="#fff"><tspan font-size="10" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`
            : `<text x="${L + 6}" y="${yy + 14}" font-size="11.5" fill="#6f6987">—</text>`; }
   const xa = Xv(avg), hb = 12 * rh + 6;
   s = `<line x1="${xa}" x2="${xa}" y1="0" y2="${hb + 2}" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>` + s;
