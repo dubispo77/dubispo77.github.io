@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:21:58-03:00">
+<meta name="hub-build" content="2026-12-28T19:23:20-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19015,14 +19015,14 @@ function ctTip2(slug, nm, ref) { // ref = 'YYYY-MM' do mês aberto
   const por = {}; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0 || ctNome(t.desc) !== nm) return; const k = t.d.slice(0, 7); por[k] = (por[k] || 0) - t.val; });
   const y = ref.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const nAno = y < hoje.slice(0, 4) || y > hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7);
-  const ano = RG_MN.map((n, i) => [n, por[y + '-' + String(i + 1).padStart(2, '0')] || 0]);
+  const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; }); // 28/12 (pedido): mês que ainda não chegou não tem barra
   const kRef = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1), ult = []; for (let k = kRef - 11; k <= kRef; k++) { const yy = Math.floor(k / 12), mm = k % 12; ult.push([RG_MN[mm] + '/' + String(yy).slice(2), por[yy + '-' + String(mm + 1).padStart(2, '0')] || 0]); }
   const totA = ano.reduce((a, x) => a + x[1], 0), totU = ult.reduce((a, x) => a + x[1], 0); if (!totA && !totU) return '';
-  const avgA = totA / nAno, avgU = totU / 12;
+  const nA = ano.filter(x => x[1] !== null).length, avgA = nA ? totA / nA : 0, avgU = totU / 12;
   const graf = (lin, avg) => { const W = 300, L = 46, BW = 165, rh = 23, mx = Math.max(avg, ...lin.map(x => x[1])) || 1, Xv = v => L + v / mx * BW, xa = Xv(avg), hb = lin.length * rh + 4;
     let s = `<line x1="${xa}" x2="${xa}" y1="0" y2="${hb}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
-    lin.forEach(([lb, v], i) => { const yy = i * rh + 3; s += `<text x="0" y="${yy + 13}" font-size="11.5" fill="#d6d2e2">${lb}</text>`;
-      if (v) { const xl0 = Xv(v) + 7, lw = 14 + f(v).length * 7.5, xl = (xa > Xv(v) - 4 && xa < xl0 + lw + 6) ? Math.max(xl0, xa + 8) : xl0;
+    lin.forEach(([lb, v], i) => { const yy = i * rh + 3; s += `<text x="0" y="${yy + 13}" font-size="11.5" fill="${v === null ? '#5f5a73' : '#d6d2e2'}">${lb}</text>`;
+      if (v === null) { s += ''; } else if (v) { const xl0 = Xv(v) + 7, lw = 14 + f(v).length * 7.5, xl = (xa > Xv(v) - 4 && xa < xl0 + lw + 6) ? Math.max(xl0, xa + 8) : xl0;
         s += `<rect x="${L}" y="${yy + 3}" width="${Xv(v) - L}" height="13" rx="3" fill="${cor}"/><text x="${xl}" y="${yy + 14}" font-size="12" font-weight="600" fill="#fff"><tspan font-size="9" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`; }
       else s += `<text x="${L + 5}" y="${yy + 14}" font-size="11" fill="#6f6987">—</text>`; });
     return `<svg viewBox="0 0 ${W} ${hb + 2}" width="100%">${s}</svg>`; };
@@ -19034,7 +19034,7 @@ function ctTip2(slug, nm, ref) { // ref = 'YYYY-MM' do mês aberto
 function ctItemAno(slug, nm, y) {
   const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const nMes = y < hoje.slice(0, 4) ? 12 : y > hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7);
-  const it = { ano: 0, m: {} }; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0 || !t.d.startsWith(y) || ctNome(t.desc) !== nm) return; const v = -t.val, mm = +t.d.slice(5, 7); it.m[mm] = (it.m[mm] || 0) + v; it.ano += v; });
+  const it = { ano: 0, m: {} }; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0 || !t.d.startsWith(y) || t.d.slice(0, 7) > hoje || ctNome(t.desc) !== nm) return; const v = -t.val, mm = +t.d.slice(5, 7); it.m[mm] = (it.m[mm] || 0) + v; it.ano += v; });
   return { it, nMes };
 }
 function ctTip(slug, nm, y, alt) {
@@ -19044,8 +19044,9 @@ function ctTip(slug, nm, y, alt) {
   // 28/12 (pedido): barras deitadas, um mês por linha, valor no fim; média = linha pontilhada em pé (destacada)
   const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 380, L = 36, BW = 215, rh = 23, mxH = Math.max(avg, ...ks.map(k => it.m[k])), Xv = v => L + v / mxH * BW;
   let s = '';
-  for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, yy = i * rh + 6;
-    s += `<text x="0" y="${yy + 13}" font-size="12.5" fill="#d6d2e2">${MN[i]}</text>`;
+  const hjX = new Date(), hojeX = hjX.getFullYear() + '-' + String(hjX.getMonth() + 1).padStart(2, '0');
+  for (let i = 0; i < 12; i++) { const fut = (y + '-' + String(i + 1).padStart(2, '0')) > hojeX, v = fut ? 0 : (it.m[i + 1] || 0), yy = i * rh + 6;
+    s += `<text x="0" y="${yy + 13}" font-size="12.5" fill="${fut ? '#5f5a73' : '#d6d2e2'}">${MN[i]}</text>`; if (fut) continue;
     // 28/12: se o valor cairia em cima/colado na linha da média, pula para depois dela com folga
     const xl0 = Xv(v) + 8, xaL = Xv(avg), lw = 14 + String(f(v)).length * 8, xl = (xaL > Xv(v) - 4 && xaL < xl0 + lw + 6) ? Math.max(xl0, xaL + 9) : xl0;
     s += v ? `<rect x="${L}" y="${yy + 2}" width="${Xv(v) - L}" height="14" rx="4" fill="${cor}"/><text x="${xl}" y="${yy + 14}" font-size="13" font-weight="600" fill="#fff"><tspan font-size="10" fill="#b9b4c9" font-weight="400">R$ </tspan>${f(v)}</text>`
