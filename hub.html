@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:27:27-03:00">
+<meta name="hub-build" content="2026-12-28T19:30:27-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -2256,7 +2256,9 @@ body.hub-arrastando .calM-cell.has-more .calM-more { opacity: 1 !important; }
 #finapp .cf-novo.on, #finapp .cf-novo:hover { background: #ede9f5; border-style: solid; border-color: #5b4fcf; }
 #finapp table.rev-tb td.rv-desc { min-width: 170px; }
 #finapp table.rev-tb td[contenteditable] { outline: none; border-radius: 6px; }
-#finapp .pd-desc-ed { outline: none; border-radius: 6px; cursor: text; }
+#finapp .pd-desc-ed { outline: none; border-radius: 6px; cursor: pointer; }
+#finapp .pd-desc-td:hover .pd-ed, #finapp .pd-desc-ed:hover ~ .pd-ed { opacity: 1 !important; visibility: visible !important; } /* 28/12 (pedido): mouse no nome → lápis aparece */
+#finapp .pd-desc-td { white-space: nowrap; }
 #finapp .pd-desc-ed:hover { background: #f5f3ff; }
 #finapp .pd-desc-ed:focus { background: #eef4ff; box-shadow: inset 0 0 0 1.5px #93b4f5; }
 #finapp table.rev-tb td[contenteditable]:focus { background: #eef4ff; box-shadow: inset 0 0 0 1.5px #93b4f5; }
@@ -17455,7 +17457,7 @@ function renderTrans() {
       + '<td><input type="checkbox"></td>'
       + '<td>' + statusIcon(t.st) + '</td>'
       + '<td>' + (window.__buscaAmpla ? '<span style="white-space:nowrap">' + effDate(t).slice(8, 10) + '/' + effDate(t).slice(5, 7) + '/' + effDate(t).slice(2, 4) + '</span>' : dayLabel(effDate(t))) + '</td>'
-      + '<td>' + t.desc + '</td>'
+      + (t.id ? '<td class="pd-desc-td">' + t.desc + '<button type="button" class="pd-ed" data-ed="' + t.id + '" title="Editar nome e categoria em todo o hub">✎</button></td>' : '<td>' + t.desc + '</td>')
       + '<td>' + parcCell(t.parc) + '</td>'
       + '<td>' + catCell(t.cat) + '</td>'
       + (SEL_UNI.size === 1 ? '' : '<td>' + accBadge(t.acc) + '</td>')
@@ -17781,7 +17783,7 @@ document.addEventListener('input', e => { const q = e.target.closest && e.target
   renderAll(); const n = document.querySelector('.pd-q[data-pdq="' + slug + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} if (e.isTrusted && window.__hubAutoShow) window.__hubAutoShow(n); } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.pd-q')) { e.stopPropagation(); return; } const h = e.target.closest && e.target.closest('.plan-detail th.pd-sort'); if (!h) return; e.stopPropagation();
   const k = h.dataset.pdsort; if (PD_SORT.k === k) PD_SORT.dir *= -1; else { PD_SORT.k = k; PD_SORT.dir = (k === 'valor' ? -1 : 1); } renderAll(); }, true);
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pd-ed'); if (!b) return; e.stopPropagation();
+document.addEventListener('click', e => { let b = e.target.closest && e.target.closest('.pd-ed'); if (!b) { const nm = e.target.closest && e.target.closest('.pd-desc-ed'); b = nm && nm.parentElement.querySelector('.pd-ed'); } if (!b) return; e.stopPropagation();
   const t = DATA.transactions.find(x => x.id === b.dataset.ed); if (t && window.hubEditarGasto) window.hubEditarGasto(ctNome(t.desc), t.cat); }, true);
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
@@ -19191,7 +19193,7 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
     const h = ctTip2(t.cat, ctNome(t.desc), t.d.slice(0, 7)); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
   const ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '700px';
   tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth); ctPos(); tt.style.opacity = 1; }
-function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; const tw = tt.offsetWidth || 410; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 16); if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
+function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; /* 28/12 (pedido): ao LADO do mouse, centralizada na altura dele */ const tw = tt.offsetWidth || 410, th = tt.offsetHeight || 300; let x = ctXY[0] + 40, y = ctXY[1] - th / 2; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 40); y = Math.max(8, Math.min(y, innerHeight - th - 8)); tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
 document.addEventListener('mousemove', e => { const td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, .plan-detail .pd-desc-ed'); const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT'); const aberto = tt && tt.style.opacity === '1';
