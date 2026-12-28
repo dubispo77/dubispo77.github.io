@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:04:59-03:00">
+<meta name="hub-build" content="2026-12-28T14:06:15-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -4133,7 +4133,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
       <div id="anualLegend" style="display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:12px;color:var(--ink);flex-wrap:wrap"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" style="display:none"><!-- 28/12: removido a pedido (mantido oculto p/ não quebrar renderAnual) -->
       <div class="panel-title">Comparativo ano-a-ano</div>
       <div class="chart-anual" style="height:360px" id="chartCompare">
         <svg id="compSvg" viewBox="0 0 700 360" preserveAspectRatio="xMidYMid meet"><!-- renderAnual() --></svg>
@@ -18999,7 +18999,8 @@ const G30 = (function(){
         Object.entries(pm).forEach(([m, ps]) => { const i = ms.indexOf(m); if (i < 0) return; const v = ps.reduce((a, p) => a + p.v, 0), r = Math.max(4, Math.min(10, Math.sqrt(v) / 4)), atr = ps.some(p => /atrasad/.test(p.desc)); s += `<circle cx="${X(i)}" cy="${y}" r="${r}" fill="${atr ? '#f87171' : '#16a34a'}" stroke="var(--g-card)" stroke-width="2" data-tip="<b>${ml(m)}</b><br>${esc(ps.map(p => p.desc + ': ' + R2(p.v)).join('<br>'))}"/>`; }); });
       card('Linha do tempo dos vencimentos', 'Cada bolinha é um pagamento; o tamanho é o valor. Vermelho = paga com multa (atrasado), verde = em dia.', svg(W, H + 8, s) + leg([['#f87171', 'com multa/atraso'], ['#16a34a', 'no prazo']]));
     })();
-    (function () { // 3
+    (function () { // 3 — 28/12: "Quanto o atraso custa" removido a pedido
+      N++; return;
       const PRINC_CL = { jan: 252.55, fev: 252.55, mar: 308.64, abr: 327.84, mai: 252.55, jun: 327.84, jul: 327.84, ago: 327.84, set: 400.09, out: 400.09, nov: 400.09 };
       const grupos = [['Carnê-Leão 2026', /Carnê-Leão (\w+)\/26/, p => PRINC_CL[(p.desc.match(/Carnê-Leão (\w+)\/26/) || [])[1]] || p.v], ['IRPF 2026', /IRPF 2026/, () => 403.64], ['MEI 2026', /MEI atrasado/, () => 86.05], ['Multas trânsito', /Multas/, p => p.v]];
       const d = grupos.map(([n, re, pr]) => { const ps = PLANO.filter(p => re.test(p.desc)); return [n, ps.reduce((a, p) => a + Math.min(pr(p), p.v), 0), ps.reduce((a, p) => a + p.v, 0)]; }).filter(x => x[2] > 0);
