@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:50:44-03:00">
+<meta name="hub-build" content="2026-12-28T15:53:11-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18962,7 +18962,7 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; if (x + 410 > innerWidth) x = ctXY[0] - 416; if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 document.addEventListener('mousemove', e => { const r = e.target.closest && e.target.closest('#ct-card tr.it'); ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT');
-  if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 2000); return; }
+  if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1300); return; }
   if (r && tt && tt.style.opacity === '1') ctPos(); });
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
