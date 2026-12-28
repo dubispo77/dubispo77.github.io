@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T20:08:19-03:00">
+<meta name="hub-build" content="2026-12-28T20:13:14-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18976,13 +18976,13 @@ function ctDados() {
     const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, ant: 0, its: {} }; const v = -t.val, m = +t.d.slice(5, 7);
     if (passou) c.ano += v; if (noMes) c.mes += v;
     const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, ant: 0, m: {} }; if (passou) { it.ano += v; it.m[m] = (it.m[m] || 0) + v; } if (noMes) it.mes += v; });
-  return { y, nMes, cats, ant };
+  return { y, nMes, cats, ant, fut: currentMonth > hoje };
 }
 function ctR(v, dec) { return v ? '<small class="rs">R$</small>' + v.toLocaleString('pt-BR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—'; }
 function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: opção B (contorno = mês anterior, barra cheia = atual, valores nas pontas)
   if (!(a >= 0.5) && !(b >= 0.5)) return '<span style="color:var(--muted,#9a95a8)">—</span>';
   const f = v => Math.round(v).toLocaleString('pt-BR'), mx = Math.max(a, b) || 1, BW = 150, up = a > b, col = a >= b ? '#dc2626' : '#16a34a';
-  const p = b >= 0.5 ? Math.round((a / b - 1) * 100) : null;
+  const p = b >= 0.5 ? Math.round((a / b - 1) * 100) + 0 : null;
   const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
   // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
   const chip = `<span class="ct-chip">${lab || 'ant.'} <b><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</b></span>`;
@@ -18996,14 +18996,15 @@ function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
   let box = document.getElementById('ct-card');
   if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
-  const { y, nMes, cats, ant } = ctDados(); const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
-  const lista = Object.entries(cats).filter(([, c]) => c.ano >= 1 || c.mes >= 1 || c.ant >= 1).sort((a, b) => b[1].ano - a[1].ano || b[1].mes - a[1].mes || b[1].ant - a[1].ant);
+  const { y, nMes, cats, ant, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
+  const lista = Object.entries(cats).filter(([, c]) => c.mes >= 1 || (!fut && c.ano >= 1)).sort((a, b) => b[1].ano - a[1].ano || b[1].mes - a[1].mes || b[1].ant - a[1].ant);
   let tm = 0, ta = 0, tant = 0, h = '';
   lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
-    tm += c.mes; ta += c.ano; tant += c.ant || 0;
+    tm += c.mes; ta += c.ano;
     h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td>${ctR(c.mes)}</td><td>${ctR(med)}</td><td class="c">${med ? `<span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span></span>` : '—'}</td><td class="c">${ctVsAnt(c.mes, c.ant || 0, antLab)}</td><td>${ctR(c.ano)}</td></tr>`;
-    if (o) Object.entries(c.its).filter(([, it]) => it.ano >= 0.5 || it.mes >= 0.5 || it.ant >= 0.5).sort((a, b) => (b[1].mes >= 0.5) - (a[1].mes >= 0.5) || (a[1].mes >= 0.5 ? b[1].mes - a[1].mes : a[0].localeCompare(b[0], 'pt-BR'))).forEach( /* 28/12: com valor no mês (maior→menor), depois sem valor (A→Z) */ ([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
+    if (o) Object.entries(c.its).filter(([, it]) => it.mes >= 0.5 || (!fut && it.ano >= 0.5)).sort((a, b) => (b[1].mes >= 0.5) - (a[1].mes >= 0.5) || (a[1].mes >= 0.5 ? b[1].mes - a[1].mes : a[0].localeCompare(b[0], 'pt-BR'))).forEach( /* 28/12: com valor no mês (maior→menor), depois sem valor (A→Z) */ ([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td>${ctR(it.mes)}</td><td>${ctR(it.ano / nMes)}</td><td></td><td class="c">${ctVsAnt(it.mes, it.ant || 0, antLab)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
+  Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:23%"><col style="width:8%"><col style="width:8%"><col style="width:21%"><col style="width:31%"><col style="width:9%"></colgroup>
     <thead><tr><th>Categoria</th><th class="r">${ctH(mesNome, yy)}</th><th class="r">${ctH('Média/ano', y)}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
