@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T17:00:33-03:00">
+<meta name="hub-build" content="2026-12-28T17:01:01-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3641,7 +3641,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tr{position:relative;display:inline-block;width:170px;height:7px;border-radius:4px;background:rgba(127,127,127,.15)}
 #finapp .ct-tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
 #finapp .ct-tr em{position:absolute;left:50%;top:-4px;width:2px;height:15px;margin-left:-1px;background:var(--ink)}
-#finapp .ct-va{display:inline-flex;align-items:center;gap:8px}#finapp .ct-vp{font-size:12px;font-weight:600;white-space:nowrap;min-width:58px;text-align:left}
+#finapp .ct-va{display:inline-flex;align-items:center;gap:8px}#finapp .ct-chip{background:#f3f2f6;border:1px solid #e6e3ee;border-radius:7px;padding:2px 8px;font-size:12px;white-space:nowrap;color:#3a3646}#finapp .ct-chip b{font-weight:600}#finapp .ct-vat{font-size:13px;font-weight:600;white-space:nowrap}#finapp .ct-vp{font-size:12px;font-weight:600;white-space:nowrap;min-width:58px;text-align:left}
 #finapp .ct-pc{display:inline-block;width:58px;text-align:left;font-size:12px}
 #finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
 #finapp .ct-ed{border:0;background:none;color:var(--muted,#7a7486);cursor:pointer;font-size:13px;margin-left:6px;opacity:0;padding:0 4px}
@@ -18947,11 +18947,13 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   const f = v => Math.round(v).toLocaleString('pt-BR'), mx = Math.max(a, b) || 1, BW = 150, up = a > b, col = a >= b ? '#dc2626' : '#16a34a';
   const p = b >= 0.5 ? Math.round((a / b - 1) * 100) : null;
   const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
-  const svg = `<svg width="215" height="30" style="vertical-align:middle;overflow:visible"><text x="0" y="10" font-size="10.5" fill="#7a7486">${lab || 'ant.'} <tspan font-size="8.5" fill="#9a95a8">R$</tspan><tspan font-size="11.5" font-weight="600" fill="#3a3646">${f(b)}</tspan></text>`
-    + (b >= 0.5 ? `<rect x="1" y="15" width="${b / mx * BW}" height="12" rx="3" fill="none" stroke="#9a95a8" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : '')
-    + (a >= 0.5 ? `<rect x="1" y="17.5" width="${a / mx * BW}" height="7" rx="2" fill="${col}"/>` : '')
-    + `<text x="${BW + 6}" y="25" font-size="10.5" font-weight="600" fill="var(--ink,#17141f)"><tspan font-size="8" fill="#9a95a8" font-weight="500">R$</tspan>${f(a)}</text></svg>`;
-  return `<span class="ct-va">${svg}${pct}</span>`; }
+  // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
+  const chip = `<span class="ct-chip">${lab || 'ant.'} <b><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</b></span>`;
+  const W2 = 110, svg = `<svg width="${W2 + 2}" height="16" style="vertical-align:middle;flex:none">`
+    + (b >= 0.5 ? `<rect x="1" y="2" width="${b / mx * W2}" height="12" rx="3" fill="none" stroke="#9a95a8" stroke-width="1.2" stroke-dasharray="2.5 2"/>` : '')
+    + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="7" rx="2" fill="${col}"/>` : '') + `</svg>`;
+  const atual = `<span class="ct-vat"><small class="rs">R$</small>${f(a)}</span>`;
+  return `<span class="ct-va">${chip}${svg}${atual}${pct}</span>`; }
 const ctH = (t, y) => `<span class="ct-hh">${t}<i>${y}</i></span>`;
 function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
