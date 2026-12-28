@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:20:36-03:00">
+<meta name="hub-build" content="2026-12-28T16:26:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19006,13 +19006,37 @@ document.addEventListener('click', e => {
   inp.addEventListener('blur', () => setTimeout(() => { if (!feito && document.activeElement !== inp) { feito = true; volta(); } }, 150));
 }, true);
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
+// 28/12 (pedido): caixinha da CATEGORIA — linha com área, média pontilhada e régua de valores embaixo (opção 3)
+function ctTipCat(slug, y) {
+  const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; if (!c) return '';
+  const cc = DATA.cats[slug] || {}, cor = cc.color || '#ff8a5c', nome = cc.name || slug, nMes = box._ct.nMes || 12;
+  const T = Array(12).fill(0); Object.values(c.its).forEach(it => Object.entries(it.m).forEach(([m, v]) => T[+m - 1] += v));
+  const ate = T.slice(0, nMes), avg = c.ano / nMes, mx = Math.max(avg, ...ate), mn = Math.min(avg, ...ate.filter(v => v > 0).concat([avg]));
+  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 560, H = 250, top = 16, bot = 82, L = 24, R = 24;
+  const lo = Math.max(0, mn - (mx - mn) * .35), Y = v => top + (H - top - bot) * (1 - (v - lo) / ((mx - lo) || 1)), X = i => L + i * (W - L - R) / 11;
+  const pts = ate.map((v, i) => [X(i), Y(Math.max(v, lo))]);
+  let s = `<path d="M${X(0)} ${H - bot} L${pts.map(p => p.join(' ')).join(' L')} L${X(pts.length - 1)} ${H - bot} Z" fill="${cor}" opacity=".22"/>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".85"/>`;
+  s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.5"/>`;
+  pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#1f1b2d" stroke-width="1.5"/>`);
+  s += `<line x1="10" x2="${W - 10}" y1="${H - bot + 3}" y2="${H - bot + 3}" stroke="#3a3550"/>`;
+  for (let i = 0; i < 12; i++) { const v = T[i], fut = i >= nMes;
+    s += `<text x="${X(i)}" y="${H - bot + 18}" text-anchor="middle" font-size="12" fill="${fut ? '#6f6987' : '#d6d2e2'}">${MN[i]}</text>`;
+    if (fut) continue;
+    s += v ? `<text x="${X(i)}" y="${H - bot + 34}" text-anchor="middle" font-size="9" fill="#b9b4c9">R$</text><text x="${X(i)}" y="${H - bot + 49}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${v > avg ? '#ff9d9d' : '#8fe0b2'}">${f(v)}</text>`
+           : `<text x="${X(i)}" y="${H - bot + 45}" text-anchor="middle" font-size="12" fill="#6f6987">—</text>`; }
+  s += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#d6d2e2">${y}</text>`;
+  const n = ate.filter(v => v > 0).length;
+  return `<div class="hd"><div><h5>${ctEsc(nome)}</h5><div class="sub">${n} de ${nMes} meses · <span style="font-size:10px">R$</span> ${f(c.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
+}
 // 28/12 (pedido): caixinha só aparece depois de 2 s parado no gasto
 let ctTimer = null, ctRow = null, ctXY = [0, 0];
 function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return;
   if (!tt) { tt = document.createElement('div'); tt.id = 'ctTT'; document.body.appendChild(tt); }
-  const box = document.getElementById('ct-card'); tt.innerHTML = ctTip(ctRow.dataset.cat, ctRow.dataset.it, box._ct.y); ctPos(); tt.style.opacity = 1; }
-function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; if (x + 410 > innerWidth) x = ctXY[0] - 416; if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
-document.addEventListener('mousemove', e => { const r = e.target.closest && e.target.closest('#ct-card tr.it'); ctXY = [e.clientX, e.clientY];
+  const box = document.getElementById('ct-card'), ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '390px';
+  tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip(ctRow.dataset.cat, ctRow.dataset.it, box._ct.y); ctPos(); tt.style.opacity = 1; }
+function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; const tw = tt.offsetWidth || 410; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 16); if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
+document.addEventListener('mousemove', e => { const r = e.target.closest && e.target.closest('#ct-card tr.it, #ct-card tr.cat'); ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT');
   if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1300); return; }
   if (r && tt && tt.style.opacity === '1') ctPos(); });
