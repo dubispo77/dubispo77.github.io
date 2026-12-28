@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:31:08-03:00">
+<meta name="hub-build" content="2026-12-28T18:32:00-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17730,7 +17730,7 @@ const PD_SORT = { k: 'data', dir: 1 };
 function planDetailRow(slug, m) {
   const REC = PVIEW.modo === 'r', cor = REC ? '#16a34a' : 'var(--red)';
   // 28/12 (pedido): ordenar por qualquer coluna (clique no título; clique de novo inverte)
-  const PK = { st: t => (t.st === 'paid' ? 0 : t.st === 'half' ? 1 : 2), data: t => effDate(t), desc: t => (t.desc || '').toLowerCase(), cat: t => ((DATA.cats[t.cat] || {}).name || '').toLowerCase(),
+  const PK = { st: t => (t.st === 'paid' ? 0 : t.st === 'half' ? 1 : 2), data: t => effDate(t), desc: t => (t.desc || '').replace(/^\[[^\]]*\]\s*/, '').toLowerCase(), /* colchete não conta na ordem */ cat: t => ((DATA.cats[t.cat] || {}).name || '').toLowerCase(),
     parc: t => (t.parc ? t.parc[0] / (t.parc[1] || 1) : -1), conta: t => ((DATA.accounts[t.acc] || {}).name || t.acc || '').toLowerCase(), valor: t => Math.abs(t.val) };
   const fk = PK[PD_SORT.k] || PK.data;
   const tx = txOf(m, t => !t.tr && (REC ? t.val > 0 : t.val < 0) && t.cat === slug)
