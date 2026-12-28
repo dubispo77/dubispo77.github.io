@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T16:12:33-03:00">
+<meta name="hub-build" content="2026-12-28T16:17:42-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3646,7 +3646,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-in{font:inherit;font-size:13px;padding:3px 8px;border:1.5px solid #45434c;border-radius:7px;width:70%;color:var(--ink);background:#fff}
 .ct-modal{position:fixed;inset:0;z-index:10000;background:rgba(20,16,30,.45);display:flex;align-items:center;justify-content:center}
 .ct-modal .bx{background:#fff;border-radius:16px;padding:22px 24px;max-width:440px;width:92%;color:#17141f;font-size:14px;line-height:1.55;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.ct-modal h4{margin:0 0 10px;font-size:17px}
+.ct-modal h4{margin:0;font-size:17px;font-weight:600;color:#17141f;line-height:1.4}
+.ct-modal .rw{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0eef4;font-size:14px}.ct-modal .rw:last-of-type{border-bottom:0}.ct-modal .rw span{color:#7a7486}.ct-modal .rw b{font-weight:600;color:#17141f}
 .ct-modal .tr{background:#f6f5f9;border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
 .ct-modal .bt{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .ct-modal button{font:inherit;font-weight:600;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid #d9d6e0;background:#fff;color:#3a3646}
@@ -18981,11 +18982,12 @@ document.addEventListener('click', e => {
     let info; try { const r = await window.sbClient.rpc('renomear_gasto', { p_old: old, p_new: novo, p_aplicar: false }); if (r.error) throw r.error; info = r.data; } catch (err) { finToast('✗ ' + (err.message || err), true); return volta(); }
     const mes = d => d ? RG_MN[+d.slice(5, 7) - 1] + '/' + d.slice(2, 4) : '';
     const m = document.createElement('div'); m.className = 'ct-modal';
-    m.innerHTML = `<div class="bx"><h4>Isso vai mudar o nome no hub inteiro</h4><div class="tr">“${ctEsc(old)}” → “${ctEsc(novo)}”</div>
-      <div>${info.lancamentos} lançamento${info.lancamentos === 1 ? '' : 's'}${info.de ? `, de ${mes(info.de)} a ${mes(info.ate)}` : ''}, vão ser renomeados — cada um no seu mês, com o mesmo valor.</div>
-      ${info.ja_existentes ? `<div style="margin-top:6px">Já existe “${ctEsc(novo)}” com ${info.ja_existentes} lançamento${info.ja_existentes === 1 ? '' : 's'}: <b>os dois vão virar um só.</b></div>` : ''}
-      ${info.recorrencias ? `<div style="margin-top:6px">${info.recorrencias} recorrência${info.recorrencias === 1 ? '' : 's'} e as previsões futuras também mudam.</div>` : ''}
-      <div style="margin-top:6px;color:#7a7486;font-size:13px">O que vem antes entre colchetes (ex.: [ML]) e a parcela (ex.: 3/10) continuam iguais.</div>
+    const per = info.de ? (mes(info.de) === mes(info.ate) ? mes(info.de) : mes(info.de) + ' – ' + mes(info.ate)) : '—';
+    const lin = (a, b) => `<div class="rw"><span>${a}</span><b>${b}</b></div>`;
+    m.innerHTML = `<div class="bx"><h4>Mudar “${ctEsc(old)}” para<br>“${ctEsc(novo)}”?</h4><div style="height:12px"></div>
+      ${lin('Lançamentos renomeados', info.lancamentos)}${lin('Período', per)}
+      ${info.ja_existentes ? lin('Já com o novo nome', info.ja_existentes) + lin('Total depois', (info.lancamentos + info.ja_existentes) + ' lançamentos') : ''}
+      ${info.recorrencias ? lin('Recorrências / previsões futuras', info.recorrencias) : ''}
       <div class="bt"><button type="button" class="nao">Não</button><button type="button" class="sim">Sim, mudar tudo</button></div></div>`;
     document.body.appendChild(m);
     m.querySelector('.nao').onclick = () => { m.remove(); volta(); };
