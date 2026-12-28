@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:35:10-03:00">
+<meta name="hub-build" content="2026-12-28T18:35:58-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17748,7 +17748,7 @@ function planDetailRow(slug, m) {
     const prevs = tx.filter(t => !(t.st === 'paid' || t.st === 'half'));
     const soma = a => a.reduce((s2, t) => s2 + t.val, 0);
     const TH = (k, txt, st) => '<th class="pd-sort' + (PD_SORT.k === k ? ' on' : '') + '" data-pdsort="' + k + '" style="' + (st || '') + '">' + txt + (txt ? '<span class="pd-ind">' + (PD_SORT.k === k ? (PD_SORT.dir > 0 ? '▲' : '▼') : '⇅') + '</span>' : '') + '</th>';
-    html += '<table class="pd-tb"><tr>' + TH('st', '', 'width:26px') + TH('data', 'Data', 'width:70px') + TH('desc', 'Descrição') .replace('</th>', '<input type="search" class="pd-q" data-pdq="' + slug + '" placeholder="filtrar nome…" value="' + ctEsc(PD_Q[slug] || '') + '" autocomplete="off"></th>') + TH('cat', 'Categoria', 'width:170px') + TH('parc', 'Parcela', 'width:60px') + TH('conta', 'Conta', 'width:190px') + TH('valor', 'Valor', 'text-align:right;width:120px') + '<th style="width:22px"></th></tr>'
+    html += '<table class="pd-tb"><tr>' + TH('st', '', 'width:26px') + TH('data', 'Data', 'width:70px') + TH('desc', 'Descrição') .replace('</th>', '<input type="search" class="pd-q" data-pdq="' + slug + '" placeholder="filtrar nome…" value="' + ctEsc(PD_Q[slug] || '') + '" data-autonome autocomplete="off"></th>') + TH('cat', 'Categoria', 'width:170px') + TH('parc', 'Parcela', 'width:60px') + TH('conta', 'Conta', 'width:190px') + TH('valor', 'Valor', 'text-align:right;width:120px') + '<th style="width:22px"></th></tr>'
       + tx.map(t => '<tr data-txid="' + (t.id || '') + '" data-txi="' + DATA.transactions.indexOf(t) + '">'
         + '<td>' + statusIcon(t.st) + '</td>'
         + '<td style="white-space:nowrap;color:var(--muted);font-weight:600">' + dayLabel(effDate(t)) + '</td>'
@@ -17772,7 +17772,7 @@ function planDetailRow(slug, m) {
   return html + '</div></td></tr>';
 }
 document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('.pd-q'); if (!q) return; const slug = q.dataset.pdq, pos = q.selectionStart; PD_Q[slug] = q.value;
-  renderAll(); const n = document.querySelector('.pd-q[data-pdq="' + slug + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} } });
+  renderAll(); const n = document.querySelector('.pd-q[data-pdq="' + slug + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} if (e.isTrusted && window.__hubAutoShow) window.__hubAutoShow(n); } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.pd-q')) { e.stopPropagation(); return; } const h = e.target.closest && e.target.closest('.plan-detail th.pd-sort'); if (!h) return; e.stopPropagation();
   const k = h.dataset.pdsort; if (PD_SORT.k === k) PD_SORT.dir *= -1; else { PD_SORT.k = k; PD_SORT.dir = (k === 'valor' ? -1 : 1); } renderAll(); }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pd-ed'); if (!b) return; e.stopPropagation();
@@ -19057,6 +19057,7 @@ window.hubNomesAtualiza = function () {
     else if (e.key === 'Escape') { e.stopPropagation(); fecha(); } }, true);
   document.addEventListener('focusout', e => { if (e.target === inp) setTimeout(fecha, 120); });
   window.addEventListener('scroll', pos, true); window.addEventListener('resize', pos);
+  window.__hubAutoShow = el => { inp = el; mostra(); };
 })();
 // 28/12 (pedido): QUALQUER troca de nome no hub segue o mesmo padrão — aviso "vai mudar no hub inteiro" (sim/não) e muda tudo
 window.hubRenomearTudo = async function (oldDesc, newDesc, revert) {
