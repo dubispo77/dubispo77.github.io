@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:45:56-03:00">
+<meta name="hub-build" content="2026-12-28T14:46:58-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3632,12 +3632,12 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .donut-legend{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) 64px;column-gap:18px;row-gap:0;justify-content:stretch;width:100%}
 #finapp .legend-header > span{font-size:10px;padding-bottom:6px;margin-bottom:2px}
 #finapp .legend-header > span:nth-child(3){text-align:center}
-#finapp .donut-legend{max-height:270px;overflow-y:scroll;align-content:start;padding-right:16px;scrollbar-width:thin;scrollbar-color:#dcd9e2 #f4f3f7}
-#finapp .donut-legend:hover,#finapp .donut-legend.rolando{scrollbar-color:#8a8598 #efedf3}
-#finapp .donut-legend::-webkit-scrollbar{width:5px}
-#finapp .donut-legend::-webkit-scrollbar-track{background:#f4f3f7;border-radius:3px}
-#finapp .donut-legend::-webkit-scrollbar-thumb{background:#dcd9e2;border-radius:3px;transition:background .2s}
-#finapp .donut-legend:hover::-webkit-scrollbar-thumb,#finapp .donut-legend.rolando::-webkit-scrollbar-thumb{background:#8a8598}
+#finapp .donut-legend{max-height:270px;overflow-y:auto;align-content:start;padding-right:16px;scrollbar-width:none}
+#finapp .donut-legend::-webkit-scrollbar{display:none}
+#finapp .dn-lw{position:relative;min-width:0}
+#finapp .dn-track{position:absolute;right:0;top:28px;bottom:2px;width:5px;border-radius:3px;background:#f1f0f4;pointer-events:none}
+#finapp .dn-thumb{position:absolute;left:0;width:5px;border-radius:3px;background:#d9d6e0;transition:background .2s}
+#finapp .dn-lw:hover .dn-thumb,#finapp .dn-lw.rolando .dn-thumb{background:#8a8598}
 #finapp .legend-header > span{position:sticky;top:0;background:var(--card,#fff);z-index:1}#finapp .legend-header > span:nth-child(4){text-align:right}
 #finapp .legend-item > *{padding:6px 0;border-bottom:1px solid var(--border)}
 #finapp .legend-name{font-size:14px}
@@ -18835,8 +18835,21 @@ function renderDonut(targetId, totalId, legendId, data, valueLabel) {
     ? `<div class="legend-header"><span></span><span>Categoria</span><span>${valueLabel || 'Valor'}</span><span>%</span></div>` +
       (data.lista || data.segs).map(s => `<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${s.name}</span><span class="legend-value"><small class="rs">R$</small>${s.value}</span><span class="legend-pct">${s.pct}%</span></div>`).join('')
     : '<div class="empty-state">Sem dados neste período.</div>';
+  dnBarra(legend);
 }
-document.addEventListener('scroll', e => { const l = e.target; if (!l.classList || !l.classList.contains('donut-legend')) return; l.classList.add('rolando'); clearTimeout(l._rt); l._rt = setTimeout(() => l.classList.remove('rolando'), 900); }, true);
+// 28/12: barrinha própria (sempre visível, clara; escurece ao passar o mouse/rolar) — funciona no iPhone/Mac, que escondem a nativa
+function dnBarra(legend) {
+  let w = legend.parentElement;
+  if (!w.classList.contains('dn-lw')) { w = document.createElement('div'); w.className = 'dn-lw'; legend.parentElement.insertBefore(w, legend); w.appendChild(legend); w.insertAdjacentHTML('beforeend', '<div class="dn-track"><div class="dn-thumb"></div></div>');
+    legend.addEventListener('scroll', () => { dnPos(legend); w.classList.add('rolando'); clearTimeout(w._rt); w._rt = setTimeout(() => w.classList.remove('rolando'), 900); }); }
+  requestAnimationFrame(() => dnPos(legend));
+}
+function dnPos(legend) {
+  const w = legend.parentElement, tr = w.querySelector('.dn-track'), th = w.querySelector('.dn-thumb'); if (!tr || !th) return;
+  const h = tr.clientHeight, vis = legend.clientHeight, tot = legend.scrollHeight;
+  if (tot <= vis + 1) { tr.style.display = 'none'; return; } tr.style.display = '';
+  const th_h = Math.max(24, h * vis / tot); th.style.height = th_h + 'px'; th.style.top = ((h - th_h) * legend.scrollTop / (tot - vis)) + 'px';
+}
 function renderDonutTabs(kind) {
   const el = document.getElementById('donut-tabs'); if (!el) return; // 28/12: uma aba só pros dois cards
   const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
