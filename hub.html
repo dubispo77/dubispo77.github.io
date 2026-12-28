@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:35:58-03:00">
+<meta name="hub-build" content="2026-12-28T18:36:16-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17748,7 +17748,7 @@ function planDetailRow(slug, m) {
     const prevs = tx.filter(t => !(t.st === 'paid' || t.st === 'half'));
     const soma = a => a.reduce((s2, t) => s2 + t.val, 0);
     const TH = (k, txt, st) => '<th class="pd-sort' + (PD_SORT.k === k ? ' on' : '') + '" data-pdsort="' + k + '" style="' + (st || '') + '">' + txt + (txt ? '<span class="pd-ind">' + (PD_SORT.k === k ? (PD_SORT.dir > 0 ? '▲' : '▼') : '⇅') + '</span>' : '') + '</th>';
-    html += '<table class="pd-tb"><tr>' + TH('st', '', 'width:26px') + TH('data', 'Data', 'width:70px') + TH('desc', 'Descrição') .replace('</th>', '<input type="search" class="pd-q" data-pdq="' + slug + '" placeholder="filtrar nome…" value="' + ctEsc(PD_Q[slug] || '') + '" data-autonome autocomplete="off"></th>') + TH('cat', 'Categoria', 'width:170px') + TH('parc', 'Parcela', 'width:60px') + TH('conta', 'Conta', 'width:190px') + TH('valor', 'Valor', 'text-align:right;width:120px') + '<th style="width:22px"></th></tr>'
+    html += '<table class="pd-tb"><tr>' + TH('st', '', 'width:26px') + TH('data', 'Data', 'width:70px') + TH('desc', 'Descrição') .replace('</th>', '<input type="search" class="pd-q" data-pdq="' + slug + '" data-pdm="' + m + '" placeholder="filtrar nome…" value="' + ctEsc(PD_Q[slug] || '') + '" data-autonome autocomplete="off"></th>') + TH('cat', 'Categoria', 'width:170px') + TH('parc', 'Parcela', 'width:60px') + TH('conta', 'Conta', 'width:190px') + TH('valor', 'Valor', 'text-align:right;width:120px') + '<th style="width:22px"></th></tr>'
       + tx.map(t => '<tr data-txid="' + (t.id || '') + '" data-txi="' + DATA.transactions.indexOf(t) + '">'
         + '<td>' + statusIcon(t.st) + '</td>'
         + '<td style="white-space:nowrap;color:var(--muted);font-weight:600">' + dayLabel(effDate(t)) + '</td>'
@@ -19037,7 +19037,10 @@ window.hubNomesAtualiza = function () {
     if (!inp) return; const q = (inp.isContentEditable ? inp.textContent : inp.value).trim(); if (!window.__hubNomes) window.hubNomesAtualiza();
     if (!q) { fecha(); return; }
     const nq = nz(q);
-    itens = window.__hubNomes.filter(([n]) => nz(n).includes(nq) && n !== q)
+    // 28/12: no filtro do Planejamento, só os nomes que estão na lista daquela categoria/mês
+    let fonte = window.__hubNomes;
+    if (inp.dataset && inp.dataset.pdq) { const c = {}; (DATA.transactions || []).forEach(t => { if (t.cat === inp.dataset.pdq && !t.tr && t.d.startsWith(inp.dataset.pdm || '')) { const n = t.desc; c[n] = (c[n] || 0) + 1; } }); fonte = Object.entries(c); }
+    itens = fonte.filter(([n]) => nz(n).includes(nq) && n !== q)
       .sort((a, b) => (nz(a[0]).startsWith(nq) ? 0 : 1) - (nz(b[0]).startsWith(nq) ? 0 : 1) || b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, 8);
     if (!itens.length) { fecha(); return; }
     if (!box) { box = document.createElement('div'); box.id = 'hubAutoNome'; document.body.appendChild(box);
