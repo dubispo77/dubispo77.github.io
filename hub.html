@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:35:47-03:00">
+<meta name="hub-build" content="2026-12-28T14:37:02-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -4094,9 +4094,10 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
     <div class="month-selector global-month"><button class="gm-prev">‹</button><span class="month-pill gm-label"></span><button class="gm-next">›</button></div>
 
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
+    <div style="display:flex;justify-content:center;margin:4px 0 12px"><div class="dn-tabs" id="donut-tabs"></div></div>
     <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
       <div class="panel">
-        <div class="panel-title dn-head"><span>Receitas por categoria</span><div class="dn-tabs" id="donut-receitas-tabs" data-kind="receitas"></div></div>
+        <div class="panel-title dn-head"><span>Receitas por categoria</span></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -4117,7 +4118,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
         </div>
       </div>
       <div class="panel">
-        <div class="panel-title dn-head"><span>Despesas por categoria</span><div class="dn-tabs" id="donut-despesas-tabs" data-kind="despesas"></div></div>
+        <div class="panel-title dn-head"><span>Despesas por categoria</span></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -18823,7 +18824,7 @@ function renderDonut(targetId, totalId, legendId, data, valueLabel) {
     : '<div class="empty-state">Sem dados neste período.</div>';
 }
 function renderDonutTabs(kind) {
-  const el = document.getElementById('donut-' + kind + '-tabs'); if (!el) return;
+  const el = document.getElementById('donut-tabs'); if (!el) return; // 28/12: uma aba só pros dois cards
   const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
   const modo = DONUT_MODO[kind] || 'mes';
   el.innerHTML = [['mes', mesTxt], ['ano', 'Total ' + y], ['media', 'Média mensal']].map(([k, t]) => `<button type="button" data-modo="${k}" class="${k === modo ? 'on' : ''}">${t}</button>`).join('');
@@ -18833,7 +18834,7 @@ function applyDonutMonth() {
   const rot = (k, base) => ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
   renderDonut('donut-despesas-segs', 'donut-despesas-total', 'donut-despesas-legend', computeDonut('despesas'), rot('despesas', 'Gasto'));
   renderDonut('donut-receitas-segs', 'donut-receitas-total', 'donut-receitas-legend', computeDonut('receitas'), rot('receitas', 'Recebido'));
-  renderDonutTabs('despesas'); renderDonutTabs('receitas');
+  renderDonutTabs('despesas');
   ['despesas', 'receitas'].forEach(k => { const t = document.getElementById('donut-' + k + '-total'); const sub = t && t.nextElementSibling; if (sub) sub.textContent = ({ mes: 'no mês', ano: 'no ano', media: 'por mês' })[DONUT_MODO[k] || 'mes']; });
   bindDonutTooltips();
 }
