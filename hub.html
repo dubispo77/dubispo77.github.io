@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T20:16:56-03:00">
+<meta name="hub-build" content="2026-12-28T20:32:35-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19211,7 +19211,8 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
   tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, currentMonth) : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth); ctPos(); tt.style.opacity = 1; }
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; /* 28/12 (pedido): ao LADO do mouse, centralizada na altura dele */ const tw = tt.offsetWidth || 410, th = tt.offsetHeight || 300; let x = ctXY[0] + 40, y = ctXY[1] - th / 2; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 40); y = Math.max(8, Math.min(y, innerHeight - th - 8)); tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
-document.addEventListener('mousemove', e => { const td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, #planBody tr.plan-row > td:first-child, .plan-detail .pd-desc-ed'); const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
+document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, #planBody tr.plan-row > td:first-child, .plan-detail .pd-desc-ed'); /* 28/12 (pedido): na setinha de abrir/fechar (tudo à esquerda do ícone) não mostra gráfico */ const ic0 = td0 && td0.querySelector && td0.querySelector('.plan-chev, .ct-chev') && td0.querySelector('.cat-cell, .ct-ic'); if (ic0 && e.clientX < ic0.getBoundingClientRect().left) td0 = null;
+  const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT'); const aberto = tt && tt.style.opacity === '1';
   if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1000); return; }
   if (r && aberto) { ctPos(); return; }
