@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:41:23-03:00">
+<meta name="hub-build" content="2026-12-28T15:42:49-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3663,6 +3663,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .rg-seg button:disabled{color:#8f8a9c;background:#f6f5f9;cursor:help}
 #finapp .rg-x{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:#ecebf0;border-radius:999px;padding:8px 12.5px;font-size:12.1px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit;visibility:hidden}#finapp .rg-x:hover{background:#e1dfe7}
 #finapp .rg-row.ativa .rg-x{visibility:visible}
+#finapp .rg-row:not(.ativa) .rg-box,#finapp .rg-row:not(.ativa) .rg-seg{opacity:.45;filter:grayscale(1);transition:opacity .2s}
+#finapp .rg-row:not(.ativa):hover .rg-box{opacity:1;filter:none}
 #finapp .rg-hint{text-align:center;font-size:14.5px;color:#3a3646;min-height:18px;margin:4px 0 6px}#finapp .rg-hint b{font-weight:600;color:#17141f}#finapp .rg-hint span{color:#7a7486}
 #finapp .rg-off{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .2s}
 /* 28/12: aba única dos donuts — opção 2 (branca, contorno cinza, ativa grafite) */
@@ -18966,7 +18968,10 @@ function renderRegua() {
   const on = rgAtivo(), lo = on ? Math.min(RG.a, RG.b) : -1, hi = on ? Math.max(RG.a, RG.b) : -1, n = rgN();
   let h = ''; for (let k = k0; k <= k1; k++) h += `<button type="button" class="rg-m${k % 12 === 0 && k !== k0 ? ' j' : ''}${k >= lo && k <= hi ? ' in' : ''}" data-k="${k}">${RG_MN[k % 12]}<b>${String(Math.floor(k / 12)).slice(2)}</b></button>`;
   const sl = box.scrollLeft; box.innerHTML = h;
-  if (RG.w0 === null) { RG.w0 = 1; requestAnimationFrame(() => { box.style.scrollBehavior = 'auto'; box.scrollLeft = Math.max(0, (rgK(currentMonth) - k0 + 1) * 69 - box.clientWidth); box.style.scrollBehavior = ''; }); } else box.scrollLeft = sl;
+  // 28/12: abre mostrando o mês atual na ponta direita (repete até o card estar visível com largura)
+  const posHoje = () => { if (!box.clientWidth) return false; box.style.scrollBehavior = 'auto'; box.scrollLeft = Math.max(0, (rgK(currentMonth) - k0 + 1) * 69 - box.clientWidth); box.style.scrollBehavior = ''; return true; };
+  if (!RG.userScroll && !on) { if (!posHoje()) { let t = 0; const tm = setInterval(() => { if (posHoje() || ++t > 40) clearInterval(tm); }, 250); } } else box.scrollLeft = sl;
+  if (!box._sc) { box._sc = 1; box.addEventListener('wheel', () => RG.userScroll = true, { passive: true }); box.addEventListener('touchstart', () => RG.userScroll = true, { passive: true }); }
   document.getElementById('rg-row').classList.toggle('ativa', on);
   document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses na régua' : ''; });
   const tabs = document.getElementById('donut-tabs'); if (tabs) tabs.parentElement.classList.toggle('rg-off', on);
