@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:36:16-03:00">
+<meta name="hub-build" content="2026-12-28T18:37:03-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19039,7 +19039,7 @@ window.hubNomesAtualiza = function () {
     const nq = nz(q);
     // 28/12: no filtro do Planejamento, só os nomes que estão na lista daquela categoria/mês
     let fonte = window.__hubNomes;
-    if (inp.dataset && inp.dataset.pdq) { const c = {}; (DATA.transactions || []).forEach(t => { if (t.cat === inp.dataset.pdq && !t.tr && t.d.startsWith(inp.dataset.pdm || '')) { const n = t.desc; c[n] = (c[n] || 0) + 1; } }); fonte = Object.entries(c); }
+    if (inp.dataset && inp.dataset.pdq) { const c = {}; (DATA.transactions || []).forEach(t => { if (t.cat === inp.dataset.pdq && !t.tr) { const n = t.desc; c[n] = (c[n] || 0) + 1; } }); fonte = Object.entries(c); }
     itens = fonte.filter(([n]) => nz(n).includes(nq) && n !== q)
       .sort((a, b) => (nz(a[0]).startsWith(nq) ? 0 : 1) - (nz(b[0]).startsWith(nq) ? 0 : 1) || b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')).slice(0, 8);
     if (!itens.length) { fecha(); return; }
