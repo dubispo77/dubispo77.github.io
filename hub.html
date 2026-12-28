@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:46:43-03:00">
+<meta name="hub-build" content="2026-12-28T15:49:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3642,11 +3642,11 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-pc{display:inline-block;width:58px;text-align:left;font-size:12px}
 #finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
-#ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;width:330px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:400px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#ctTT h5{margin:0;font-size:14px;font-weight:600}#ctTT .sub{color:#b9b4c9;font-size:12px;margin-top:2px}
+#ctTT h5{margin:0;font-size:15.5px;font-weight:600}#ctTT .sub{color:#b9b4c9;font-size:13px;margin-top:2px}
 #ctTT .chip{background:#3a3550;border-radius:8px;padding:4px 10px;text-align:center;line-height:1.25;flex:none}
-#ctTT .chip small{display:block;font-size:10px;color:#b9b4c9}#ctTT .chip b{font-size:12.5px;font-weight:600}#ctTT .chip b i{font-style:normal;font-size:9px;color:#b9b4c9;font-weight:400;margin-right:1px}
+#ctTT .chip small{display:block;font-size:11.5px;color:#b9b4c9}#ctTT .chip b{font-size:15px;font-weight:600}#ctTT .chip b i{font-style:normal;font-size:10.5px;color:#b9b4c9;font-weight:400;margin-right:1px}
 #ctTT .dash{display:inline-block;width:14px;border-top:1.5px dashed #d6d2e2;vertical-align:3px;margin-right:4px}
 #ctTT svg text{font-family:inherit}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
@@ -18944,23 +18944,26 @@ function renderCatTabela() {
 function ctTip(slug, nm, y) {
   const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; const it = c && c.its[nm]; if (!it) return '';
   const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), mx = Math.max(...ks.map(k => it.m[k])), avg = it.ano / ks.length;
-  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 330, H = 160, top = 30, bot = 34, cw = W / 12, Y = v => top + (H - top - bot) * (1 - v / mx);
+  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 400, H = 190, top = 38, bot = 38, cw = W / 12, Y = v => top + (H - top - bot) * (1 - v / mx);
   let s = `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#d6d2e2" stroke-dasharray="3 3"/>`;
   for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, x = i * cw + cw * .2, w = cw * .6;
     s += v ? `<rect x="${x}" y="${Y(v)}" width="${w}" height="${H - bot - Y(v)}" rx="3" fill="${cor}"/>` : `<rect x="${x}" y="${H - bot - 2}" width="${w}" height="2" rx="1" fill="#3a3550"/>`;
-    if (v) s += `<text x="${x + w / 2}" y="${Y(v) - 14}" text-anchor="middle" font-size="7" fill="#b9b4c9">R$</text><text x="${x + w / 2}" y="${Y(v) - 4}" text-anchor="middle" font-size="9" fill="#e4e2ea">${f(v)}</text>`;
-    s += `<text x="${x + w / 2}" y="${H - bot + 13}" text-anchor="middle" font-size="10" fill="#b9b4c9">${MN[i]}</text>`; }
-  const yb = H - bot + 30; s += `<path d="M6 ${yb - 12} v4 H${W - 6} v-4" fill="none" stroke="#4a4462"/><text x="${W / 2}" y="${yb + 3}" text-anchor="middle" font-size="10" font-weight="600" fill="#b9b4c9">${y}</text>`;
+    if (v) s += `<text x="${x + w / 2}" y="${Y(v) - 17}" text-anchor="middle" font-size="9.5" fill="#b9b4c9">R$</text><text x="${x + w / 2}" y="${Y(v) - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${f(v)}</text>`;
+    s += `<text x="${x + w / 2}" y="${H - bot + 15}" text-anchor="middle" font-size="12" fill="#d6d2e2">${MN[i]}</text>`; }
+  const yb = H - bot + 33; s += `<path d="M6 ${yb - 12} v4 H${W - 6} v-4" fill="none" stroke="#4a4462"/><text x="${W / 2}" y="${yb + 3}" text-anchor="middle" font-size="12" font-weight="600" fill="#d6d2e2">${y}</text>`;
   return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
 }
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
-document.addEventListener('mousemove', e => { let tt = document.getElementById('ctTT'); const r = e.target.closest && e.target.closest('#ct-card tr.it');
-  if (!r) { if (tt) tt.style.opacity = 0; return; }
+// 28/12 (pedido): caixinha só aparece depois de 2 s parado no gasto
+let ctTimer = null, ctRow = null, ctXY = [0, 0];
+function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return;
   if (!tt) { tt = document.createElement('div'); tt.id = 'ctTT'; document.body.appendChild(tt); }
-  const box = document.getElementById('ct-card'); const html = ctTip(r.dataset.cat, r.dataset.it.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"), box._ct.y);
-  if (tt._k !== r.dataset.cat + r.dataset.it) { tt.innerHTML = html; tt._k = r.dataset.cat + r.dataset.it; }
-  let x = e.clientX + 16, y = e.clientY + 16; if (x + 340 > innerWidth) x = e.clientX - 346; if (y + tt.offsetHeight > innerHeight) y = e.clientY - tt.offsetHeight - 12;
-  tt.style.left = x + 'px'; tt.style.top = y + 'px'; tt.style.opacity = 1; });
+  const box = document.getElementById('ct-card'); tt.innerHTML = ctTip(ctRow.dataset.cat, ctRow.dataset.it, box._ct.y); ctPos(); tt.style.opacity = 1; }
+function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; let [x, y] = ctXY; x += 16; y += 16; if (x + 410 > innerWidth) x = ctXY[0] - 416; if (y + tt.offsetHeight > innerHeight) y = ctXY[1] - tt.offsetHeight - 12; tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
+document.addEventListener('mousemove', e => { const r = e.target.closest && e.target.closest('#ct-card tr.it'); ctXY = [e.clientX, e.clientY];
+  const tt = document.getElementById('ctTT');
+  if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 2000); return; }
+  if (r && tt && tt.style.opacity === '1') ctPos(); });
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
   // 28/12 (pedido): faixa contínua que rola — do 1º mês com dado até o último planejado
