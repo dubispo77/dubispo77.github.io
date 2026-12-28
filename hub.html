@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:07:07-03:00">
+<meta name="hub-build" content="2026-12-28T15:08:54-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3633,7 +3633,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .rg-seg button:disabled{color:#8f8a9c;background:#f6f5f9;cursor:help}
 #finapp .rg-x{flex:none;border:0;background:none;font-size:12.5px;color:#45434c;text-decoration:underline;cursor:pointer;visibility:hidden}
 #finapp .rg-row.ativa .rg-x{visibility:visible}
-#finapp .rg-hint{text-align:center;font-size:12px;color:#7a7486;min-height:16px;margin-bottom:14px}
+#finapp .rg-hint{text-align:center;font-size:14.5px;color:#3a3646;min-height:20px;margin:4px 0 14px}#finapp .rg-hint b{font-weight:600;color:#17141f}#finapp .rg-hint span{color:#7a7486}
 #finapp .rg-off{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .2s}
 /* 28/12: aba única dos donuts — opção 2 (branca, contorno cinza, ativa grafite) */
 #finapp #donut-tabs{border:1.5px solid #d9d6e0;border-radius:11px;background:#fff;font-size:14px}
@@ -18888,7 +18888,7 @@ function renderRegua() {
   const tabs = document.getElementById('donut-tabs'); if (tabs) tabs.parentElement.classList.toggle('rg-off', on);
   const gm = document.getElementById('donut-gm'); if (gm) gm.classList.toggle('rg-off', on);
   const lab = k => RG_MN[k % 12] + '/' + String(Math.floor(k / 12)).slice(2);
-  document.getElementById('rg-hint').textContent = on ? (RG.wait ? 'agora clique no último mês do período' : 'valendo a régua: ' + lab(lo) + (n > 1 ? ' até ' + lab(hi) + ' · ' + n + ' meses' : '') + ' · as abas de cima estão desativadas') : 'marque meses na régua para ver um período (pode atravessar anos)';
+  document.getElementById('rg-hint').innerHTML = on ? '<b>' + lab(lo) + (n > 1 ? ' até ' + lab(hi) : '') + '</b><span> · ' + n + (n > 1 ? ' meses' : ' mês') + '</span>' : ''; // 28/12: opção 1 — só período e nº de meses
 }
 document.addEventListener('click', e => {
   const m = e.target.closest && e.target.closest('#rg-box .rg-m');
