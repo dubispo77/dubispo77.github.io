@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:02:06-03:00">
+<meta name="hub-build" content="2026-12-28T19:10:15-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -21035,7 +21035,8 @@ const finMob = (() => {
         L.push({ k, n: a.name, t: 'fatura' + (due ? ' · vence ' + due : ''), v: R(fz.v), g, r: [fz.st === 'paga' ? '✓ paga' : fz.st === 'prevista' ? 'prevista' : fz.st === 'partial' ? 'paga em parte' : 'aberta', ''] });
       } else {
         const pg = FATURA_PAGA_POR.find(f => f.conta === k);
-        L.push({ k, n: a.name, t: (k === 'nub-pj' ? 'Conta PJ' : k === 'nub-caixinha' ? 'Caixinha' : 'Débito') + ' · agora', v: RN(a.saldo || 0), g, r: ['no mês ' + RS(saldoDe(k)), pg ? 'paga a fatura ' + (DATA.accounts[pg.cartao] || {}).name : ''] });
+        const guardMes = k === 'nub-caixinha' ? -txOf(currentMonth, t => (DATA.cats[t.cat] || {}).name === 'Caixinha').reduce((s2, t) => s2 + t.val, 0) : 0; // 28/12: categoria Caixinha → card
+        L.push({ k, n: a.name, t: (k === 'nub-pj' ? 'Conta PJ' : k === 'nub-caixinha' ? 'Caixinha' : 'Débito') + ' · agora', v: RN(a.saldo || 0), g, r: [k === 'nub-caixinha' ? (guardMes >= 0 ? 'guardado no mês ' : 'resgatado no mês ') + RS(Math.abs(guardMes)) : 'no mês ' + RS(saldoDe(k)), pg ? 'paga a fatura ' + (DATA.accounts[pg.cartao] || {}).name : ''] });
       }
     });
     return L;
@@ -21395,7 +21396,7 @@ try { finMob.render(); } catch (e) { console.warn('[finMob] 1º desenho', e); }
       const DEFAULTS = {
         'presentes': ['i-gift', '#c026d3'], 'doações': ['i-heart', '#7c3aed'], 'conveniência': ['i-store', '#14b8a6'],
         'green': ['i-maple', '#16a34a'], 'investimento': ['i-dollar', '#0f766e'], 'bebidas': ['i-box', '#f59e0b'],
-        'profissionais': ['i-doc', '#0ea5e9'],
+        'profissionais': ['i-doc', '#0ea5e9'], 'caixinha': ['i-bank', '#5a0480'], /* 28/12: dinheiro guardado na caixinha Nubank (liga com o card) */
       };
       const slugFor = nome => {
         if (!nome) return 'extras';
