@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T18:29:03-03:00">
+<meta name="hub-build" content="2026-12-28T18:29:17-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19018,7 +19018,7 @@ window.hubNomesAtualiza = function () {
   const pos = () => { if (!box || !inp) return; const r = inp.getBoundingClientRect(); box.style.left = r.left + 'px'; box.style.top = (r.bottom + 4) + 'px'; box.style.width = Math.max(240, r.width) + 'px'; };
   const pinta = () => { box.querySelectorAll('.an-it').forEach((el, k) => el.classList.toggle('on', k === sel)); };
   function mostra() {
-    if (!inp) return; const q = inp.value.trim(); if (!window.__hubNomes) window.hubNomesAtualiza();
+    if (!inp) return; const q = (inp.isContentEditable ? inp.textContent : inp.value).trim(); if (!window.__hubNomes) window.hubNomesAtualiza();
     if (!q) { fecha(); return; }
     const nq = nz(q);
     itens = window.__hubNomes.filter(([n]) => nz(n).includes(nq) && n !== q)
@@ -19031,7 +19031,7 @@ window.hubNomesAtualiza = function () {
       return `<div class="an-it" data-k="${k}"><span>${hl}</span><small>${c}×</small></div>`; }).join('');
     box.style.display = 'block'; pos(); pinta();
   }
-  function escolhe(k) { if (!inp || !itens[k]) return; inp.value = itens[k][0]; inp.dispatchEvent(new Event('input', { bubbles: true })); fecha(); inp.focus(); }
+  function escolhe(k) { if (!inp || !itens[k]) return; if (inp.isContentEditable) { inp.textContent = itens[k][0]; const rg = document.createRange(); rg.selectNodeContents(inp); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } else inp.value = itens[k][0]; inp.dispatchEvent(new Event('input', { bubbles: true })); fecha(); inp.focus(); }
   document.addEventListener('focusin', e => { const t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-autonome')) { inp = t; window.hubNomesAtualiza(); } });
   document.addEventListener('input', e => { if (e.target === inp && inp && inp.hasAttribute('data-autonome') && !e.isTrusted === false) mostra(); });
   document.addEventListener('keydown', e => { if (!box || box.style.display !== 'block' || e.target !== inp) return;
@@ -20080,7 +20080,7 @@ function cfxLinha(r) {
     + ((inf.recebedor || inf.doc) && !/\b(DES|REM)\s*:/i.test(inf.texto || '') ? '<div class="cfx-sub">' + cfEsc(inf.recebedor) + (inf.doc ? ' <span class="cfx-doc">' + cfEsc(inf.doc) + '</span>' : '') + '</div>' : '');
   return '<div class="cfx-row' + (r._ok ? ' done' : '') + '" data-id="' + r.id + '">'
     + cfxData(r)
-    + '<div class="cfx-nm"><span class="cfx-nome" contenteditable="true" spellcheck="false" data-id="' + r.id + '">' + cfEsc(r.desc) + '</span>'
+    + '<div class="cfx-nm"><span class="cfx-nome" contenteditable="true" spellcheck="false" data-autonome data-id="' + r.id + '">' + cfEsc(r.desc) + '</span>'
     + (r.parcela ? '<span class="cfx-parc">' + cfEsc(r.parcela) + '</span>' : '')
     + sub
     // 16/12: texto do Pluggy quebrado no 1º " - ": tipo da operação numa linha, o resto (DES:/DOCTO) na outra
