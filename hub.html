@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T14:41:52-03:00">
+<meta name="hub-build" content="2026-12-28T14:42:03-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18308,8 +18308,9 @@ function computeDonut(kind) {
   const C = 628.3; let off = 0;
   const segs = entries.map(([slug, v]) => {
     const pct = total ? v / total * 100 : 0;
-    const name = slug === '__outros' ? 'Outros' : DATA.cats[slug].name;
-    const color = slug === '__outros' ? '#6b7280' : DATA.cats[slug].color;
+    const cc = DATA.cats[slug] || {};
+    const name = slug === '__outros' ? 'Outros' : (cc.name || slug);
+    const color = slug === '__outros' ? '#6b7280' : (cc.color || '#9ca3af');
     const dec = (DONUT_MODO[kind] || 'mes') === 'mes' ? 2 : 0;
     const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
     off += pct/100*C;
