@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T19:30:27-03:00">
+<meta name="hub-build" content="2026-12-28T19:59:36-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19161,9 +19161,15 @@ window.hubEditarGasto = function (old, slug) {
 };
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
 // 28/12 (pedido): caixinha da CATEGORIA — linha com área, média pontilhada e régua de valores embaixo (opção 3)
-function ctTipCat(slug, y) {
-  const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; if (!c) return '';
-  const cc = DATA.cats[slug] || {}, cor = cc.color || '#ff8a5c', nome = cc.name || slug, nMes = box._ct.nMes || 12;
+function ctCatAno(slug, ref) { // 28/12 (pedido): mesma caixinha da categoria no Planejamento; mês futuro usa o ano atual (o ano que vem ainda não tem gasto)
+  const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
+  const y = ref.slice(0, 4) > hoje.slice(0, 4) ? hoje.slice(0, 4) : ref.slice(0, 4), nMes = y < hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7), it = { m: {} }; let ano = 0;
+  DATA.transactions.forEach(t => { const m = t.d.slice(0, 7); if (t.cat !== slug || t.tr || t.val >= 0 || m.slice(0, 4) !== y || m > hoje) return; const k = +m.slice(5); it.m[k] = (it.m[k] || 0) - t.val; ano -= t.val; });
+  return { y, nMes, c: ano ? { ano, its: { total: it } } : null };
+}
+function ctTipCat(slug, y, dados) {
+  const box = document.getElementById('ct-card'); const c = dados ? dados.c : box && box._ct && box._ct.cats[slug]; if (!c) return '';
+  const cc = DATA.cats[slug] || {}, cor = cc.color || '#ff8a5c', nome = cc.name || slug, nMes = dados ? dados.nMes : (box._ct.nMes || 12);
   const T = Array(12).fill(0); Object.values(c.its).forEach(it => Object.entries(it.m).forEach(([m, v]) => T[+m - 1] += v));
   const ate = T.slice(0, nMes), avg = c.ano / nMes, mx = Math.max(avg, ...ate), mn = Math.min(avg, ...ate.filter(v => v > 0).concat([avg]));
   const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 560, H = 250, top = 16, bot = 82, L = 24, R = 24;
@@ -19191,11 +19197,13 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
   if (ctRow.classList.contains('pd-desc-ed')) { // 28/12 (pedido): Planejamento — mesma caixinha do gasto, ano do mês aberto
     const t = DATA.transactions.find(x => x.id === ctRow.dataset.desc); if (!t) return; tt.style.width = '700px';
     const h = ctTip2(t.cat, ctNome(t.desc), t.d.slice(0, 7)); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
+  if (ctRow.classList.contains('plan-row')) { if (PVIEW.modo === 'r') return; const d = ctCatAno(ctRow.dataset.plan, currentMonth), h = ctTipCat(ctRow.dataset.plan, d.y, d); if (!h) return;
+    tt.style.width = '590px'; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
   const ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '700px';
   tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, box._ct.y) : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth); ctPos(); tt.style.opacity = 1; }
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; /* 28/12 (pedido): ao LADO do mouse, centralizada na altura dele */ const tw = tt.offsetWidth || 410, th = tt.offsetHeight || 300; let x = ctXY[0] + 40, y = ctXY[1] - th / 2; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 40); y = Math.max(8, Math.min(y, innerHeight - th - 8)); tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
-document.addEventListener('mousemove', e => { const td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, .plan-detail .pd-desc-ed'); const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
+document.addEventListener('mousemove', e => { const td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, #planBody tr.plan-row > td:first-child, .plan-detail .pd-desc-ed'); const r = td0 ? (td0.classList.contains('pd-desc-ed') ? td0 : td0.parentElement) : null; /* 28/12: só na 1ª coluna (Categoria), em qualquer ponto dela */ ctXY = [e.clientX, e.clientY];
   const tt = document.getElementById('ctTT'); const aberto = tt && tt.style.opacity === '1';
   if (r !== ctRow) { ctRow = r; clearTimeout(ctTimer); if (tt) tt.style.opacity = 0; if (r) ctTimer = setTimeout(ctShow, 1000); return; }
   if (r && aberto) { ctPos(); return; }
