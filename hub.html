@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T15:14:52-03:00">
+<meta name="hub-build" content="2026-12-28T15:41:23-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3619,6 +3619,36 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .dn-tabs button{border:0;background:none;font:inherit;color:var(--muted,#7a7486);padding:5px 11px;cursor:pointer}
 #finapp .dn-tabs button+button{border-left:1px solid var(--line,#e6e3ee)}
 #finapp .dn-tabs button.on{background:rgba(127,127,127,.14);color:var(--ink);font-weight:600}
+/* 28/12: tabela de categorias com detalhe (clica abre os gastos; mouse no gasto = meses em mini barras) */
+#finapp .ct-card{margin-top:18px}
+#finapp .ct-tab{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+#finapp .ct-tab th{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#7a7486);text-align:right;padding:8px 8px;border-bottom:1px solid var(--border,#e6e3ee)}
+#finapp .ct-tab th:first-child,#finapp .ct-tab td:first-child{text-align:left}
+#finapp .ct-tab th.c,#finapp .ct-tab td.c{text-align:center}
+#finapp .ct-tab td{padding:9px 8px;border-bottom:1px solid var(--border,#efedf3);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#finapp .ct-tab tr.cat{cursor:pointer}#finapp .ct-tab tr.cat:hover td{background:rgba(127,127,127,.06)}
+#finapp .ct-tab tr.cat td:first-child{font-weight:600}
+#finapp .ct-chev{display:inline-block;width:14px;color:var(--muted,#7a7486);font-size:10px;transition:transform .15s}
+#finapp .ct-tab tr.cat.open .ct-chev{transform:rotate(90deg)}
+#finapp .ct-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+#finapp .ct-tab tr.it td{font-size:12.5px;background:rgba(127,127,127,.05);padding:7px 8px}
+#finapp .ct-tab tr.it td:first-child{padding-left:40px;cursor:default}
+#finapp .ct-tab tr.it td.nm span.b{display:inline-block;height:5px;border-radius:3px;vertical-align:middle;margin-right:7px}
+#finapp .ct-tab small.rs{font-size:.62em;font-weight:500;color:var(--muted,#7a7486);margin-right:2px}
+#finapp .ct-vm{display:inline-flex;align-items:center;gap:8px}
+#finapp .ct-tr{position:relative;display:inline-block;width:110px;height:7px;border-radius:4px;background:rgba(127,127,127,.15)}
+#finapp .ct-tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+#finapp .ct-tr em{position:absolute;left:50%;top:-4px;width:2px;height:15px;margin-left:-1px;background:var(--ink)}
+#finapp .ct-pc{display:inline-block;width:58px;text-align:left;font-size:12px}
+#finapp .ct-up{color:#dc2626}#finapp .ct-dn{color:#16a34a}
+#finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
+#ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;width:330px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#ctTT .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#ctTT h5{margin:0;font-size:14px;font-weight:600}#ctTT .sub{color:#b9b4c9;font-size:12px;margin-top:2px}
+#ctTT .chip{background:#3a3550;border-radius:8px;padding:4px 10px;text-align:center;line-height:1.25;flex:none}
+#ctTT .chip small{display:block;font-size:10px;color:#b9b4c9}#ctTT .chip b{font-size:12.5px;font-weight:600}#ctTT .chip b i{font-style:normal;font-size:9px;color:#b9b4c9;font-weight:400;margin-right:1px}
+#ctTT .dash{display:inline-block;width:14px;border-top:1.5px dashed #d6d2e2;vertical-align:3px;margin-right:4px}
+#ctTT svg text{font-family:inherit}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
 #finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 2px;max-width:980px}
 #finapp .rg-ar{flex:none;width:32px;height:38px;border-radius:9px;border:1.5px solid #d9d6e0;background:#fff;color:#45434c;font-size:15px;cursor:pointer}
@@ -18875,6 +18905,60 @@ function dnPos(legend) {
   if (tot <= vis + 1) { tr.style.display = 'none'; return; } tr.style.display = '';
   const th_h = Math.max(24, h * vis / tot); th.style.height = th_h + 'px'; th.style.top = ((h - th_h) * legend.scrollTop / (tot - vis)) + 'px';
 }
+// 28/12: tabela de categorias (despesas) com detalhe por gasto
+const CT_OPEN = new Set();
+const ctEsc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ctNome = d => String(d || '').replace(/^\[[^\]]+\]\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+\d+\/\d+\s*$/, '').trim() || '—';
+function ctDados() {
+  const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
+  const fim = y < hoje.slice(0, 4) ? y + '-12' : hoje; const nMes = Math.max(1, +fim.slice(5, 7));
+  const cats = {};
+  DATA.transactions.forEach(t => { if (t.tr || t.val >= 0 || !t.d.startsWith(y) || t.d.slice(0, 7) > fim) return;
+    const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, its: {} }; const v = -t.val, m = +t.d.slice(5, 7);
+    c.ano += v; if (t.d.startsWith(currentMonth)) c.mes += v;
+    const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, m: {} }; it.ano += v; it.m[m] = (it.m[m] || 0) + v; if (t.d.startsWith(currentMonth)) it.mes += v; });
+  return { y, nMes, cats };
+}
+function ctR(v, dec) { return v ? '<small class="rs">R$</small>' + v.toLocaleString('pt-BR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—'; }
+function renderCatTabela() {
+  const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
+  let box = document.getElementById('ct-card');
+  if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
+  const { y, nMes, cats } = ctDados(); const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + yy.slice(2);
+  const lista = Object.entries(cats).filter(([, c]) => c.ano >= 1).sort((a, b) => b[1].ano - a[1].ano);
+  let tm = 0, ta = 0, h = '';
+  lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
+    tm += c.mes; ta += c.ano;
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="ct-dot" style="background:${cor}"></span>${ctEsc(nome)}</td><td>${ctR(c.mes)}</td><td class="c"><span class="ct-vm"><span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '+' : ''}${pc.toLocaleString('pt-BR')}%</span></span></td><td>${ctR(med)}</td><td>${ctR(c.ano)}</td></tr>`;
+    if (o) Object.entries(c.its).sort((a, b) => b[1].ano - a[1].ano).forEach(([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><span class="b" style="width:${bw}px;background:${cor}"></span>${ctEsc(nm)}</td><td>${ctR(it.mes)}</td><td></td><td>${ctR(it.ano / nMes)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
+  const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
+  box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:27%"><col style="width:15%"><col style="width:26%"><col style="width:15%"><col style="width:17%"></colgroup>
+    <thead><tr><th>Categoria</th><th>${mesTxt}</th><th class="c">vs. média/${y.slice(2)}</th><th>Média/mês</th><th>Total ${y}</th></tr></thead><tbody>${h}</tbody>
+    <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c"><span class="${pm > 0 ? 'ct-up' : 'ct-dn'}">${pm > 0 ? '+' : ''}${pm}% vs. média</span></td><td>${ctR(ta / nMes)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
+    <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · traço no meio da barra = média do mês, barra cheia = 2× a média</div>`;
+  box._ct = { y, cats };
+}
+function ctTip(slug, nm, y) {
+  const box = document.getElementById('ct-card'); const c = box && box._ct && box._ct.cats[slug]; const it = c && c.its[nm]; if (!it) return '';
+  const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', ks = Object.keys(it.m).map(Number), mx = Math.max(...ks.map(k => it.m[k])), avg = it.ano / ks.length;
+  const f = v => Math.round(v).toLocaleString('pt-BR'), MN = RG_MN, W = 330, H = 160, top = 30, bot = 34, cw = W / 12, Y = v => top + (H - top - bot) * (1 - v / mx);
+  let s = `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#d6d2e2" stroke-dasharray="3 3"/>`;
+  for (let i = 0; i < 12; i++) { const v = it.m[i + 1] || 0, x = i * cw + cw * .2, w = cw * .6;
+    s += v ? `<rect x="${x}" y="${Y(v)}" width="${w}" height="${H - bot - Y(v)}" rx="3" fill="${cor}"/>` : `<rect x="${x}" y="${H - bot - 2}" width="${w}" height="2" rx="1" fill="#3a3550"/>`;
+    if (v) s += `<text x="${x + w / 2}" y="${Y(v) - 14}" text-anchor="middle" font-size="7" fill="#b9b4c9">R$</text><text x="${x + w / 2}" y="${Y(v) - 4}" text-anchor="middle" font-size="9" fill="#e4e2ea">${f(v)}</text>`;
+    s += `<text x="${x + w / 2}" y="${H - bot + 13}" text-anchor="middle" font-size="10" fill="#b9b4c9">${MN[i]}</text>`; }
+  const yb = H - bot + 30; s += `<path d="M6 ${yb - 12} v4 H${W - 6} v-4" fill="none" stroke="#4a4462"/><text x="${W / 2}" y="${yb + 3}" text-anchor="middle" font-size="10" font-weight="600" fill="#b9b4c9">${y}</text>`;
+  return `<div class="hd"><div><h5>${ctEsc(nm)}</h5><div class="sub">${ks.length} de 12 meses · <span style="font-size:10px">R$</span> ${f(it.ano)} no ano</div></div><div class="chip"><small><span class="dash"></span>média</small><b><i>R$</i>${f(avg)}</b></div></div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
+}
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r) return; const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
+document.addEventListener('mousemove', e => { let tt = document.getElementById('ctTT'); const r = e.target.closest && e.target.closest('#ct-card tr.it');
+  if (!r) { if (tt) tt.style.opacity = 0; return; }
+  if (!tt) { tt = document.createElement('div'); tt.id = 'ctTT'; document.body.appendChild(tt); }
+  const box = document.getElementById('ct-card'); const html = ctTip(r.dataset.cat, r.dataset.it.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"), box._ct.y);
+  if (tt._k !== r.dataset.cat + r.dataset.it) { tt.innerHTML = html; tt._k = r.dataset.cat + r.dataset.it; }
+  let x = e.clientX + 16, y = e.clientY + 16; if (x + 340 > innerWidth) x = e.clientX - 346; if (y + tt.offsetHeight > innerHeight) y = e.clientY - tt.offsetHeight - 12;
+  tt.style.left = x + 'px'; tt.style.top = y + 'px'; tt.style.opacity = 1; });
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
   // 28/12 (pedido): faixa contínua que rola — do 1º mês com dado até o último planejado
@@ -18912,6 +18996,7 @@ function applyDonutMonth() {
   renderDonutTabs('despesas');
   ['despesas', 'receitas'].forEach(k => { const t = document.getElementById('donut-' + k + '-total'); const sub = t && t.nextElementSibling; if (sub) sub.textContent = rgOn ? (!rgMulti ? 'no mês' : RG.modo === 'm' ? 'por mês' : 'no período') : ({ mes: 'no mês', ano: 'no ano', media: 'por mês' })[DONUT_MODO[k] || 'mes']; });
   renderRegua();
+  try { renderCatTabela(); } catch (_e) { console.warn('tabela categorias', _e); }
   bindDonutTooltips();
 }
 applyDonutMonth();
