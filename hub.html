@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:33:59-03:00">
+<meta name="hub-build" content="2026-12-29T11:42:39-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3718,22 +3718,21 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #hubAutoNome mark{background:#fde8c8;color:inherit;border-radius:3px;padding:0 1px}
 #hubAutoNome small{font-size:11.5px;color:#9a95a8;flex:none}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
-#finapp .rg-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 2px;max-width:980px}
-#finapp .rg-ar{flex:none;width:32px;height:38px;border-radius:9px;border:1.5px solid #d9d6e0;background:#fff;color:#45434c;font-size:15px;cursor:pointer}
-#finapp .rg-box{flex:1;min-width:0;display:flex;background:#fff;border:1.5px solid #d9d6e0;border-radius:9px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}#finapp .rg-box::-webkit-scrollbar{display:none}
-#finapp .rg-m{flex:none;width:69px;text-align:center;cursor:pointer;user-select:none;padding:9px 0;font-size:13.1px;font-weight:600;line-height:1.2;color:#17141f;white-space:nowrap;border:0;background:none;font-family:inherit}
-#finapp .rg-m b{display:inline-block;margin-left:3px;font-size:10px;font-weight:600;background:#ecebf0;color:#3a3646;border-radius:4px;padding:1px 4px;vertical-align:1px}
-#finapp .rg-m.j{border-left:1.5px solid #d9d6e0}
-#finapp .rg-m.in{background:#45434c;color:#fff;font-weight:600}#finapp .rg-m.in b{background:#6a6872;color:#fff}
-#finapp .rg-seg{flex:none;display:inline-flex;border:1.5px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff}
-#finapp .rg-seg button{border:0;background:#fff;padding:9px 12.5px;font-size:12.1px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit}
-#finapp .rg-seg button+button{border-left:1.5px solid #d9d6e0}#finapp .rg-seg button.on{background:#45434c;color:#fff}
-#finapp .rg-seg button:disabled{color:#8f8a9c;background:#f6f5f9;cursor:help}
-#finapp .rg-x{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:#ecebf0;border-radius:999px;padding:8px 12.5px;font-size:12.1px;font-weight:500;color:#3a3646;cursor:pointer;font-family:inherit;visibility:hidden}#finapp .rg-x:hover{background:#e1dfe7}
-#finapp .rg-row.ativa .rg-x{visibility:visible}
-#finapp .rg-row:not(.ativa) .rg-box,#finapp .rg-row:not(.ativa) .rg-seg{opacity:.45;filter:grayscale(1);transition:opacity .2s}
-#finapp .rg-row:not(.ativa) .rg-box{background:#f6f5f9}#finapp .rg-row:not(.ativa) .rg-m{color:#8f8a9c;font-weight:500}#finapp .rg-row:not(.ativa) .rg-m b{background:transparent;color:#8f8a9c}
-#finapp .rg-hint{text-align:center;font-size:14.5px;color:#3a3646;min-height:18px;margin:4px 0 6px}#finapp .rg-hint b{font-weight:600;color:#17141f}#finapp .rg-hint span{color:#7a7486}
+/* 29/12: card único de receitas e despesas */
+#finapp .panel.dn-card{padding:0;overflow:visible}
+#finapp .dn-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 22px;border-bottom:1px solid var(--border,#eeecf2)}#finapp .dn-tit{font-size:15px;font-weight:600;color:var(--ink)}
+#finapp .dn-acoes{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#finapp .cat-row.dn-par{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0}#finapp .dn-lado{padding:15px 22px 17px;min-width:0}#finapp .dn-lado+.dn-lado{border-left:1px solid var(--border,#e6e3ee)}#finapp .dn-lado .panel-title{margin-bottom:4px;font-size:14px}
+@media(max-width:800px){#finapp .cat-row.dn-par{grid-template-columns:1fr}#finapp .dn-lado+.dn-lado{border-left:0;border-top:1px solid var(--border,#e6e3ee)}}
+#finapp .rg-wrap{position:relative}#finapp .rg-bt{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #d9d6e0;border-radius:11px;background:#fff;color:#3a3646;font:inherit;font-size:14px;font-weight:500;padding:8px 14px;cursor:pointer;white-space:nowrap}#finapp .rg-bt:hover{background:#f6f5f9}
+#finapp .rg-bt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#finapp .rg-bt svg.s{width:14px;height:14px}#finapp .rg-bt.on{background:#45434c;border-color:#45434c;color:#fff;font-weight:600}
+#finapp .rg-pop{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:40;background:#fff;border:1px solid #d9d6e0;border-radius:13px;box-shadow:0 10px 28px rgba(23,20,31,.14);padding:14px 16px;width:282px;box-sizing:border-box}#finapp .rg-pop.ab{display:block}
+#finapp .rg-ano{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:14px;color:#17141f}#finapp .rg-ano button{border:0;background:none;font-size:19px;line-height:1;width:28px;height:28px;border-radius:7px;cursor:pointer;color:#45434c}#finapp .rg-ano button:hover:not(:disabled){background:#f0eef5}#finapp .rg-ano button:disabled{opacity:.25;cursor:default}
+#finapp .rg-box{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 0}#finapp .rg-m{border:0;background:none;font:inherit;font-size:13.5px;color:#17141f;padding:8px 0;cursor:pointer;border-radius:8px}#finapp .rg-m:hover:not(:disabled):not(.in){background:#f3f2f6}#finapp .rg-m:disabled{color:#bdb8ca;cursor:default}
+#finapp .rg-m.in{background:#ebe9f0;border-radius:0}#finapp .rg-m.ini,#finapp .rg-m.fim{background:#45434c;color:#fff;font-weight:600}#finapp .rg-m.ini{border-radius:8px 0 0 8px}#finapp .rg-m.fim{border-radius:0 8px 8px 0}#finapp .rg-m.ini.fim{border-radius:8px}
+#finapp .rg-pe{display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid #eeecf2;padding-top:11px}
+#finapp .rg-seg{display:inline-flex;border:1px solid #d9d6e0;border-radius:8px;overflow:hidden}#finapp .rg-seg button{border:0;background:#fff;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:500;color:#3a3646;cursor:pointer}#finapp .rg-seg button+button{border-left:1px solid #d9d6e0}#finapp .rg-seg button.on:not(:disabled){background:#45434c;color:#fff}#finapp .rg-seg button:disabled{color:#a5a0b2;background:#f6f5f9;cursor:help}
+#finapp .rg-x{border:0;background:none;font:inherit;font-size:12.5px;color:#6b6678;cursor:pointer;padding:6px 8px;border-radius:7px;visibility:hidden}#finapp .rg-x:hover{background:#f0eef5}#finapp .rg-pop.ativa .rg-x{visibility:visible}
 #finapp .rg-off{opacity:.3;filter:grayscale(1);pointer-events:none;transition:opacity .2s}
 /* 28/12: aba única dos donuts — opção 2 (branca, contorno cinza, ativa grafite) */
 #finapp #donut-tabs{border:1.5px solid #d9d6e0;border-radius:11px;background:#fff;font-size:14px}
@@ -3760,7 +3759,6 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .legend-value{font-size:14.5px;text-align:center}
 #finapp .legend-pct{font-size:12px}
 /* 29/12 (pedido): cards das roscas mais baixos — rosca menor, linhas mais compactas e no mesmo nível, bolinha redonda */
-#finapp .panel:has(> .donut-with-legend){padding:19px 22px 17px}#finapp .panel:has(> .donut-with-legend) .panel-title{margin-bottom:4px}
 #finapp .donut-with-legend{grid-template-columns:220px 1fr;min-height:227px}#finapp .legend-header > span:first-child{border-bottom:0}#finapp .donut-wrap svg{max-width:220px;display:block;margin:0 auto}#finapp .donut-with-legend .donut-wrap{padding:0}
 #finapp .donut-legend{max-height:227px}
 #finapp .legend-item > *{padding:0;height:33px;line-height:32px;box-sizing:border-box}
@@ -4234,12 +4232,16 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
     <div class="month-selector global-month" id="donut-gm"><button class="gm-prev">‹</button><span class="month-pill gm-label"></span><button class="gm-next">›</button></div>
 
     <!-- 2 donuts lado a lado: Receitas à esquerda, Despesas à direita -->
-    <div style="display:flex;justify-content:center;margin:22px 0 12px"><div class="dn-tabs" id="donut-tabs"></div></div>
-    <div class="rg-row" id="rg-row"><div class="rg-box" id="rg-box"></div><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">✕ Limpar</button></div>
-    <div class="rg-hint" id="rg-hint"></div>
-    <div class="cat-row" style="grid-template-columns:1fr 1fr;gap:18px">
-      <div class="panel">
-        <div class="panel-title dn-head"><span>Receitas por categoria</span></div>
+    <!-- 29/12 (opção 5 + letra A): card único; período abre num calendário de meses -->
+    <div class="panel dn-card">
+      <div class="dn-topo"><span class="dn-tit">Receitas e despesas</span>
+        <div class="dn-acoes"><div class="dn-tabs" id="donut-tabs"></div>
+          <div class="rg-wrap"><button type="button" class="rg-bt" id="rg-bt" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span id="rg-lab">Período</span><svg class="s" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="rg-pop" id="rg-row"><div class="rg-ano"><button type="button" data-rga="-1" aria-label="Ano anterior">‹</button><b id="rg-ano"></b><button type="button" data-rga="1" aria-label="Próximo ano">›</button></div><div class="rg-box" id="rg-box"></div><div class="rg-pe"><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">✕ Limpar</button></div></div>
+          </div></div></div>
+    <div class="cat-row dn-par">
+      <div class="dn-lado">
+        <div class="panel-title dn-head"><span>Receitas</span></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -4259,8 +4261,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
           </div>
         </div>
       </div>
-      <div class="panel">
-        <div class="panel-title dn-head"><span>Despesas por categoria</span></div>
+      <div class="dn-lado">
+        <div class="panel-title dn-head"><span>Despesas</span></div>
         <div class="donut-with-legend">
           <div class="donut-wrap">
             <svg viewBox="-15 -15 270 270" preserveAspectRatio="xMidYMid meet">
@@ -4286,6 +4288,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
           </div>
         </div>
       </div>
+    </div>
     </div>
 
     <div class="panel" style="display:none"><!-- 28/12: removido a pedido (oculto p/ não quebrar renderAnual) -->
@@ -19071,7 +19074,7 @@ const ctMed = (med, mes, cor, so, tit) => { if (!med) return '—'; const pc = M
     + (so ? '<span class="ct-tr vz"></span><span class="ct-pc"></span>' : `<span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span>`) + '</span>'; };
 const ctH = (t, y) => `<span class="ct-hh"><b class="ct-ht">${t}</b><i>${y}</i></span>`;
 function renderCatTabela() {
-  const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
+  const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.dn-card'); if (!catRow) return;
   let box = document.getElementById('ct-card');
   if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
   const { y, nMes, fim, cats, ant, ate12, de12, tot12: t12, n12: n12r, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
@@ -19318,38 +19321,40 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   document.addEventListener('keydown', e => { if (e.key === 'Tab' && (sobre || sel.length) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { tab = true; e.preventDefault(); } else if (e.key === 'Escape' && sel.length) { sel = []; window.ctSelPinta(); } });
   document.addEventListener('keyup', e => { if (e.key === 'Tab') tab = false; }); window.addEventListener('blur', () => { tab = false; arr = false; });
 })();
-function renderRegua() {
+function renderRegua() { // 29/12 (letra A): calendário de meses num quadradinho que abre no botão "Período"
   const box = document.getElementById('rg-box'); if (!box) return;
-  // 28/12 (pedido): faixa contínua que rola — do 1º mês com dado até o último planejado
-  const k0 = rgK(MONTHS[0] || currentMonth), k1 = Math.max(rgK(MONTHS[MONTHS.length - 1] || currentMonth), rgK(currentMonth));
+  const k0 = rgK(MONTHS[0] || currentMonth), k1 = Math.max(rgK(MONTHS[MONTHS.length - 1] || currentMonth), rgK(currentMonth)), a0 = Math.floor(k0 / 12), a1 = Math.floor(k1 / 12);
   const on = rgAtivo(), lo = on ? Math.min(RG.a, RG.b) : -1, hi = on ? Math.max(RG.a, RG.b) : -1, n = rgN();
-  let h = ''; for (let k = k0; k <= k1; k++) h += `<button type="button" class="rg-m${k % 12 === 0 && k !== k0 ? ' j' : ''}${k >= lo && k <= hi ? ' in' : ''}" data-k="${k}">${RG_MN[k % 12]}<b>${String(Math.floor(k / 12)).slice(2)}</b></button>`;
-  const sl = box.scrollLeft; box.innerHTML = h;
-  // 28/12: abre mostrando o mês atual na ponta direita (repete até o card estar visível com largura)
-  const posHoje = () => { if (!box.clientWidth) return false; box.style.scrollBehavior = 'auto'; box.scrollLeft = Math.max(0, (rgK(currentMonth) - k0 + 1) * 69 - box.clientWidth); box.style.scrollBehavior = ''; return true; };
-  if (!RG.userScroll && !on) { if (!posHoje()) { let t = 0; const tm = setInterval(() => { if (posHoje() || ++t > 40) clearInterval(tm); }, 250); } } else box.scrollLeft = sl;
-  if (!box._sc) { box._sc = 1; box.addEventListener('wheel', () => RG.userScroll = true, { passive: true }); box.addEventListener('touchstart', () => RG.userScroll = true, { passive: true }); }
+  if (RG.ano == null) RG.ano = +currentMonth.slice(0, 4); RG.ano = Math.max(a0, Math.min(a1, RG.ano));
+  box.innerHTML = RG_MN.map((m, i) => { const k = RG.ano * 12 + i, dentro = k >= lo && k <= hi; return `<button type="button" class="rg-m${dentro ? ' in' : ''}${k === lo ? ' ini' : ''}${k === hi ? ' fim' : ''}" data-k="${k}"${k < k0 || k > k1 ? ' disabled' : ''}>${m}</button>`; }).join('');
+  document.getElementById('rg-ano').textContent = RG.ano;
+  document.querySelectorAll('#rg-row [data-rga]').forEach(b => b.disabled = b.dataset.rga === '-1' ? RG.ano <= a0 : RG.ano >= a1);
   document.getElementById('rg-row').classList.toggle('ativa', on);
-  document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses na régua' : ''; });
-  const tabs = document.getElementById('donut-tabs'); if (tabs) tabs.parentElement.classList.toggle('rg-off', on);
+  document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses' : ''; });
   const gm = document.getElementById('donut-gm'); if (gm) gm.classList.toggle('rg-off', on);
-  const lab = k => RG_MN[k % 12] + '/' + String(Math.floor(k / 12)).slice(2);
-  document.getElementById('rg-hint').innerHTML = on ? '<b>' + lab(lo) + (n > 1 ? ' até ' + lab(hi) : '') + '</b><span> · ' + n + (n > 1 ? ' meses' : ' mês') + '</span>' : ''; // 28/12: opção 1 — só período e nº de meses
+  const an = k => String(Math.floor(k / 12)).slice(2), mn = k => RG_MN[k % 12];
+  document.getElementById('rg-lab').textContent = !on ? 'Período' : n < 2 ? mn(lo) + ' ' + an(lo) : (an(lo) === an(hi) ? mn(lo) : mn(lo) + ' ' + an(lo)) + ' - ' + mn(hi) + ' ' + an(hi);
+  document.getElementById('rg-bt').classList.toggle('on', on);
 }
+function rgAbre(v) { const w = document.getElementById('rg-row'), b = document.getElementById('rg-bt'); if (!w) return; if (v && !w.classList.contains('ab')) { RG.ano = rgAtivo() ? Math.floor(Math.max(RG.a, RG.b) / 12) : +currentMonth.slice(0, 4); renderRegua(); } w.classList.toggle('ab', v); b.setAttribute('aria-expanded', v); }
 document.addEventListener('click', e => {
-  const m = e.target.closest && e.target.closest('#rg-box .rg-m');
+  const c = s => e.target.closest && e.target.closest(s);
+  if (c('#rg-bt')) { rgAbre(!document.getElementById('rg-row').classList.contains('ab')); return; }
+  const m = c('#rg-box .rg-m');
   if (m) { const k = +m.dataset.k; if (RG.a !== null && RG.a === RG.b && RG.a === k) { RG.a = RG.b = null; RG.wait = false; /* 28/12: 1 clique no mês marcado já desmarca */ } else if (!RG.wait) { RG.a = RG.b = k; RG.wait = true; } else { RG.b = k; RG.wait = false; } applyDonutMonth(); return; }
-  const ar = e.target.closest && e.target.closest('.rg-ar'); if (ar) { const bx = document.getElementById('rg-box'); bx.scrollLeft += (+ar.dataset.rg) * 64 * 6; return; }
-  const sg = e.target.closest && e.target.closest('#rg-seg button'); if (sg && !sg.disabled) { RG.modo = sg.dataset.m; applyDonutMonth(); return; }
-  if (e.target.closest && e.target.closest('#rg-x')) { RG.a = RG.b = null; RG.wait = false; applyDonutMonth(); }
+  const an = c('#rg-row [data-rga]'); if (an) { RG.ano += +an.dataset.rga; renderRegua(); return; }
+  const sg = c('#rg-seg button'); if (sg) { if (!sg.disabled) { RG.modo = sg.dataset.m; applyDonutMonth(); } return; }
+  if (c('#rg-x')) { RG.a = RG.b = null; RG.wait = false; applyDonutMonth(); return; }
+  if (!e.composedPath().some(x => x.id === 'rg-row')) rgAbre(false);
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') rgAbre(false); });
 function renderDonutTabs(kind) {
   const el = document.getElementById('donut-tabs'); if (!el) return; // 28/12: uma aba só pros dois cards
   const [y, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesTxt = n.charAt(0).toUpperCase() + n.slice(1) + '/' + y.slice(2);
   const modo = DONUT_MODO[kind] || 'mes';
-  el.innerHTML = [['mes', mesTxt], ['ano', 'Total ' + y], ['media', 'Média mensal']].map(([k, t]) => `<button type="button" data-modo="${k}" class="${k === modo ? 'on' : ''}">${t}</button>`).join('');
+  el.innerHTML = [['mes', mesTxt], ['ano', 'Total ' + y], ['media', 'Média mensal']].map(([k, t]) => `<button type="button" data-modo="${k}" class="${k === modo && !rgAtivo() ? 'on' : ''}">${t}</button>`).join('');
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; DONUT_MODO.receitas = DONUT_MODO.despesas = b.dataset.modo; /* 28/12: um clique troca os dois cards */ applyDonutMonth(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dn-tabs button'); if (!b) return; RG.a = RG.b = null; RG.wait = false; /* aba desmarca o período */ DONUT_MODO.receitas = DONUT_MODO.despesas = b.dataset.modo; /* 28/12: um clique troca os dois cards */ applyDonutMonth(); });
 function applyDonutMonth() {
   const rgOn = rgAtivo(), rgMulti = rgN() > 1;
   const rot = (k, base) => rgOn ? (!rgMulti ? base : RG.modo === 'm' ? 'Média/mês' : 'Total no período') : ({ mes: base, ano: 'Total no ano', media: 'Média/mês' })[DONUT_MODO[k] || 'mes'];
