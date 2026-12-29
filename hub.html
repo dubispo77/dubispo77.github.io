@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T10:58:46-03:00">
+<meta name="hub-build" content="2026-12-29T11:02:05-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3675,7 +3675,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 28/12: valores centralizados com o título de cada coluna (só a 1ª fica à esquerda) */
 #finapp .ct-tab th:not(:first-child),#finapp .ct-tab td:not(:first-child){text-align:center}
 #finapp .ct-tab td{padding:3px 8px;height:36px}#finapp .ct-tab tr.it td{padding:2px 8px;height:32px}#finapp .ct-tab tr.it td:first-child{padding-left:40px} /* 29/12 (pedido): linhas mais juntas */
-#finapp .ct-mb{flex:none;width:86px;text-align:center;font-size:13px;font-weight:600;line-height:22px;border-radius:6px}#finapp .ct-mb small.rs{color:inherit;opacity:.9;font-size:12px;margin-right:4px} /* 29/12 (pedido): R$ maior nas colunas vs. média e vs. mês anterior */ #finapp .ct-va .ct-vat small.rs{font-size:12.6px;margin-right:4px} #finapp .ct-va .ct-chip small.rs{font-size:10.56px;margin-right:3px}#finapp .ct-va .ct-chip{font-size:11px}#finapp .ct-tab tr.it .ct-mb{font-size:12.5px;line-height:20px}#finapp .ct-tr.vz{background:none}
+#finapp .ct-mb{background:#f3f2f6;color:#17141f;flex:none;width:86px;text-align:center;font-size:13px;font-weight:600;line-height:22px;border-radius:6px}#finapp .ct-mb small.rs{font-size:12px;margin-right:4px} /* 29/12 (pedido): R$ maior nas colunas vs. média e vs. mês anterior */ #finapp .ct-va .ct-vat small.rs{font-size:12.6px;margin-right:4px} #finapp .ct-va .ct-chip small.rs{font-size:10.56px;margin-right:3px}#finapp .ct-va .ct-chip{font-size:11px}#finapp .ct-tab tr.it .ct-mb{background:#ebe9f0;font-size:12.5px;line-height:20px}#finapp .ct-tr.vz{background:none}
 #finapp .ct-tab tr.cat td:nth-child(2),#finapp .ct-tab tr.cat td:last-child{font-weight:600}#finapp .ct-tab tr.it td:nth-child(2),#finapp .ct-tab tr.it td:last-child{font-weight:500} /* 29/12 (pedido): mês e total ano com um pouco mais de negrito */
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -19042,9 +19042,9 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
     + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + `</svg>`;
   const atual = `<span class="ct-vat"><small class="rs">R$</small>${f(a)}</span>`;
   return `<span class="ct-va">${chip}${svg}${atual}${pct}</span>`; }
-// 29/12 (opção 25): média do ano numa caixinha na cor da categoria, antes da barra; só = sem barra (gastos dentro da categoria)
+// 29/12 (opção 25): média do ano numa caixinha cinza clara, antes da barra; só = sem barra (gastos dentro da categoria)
 const ctMed = (med, mes, cor, so) => { if (!med) return '—'; const pc = Math.round((mes / med - 1) * 100) + 0, w = Math.min(100, mes / (2 * med) * 100);
-  return `<span class="ct-vm"><span class="ct-mb" style="background:color-mix(in srgb,${cor} 16%,#fff);color:color-mix(in srgb,${cor} 58%,#000)" title="média do ano">${ctR(med)}</span>`
+  return `<span class="ct-vm"><span class="ct-mb" title="média do ano">${ctR(med)}</span>`
     + (so ? '<span class="ct-tr vz"></span><span class="ct-pc"></span>' : `<span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span>`) + '</span>'; };
 const ctH = (t, y) => `<span class="ct-hh">${t}<i>${y}</i></span>`;
 function renderCatTabela() {
@@ -19064,7 +19064,7 @@ function renderCatTabela() {
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col style="width:21.5%"><col style="width:8%"><col style="width:27.5%"><col style="width:34%"><col style="width:9%"></colgroup>
     <thead><tr><th>Categoria</th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c">${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c">${ctVsAnt(tm, tant, antLab)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
-    <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · caixinha colorida e traço no meio da barra = média do ano, barra cheia = 2× a média</div>`;
+    <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · caixinha cinza e traço no meio da barra = média do ano, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes };
 }
 // 28/12 (pedido): caixinha do gasto com DOIS gráficos lado a lado — "Ano" e "Últimos 12 meses" (opção A, títulos em destaque)
