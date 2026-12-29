@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:50:44-03:00">
+<meta name="hub-build" content="2026-12-29T11:52:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3685,9 +3685,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#e9f4ed !important}
-#finapp .ct-pe{position:sticky;bottom:10px;z-index:3;display:flex;justify-content:flex-end;align-items:center;min-height:32px;margin-top:10px;pointer-events:none}
+#finapp .ct-pe:has(#ctXl.on){position:sticky;bottom:10px;z-index:3}#finapp .ct-pe{display:flex;justify-content:flex-end;align-items:center;min-height:32px;margin-top:10px;pointer-events:none}
 /* opção 3: três caixinhas iguais às da tabela */
-#ctXl{display:flex;gap:8px;visibility:hidden;pointer-events:auto;color:#17141f;font-size:13px;line-height:21px;white-space:nowrap}#ctXl.on{visibility:visible}
+#ctXl{display:flex;gap:8px;pointer-events:auto;color:#17141f;font-size:13px;line-height:21px;white-space:nowrap}#ctXl:not(.on) b{color:#a5a0b2;font-weight:500}
 #ctXl>div{display:flex;gap:9px;align-items:baseline;background:#f3f2f6;border-radius:6px;padding:4px 11px;box-shadow:0 0 0 3px #fff}#ctXl span{color:#7a7486;font-size:12px}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:600;color:#7a7486;margin-right:3px}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
 #finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:125px;--aw:125px}#finapp .ct-vm .ct-bar{width:var(--bw)}#finapp .ct-tab .ct-va .ct-vp{font-weight:inherit;font-size:12px}#finapp .ct-tab .ct-va{grid-template-columns:73px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
@@ -19310,7 +19310,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   window.ctSelPinta = function () {
     const m = mapa(); sel = sel.filter(k => m[k]); document.querySelectorAll('#ct-card td.xl').forEach(t => t.classList.remove('xl')); sel.forEach(k => m[k].classList.add('xl'));
     box = document.getElementById('ctXl'); if (!box) return; // 29/12 (pedido): fixa no canto inferior direito da tabela
-    if (!sel.length) { box.classList.remove('on'); return; }
+    if (!sel.length) { box.classList.remove('on'); box.innerHTML = ['Soma', 'Subtração', 'Média'].map(t => `<div><span>${t}</span><b>—</b></div>`).join(''); return; } // 29/12 (pedido): fica sempre no canto, mesmo sem nada selecionado
     const v = sel.map(k => Math.round(parseFloat(m[k].dataset.v) * 100)), soma = v.reduce((a, b) => a + b, 0), sub = v.slice(1).reduce((a, b) => a - b, v[0]);
     box.innerHTML = `<div><span>Soma</span><b>${din(soma / 100)}</b></div><div title="o primeiro que você selecionou menos os outros"><span>Subtração</span><b>${v.length > 1 ? din(sub / 100) : '—'}</b></div><div><span>Média</span><b>${din(soma / v.length / 100)}</b></div>`;
     box.classList.add('on');
