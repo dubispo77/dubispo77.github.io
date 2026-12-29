@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:26:59-03:00">
+<meta name="hub-build" content="2026-12-29T11:29:49-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3684,9 +3684,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab .ct-mb,#finapp .ct-tab tr.it .ct-mb{width:73px;font-size:12px;line-height:19px;border-radius:5px}#finapp .ct-tab .ct-mb small.rs{font-size:11px;margin-right:3px}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
-#finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#dcefe3 !important;box-shadow:inset 0 0 0 1.5px #1f8a4c}
-#ctXl{position:fixed;z-index:9998;display:none;background:#fff;color:#17141f;border:1px solid #d9d6e0;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.16);padding:9px 13px;font-size:13px;line-height:1.75;min-width:180px}
-#ctXl>div{display:flex;justify-content:space-between;gap:20px;white-space:nowrap}#ctXl span{color:#6b6678}#ctXl b{font-weight:700}#ctXl small{font-size:11px;font-weight:600;color:#7a7486;margin-right:3px}#ctXl .n{font-size:11.5px;color:#7a7486;border-bottom:1px solid #eeecf2;margin-bottom:3px}
+#finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#edf6f0 !important}
+#ctXl{position:fixed;z-index:9998;display:none;background:#f6f5f9;color:#17141f;border-radius:12px;box-shadow:0 6px 20px rgba(23,20,31,.13);padding:9px 15px;font-size:13px;line-height:24px}
+#ctXl>div{display:flex;justify-content:space-between;gap:20px;white-space:nowrap}#ctXl span{color:#7a7486}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:500;color:#7a7486;margin-right:3px}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
 #finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:119px;--aw:137px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:73px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
 #finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 167px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 171px)}#finapp .ct-tab col.k-t{width:112px}
@@ -19304,7 +19304,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
     if (!box.isConnected) document.body.appendChild(box);
     if (!sel.length) { box.style.display = 'none'; return; }
     const v = sel.map(k => Math.round(parseFloat(m[k].dataset.v) * 100)), soma = v.reduce((a, b) => a + b, 0), sub = v.slice(1).reduce((a, b) => a - b, v[0]);
-    box.innerHTML = `<div class="n">${v.length} ${v.length === 1 ? 'valor' : 'valores'}</div><div><span>Soma</span><b>${din(soma / 100)}</b></div><div title="o primeiro que você selecionou menos os outros"><span>Subtração</span><b>${v.length > 1 ? din(sub / 100) : '—'}</b></div><div><span>Média</span><b>${din(soma / v.length / 100)}</b></div>`;
+    box.innerHTML = `<div><span>Soma</span><b>${din(soma / 100)}</b></div><div title="o primeiro que você selecionou menos os outros"><span>Subtração</span><b>${v.length > 1 ? din(sub / 100) : '—'}</b></div><div><span>Média</span><b>${din(soma / v.length / 100)}</b></div>`;
     box.style.display = 'block'; pos();
   };
   document.addEventListener('mousedown', e => { if (e.button) return; const td = cel(e);
