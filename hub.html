@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T07:58:07-03:00">
+<meta name="hub-build" content="2026-12-29T07:59:43-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18118,8 +18118,8 @@ function renderAccounts() {
       if (vencida && aberta) badge = '<span class="cc-st vencida">⚠ vencida ' + dmy(vc) + ' · não paga</span>';
       else if (ultima) badge = '<span class="cc-st paga">✓ ' + MONTH_NAMES[ultima.m.slice(5)] + ' paga</span>';
       let estado = '';
-      if (fz && hj < fz) { const n = dias(hj, fz); estado = n === 0 ? 'fecha hoje' : n === 1 ? 'fecha amanhã' : 'fecha em ' + n + ' dias'; }
-      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : (fzOk ? 'fechada' : 'fechando') + ' · vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
+      if (fz && hj < fz) { const n = dias(hj, fz); estado = 'aberta · ' + (n === 0 ? 'fecha hoje' : n === 1 ? 'fecha amanhã' : 'fecha em ' + n + ' dias'); }
+      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : (fzOk ? 'fechada' : 'aberta') + ' · vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
       else if (vc) estado = 'venceu há ' + dias(vc, hj) + ' dias';
       if (aberta && aberta.st === 'partial' && aberta.pago) estado += ' · pagou ' + fmt(aberta.pago);
       let tl = '';
