@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:49:16-03:00">
+<meta name="hub-build" content="2026-12-29T18:05:33-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3556,8 +3556,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .restam-bar.rb3{ display:flex; background:#eceaf0; } #finapp .restam-bar.rb3 i{ display:block; height:100%; flex:none; }
 #finapp .restam-bar.rb3 .paga, #finapp .restam-legend-dot.paga{ background:var(--green); } #finapp .restam-bar.rb3 .conf, #finapp .restam-legend-dot.conf{ background:#14b8a6; } #finapp .restam-bar.rb3 .prev, #finapp .restam-legend-dot.prev{ background:#fcd34d; }
 #finapp .restam-bar.rb3 .rb-l{ position:absolute; top:0; line-height:22px; padding:0 12px; font-size:12px; font-weight:700; color:#fff; white-space:nowrap; } #finapp .restam-bar.rb3 .rb-l.esc{ color:#17141f; }
-#finapp .restam-legend.lg3{ display:grid; grid-template-columns:30.5% 35.5% 34%; gap:0; white-space:nowrap; font-size:13.2px; }
-#finapp .restam-cell:has(.lg3){ min-width:358px; } @media (max-width:900px){ #finapp .restam-cell:has(.lg3){ min-width:0; } #finapp .restam-legend.lg3{ display:flex; flex-wrap:wrap; gap:2px 9px; } }
+#finapp .restam-legend.lg3{ display:grid; grid-template-columns:28.5% 38% 33.5%; gap:0; white-space:nowrap; font-size:13.2px; }
+#finapp .restam-cell:has(.lg3){ min-width:384px; } @media (max-width:900px){ #finapp .restam-cell:has(.lg3){ min-width:0; } #finapp .restam-legend.lg3{ display:flex; flex-wrap:wrap; gap:2px 9px; } }
 #finapp .lg3 .lg-i{ display:flex; align-items:center; gap:4px; height:16px; line-height:16px; } #finapp .lg3 .lg-i b{ font-weight:700; color:var(--ink); }
 /* bolinha e desenho num SVG só: sempre redonda e com o desenho no centro exato; desce 0,5px para casar com o meio das letras */
 #finapp .lg3 .lg-o{ width:14px; height:14px; flex:none; display:block; position:relative; top:.5px; fill:var(--green); } #finapp .lg3 .lg-o path, #finapp .lg3 .lg-o .t{ fill:none; stroke:#fff; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -17787,7 +17787,7 @@ function renderPlan() {
           const it = (c, tit, nome, v) => '<span class="lg-i" title="' + tit + ': ' + fmt(v) + '"><svg class="lg-o ' + c + '" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14"/>' + (c === 'prev' ? '<circle class="t" cx="14" cy="14" r="7"/><path d="M14 10v4.2l2.8 1.6"/>' : '<path d="M8 14.4l4.2 4.2 8-8.6"/>') + '</svg><span>' + nome + '</span><b>' + p0(v) + '</b></span>';
           return '<div class="restam-bar rb3"><i class="paga" style="width:' + w(pg) + '%"></i><i class="conf" style="width:' + w(r.conf) + '%"></i><i class="prev" style="width:' + w(r.prev) + '%"></i>'
             + '<b class="rb-l' + (!dentro || r.prev / base > .12 ? ' esc' : '') + '" style="' + (dentro ? 'right:' + (100 - cheio * 100).toFixed(2) + '%' : 'left:' + (cheio * 100).toFixed(2) + '%') + '">' + lbl + '</b></div>'
-            + '<div class="restam-legend lg3">' + it('paga', 'Já saiu da conta', 'pagas', pg) + it('conf', 'Passou na Conferência, fatura ainda não paga', 'confirm.', r.conf) + it('prev', 'Previsão, ainda não aconteceu', 'previstas', r.prev) + '</div>'; })()
+            + '<div class="restam-legend lg3">' + it('paga', 'Já saiu da conta', 'pagas', pg) + it('conf', 'Passou na Conferência, fatura ainda não paga', 'checadas', r.conf) + it('prev', 'Previsão, ainda não aconteceu', 'previstas', r.prev) + '</div>'; })()
       + '</td>'
       + '</tr>'
       + (aberto ? planDetailRow(r.slug, m) : '');
