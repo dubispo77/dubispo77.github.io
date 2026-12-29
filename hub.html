@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:49:14-03:00">
+<meta name="hub-build" content="2026-12-29T11:49:58-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19065,7 +19065,7 @@ function ctR(v, dec) { return v ? '<small class="rs">R$</small>' + v.toLocaleStr
 // barra das três comparações: contorno pontilhado = referência (mês anterior ou média), barra cheia = mês aberto
 function ctBarra(a, b, col) { const W2 = 110, mx = Math.max(a, b) || 1;
   return '<svg class="ct-bar" viewBox="0 0 112 22" preserveAspectRatio="none" height="22" style="vertical-align:middle;flex:none">'
-    + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#837f8f" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
+    + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#696672" stroke-width="1.55" stroke-dasharray="3 2"/>` : '')
     + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + '</svg>'; }
 function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: opção B (contorno = mês anterior, barra cheia = atual, valores nas pontas)
   if (!(a >= 0.5) && !(b >= 0.5)) return '<span style="color:var(--muted,#9a95a8)">—</span>';
