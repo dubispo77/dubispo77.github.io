@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:16:46-03:00">
+<meta name="hub-build" content="2026-12-29T11:17:39-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3680,9 +3680,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-ht{display:inline-block;background:#ebe9f0;color:#17141f;border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:17px;white-space:nowrap}
 #finapp .ct-tab .ct-hh{gap:2px}#finapp .ct-tab .ct-hh i{background:none;border:0;padding:0;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#6b6678}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
-#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:106px;--aw:112px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:98px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
-#finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 180px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 196px)}#finapp .ct-tab col.k-t{width:112px}
-@media(max-width:1440px){#finapp .ct-tab{--bw:58px;--aw:76px}#finapp .ct-tab td,#finapp .ct-tab th{padding-left:5px;padding-right:5px}#finapp .ct-tab tr.it td:not(:first-child){padding-left:5px;padding-right:5px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 172px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 188px)}}
+#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:106px;--aw:124px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:86px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
+#finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 180px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 184px)}#finapp .ct-tab col.k-t{width:112px}
+@media(max-width:1440px){#finapp .ct-tab{--bw:58px;--aw:88px}#finapp .ct-tab td,#finapp .ct-tab th{padding-left:5px;padding-right:5px}#finapp .ct-tab tr.it td:not(:first-child){padding-left:5px;padding-right:5px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 172px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 176px)}}
 #finapp .ct-tab tr.cat td:nth-child(2),#finapp .ct-tab tr.cat td:last-child{font-weight:600}#finapp .ct-tab tr.it td:nth-child(2),#finapp .ct-tab tr.it td:last-child{font-weight:500} /* 29/12 (pedido): mês e total ano com um pouco mais de negrito */
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -19049,7 +19049,7 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   const p = b >= 0.5 ? Math.round((a / b - 1) * 100) + 0 : null;
   const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
   // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
-  const chip = `<span class="ct-chip">${lab || 'ant.'} <b><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</b></span>`;
+  const chip = `<span class="ct-mb" title="${lab || 'mês anterior'}"><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</span>`; // 29/12 (pedido): só o valor, igual às caixinhas das médias
   const W2 = 110, svg = `<svg viewBox="0 0 112 22" preserveAspectRatio="none" height="22" style="vertical-align:middle;flex:none">`
     + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#9a95a8" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
     + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + `</svg>`;
