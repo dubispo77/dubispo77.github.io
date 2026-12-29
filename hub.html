@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T20:32:35-03:00">
+<meta name="hub-build" content="2026-12-28T21:16:17-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -6494,11 +6494,23 @@ window.hubEhJogoSoDoGoogle = function(it) {
 // linha do hub — e um gatilho no banco anota o evento em gcal_ignorados pra a
 // sincronização de 5 min não ressuscitar ele.
 window.HUB_ESCREVE_NO_GOOGLE = false;
+// 29/12 — A ÚNICA EXCEÇÃO: a agenda dos Mozinhos. Compromisso criado no hub nessa
+// categoria TEM que aparecer no Google, senão a Sté não vê. O servidor já tinha
+// essa liberação (app_config.gcal_escrever_areas = 'mozinhos'), mas a trava aqui
+// barrava a chamada antes dela sair do navegador — nada chegava no Google.
+window.HUB_AREAS_ESCREVEM = ['mozinhos'];
 window.syncToGcal = async function(action, itemId) {
   if (!action || !itemId) return;
-  if (!window.HUB_ESCREVE_NO_GOOGLE && action !== 'delete') return;
   const sb = window.sbClient;
   if (!sb) return;
+  if (!window.HUB_ESCREVE_NO_GOOGLE && action !== 'delete') {
+    let areaDoItem = null;
+    try {
+      const { data: _it } = await sb.from('items').select('area').eq('id', itemId).maybeSingle();
+      areaDoItem = _it && _it.area;
+    } catch (_) {}
+    if (!areaDoItem || !(window.HUB_AREAS_ESCREVEM || []).includes(areaDoItem)) return;
+  }
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return;
