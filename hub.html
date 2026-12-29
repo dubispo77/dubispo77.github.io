@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T18:16:08-03:00">
+<meta name="hub-build" content="2026-12-29T18:18:16-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17779,7 +17779,7 @@ function renderPlan() {
     return '<tr class="plan-row' + (aberto ? ' open' : '') + '" data-plan="' + r.slug + '">'
       + '<td><span class="plan-chev">▶</span>' + catCell(r.slug).replace('<div class="cat-cell">', '<div class="cat-cell" style="display:inline-flex">') + '</td>'
       + '<td class="meta-cell" data-slug="' + r.slug + '" contenteditable spellcheck="false" title="Clique pra editar a meta">' + fmt(r.meta) + '</td>'
-      + '<td>' + fmt(r.pagas - r.conf) + '</td><td>' + fmt(r.conf) + '</td><td>' + fmt(r.prev) + '</td><td>' + fmt(r.total) + '</td>'
+      + '<td>' + fmt(r.prev) + '</td><td>' + fmt(r.conf) + '</td><td>' + fmt(r.pagas - r.conf) + '</td><td>' + fmt(r.total) + '</td>'
       + '<td class="restam-cell' + (over ? ' over' : '') + '">'
       +   '<div class="restam-text">' + (over ? 'Excederam' : 'Restam') + ' <b>' + fmt(Math.abs(r.restam)) + '</b></div>'
       // 29/12 (pedido): amarelo = previstas · verde-água = confirmadas (passaram na Conferência) · verde = pagas (mesmas cores dos ícones das linhas)
@@ -17787,9 +17787,9 @@ function renderPlan() {
           const p0 = v => (r.meta ? v / r.meta * 100 : 0).toFixed(0) + '%', dentro = cheio >= .3;
           // 29/12 (opção 7): ícones iguais aos dos lançamentos; colunas fixas para alinhar de uma linha para a outra
           const it = (c, tit, nome, v) => '<span class="lg-i" title="' + tit + ': ' + fmt(v) + '"><svg class="lg-o ' + c + '" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14"/>' + (c === 'prev' ? '<circle class="t" cx="14" cy="14" r="7"/><path d="M14 10v4.2l2.8 1.6"/>' : '<path d="M8 14.4l4.2 4.2 8-8.6"/>') + '</svg><span>' + nome + '</span><b>' + p0(v) + '</b></span>';
-          return '<div class="restam-bar rb3"><i class="paga" style="width:' + w(pg) + '%"></i><i class="conf" style="width:' + w(r.conf) + '%"></i><i class="prev" style="width:' + w(r.prev) + '%"></i>'
-            + '<b class="rb-l' + (!dentro || r.prev / base > .12 ? ' esc' : '') + '" style="' + (dentro ? 'right:' + (100 - cheio * 100).toFixed(2) + '%' : 'left:' + (cheio * 100).toFixed(2) + '%') + '">' + lbl + '</b></div>'
-            + '<div class="restam-legend lg3">' + it('paga', 'Já saiu da conta', 'pagas', pg) + it('conf', 'Passou na Conferência, fatura ainda não paga', 'checadas', r.conf) + it('prev', 'Previsão, ainda não aconteceu', 'previstas', r.prev) + '</div>'; })()
+          return '<div class="restam-bar rb3"><i class="prev" style="width:' + w(r.prev) + '%"></i><i class="conf" style="width:' + w(r.conf) + '%"></i><i class="paga" style="width:' + w(pg) + '%"></i>'
+            + '<b class="rb-l' + (!dentro || (pg + r.conf) / base < .2 ? ' esc' : '') + '" style="' + (dentro ? 'right:' + (100 - cheio * 100).toFixed(2) + '%' : 'left:' + (cheio * 100).toFixed(2) + '%') + '">' + lbl + '</b></div>'
+            + '<div class="restam-legend lg3">' + it('prev', 'Previsão, ainda não aconteceu', 'previstas', r.prev) + it('conf', 'Passou na Conferência, fatura ainda não paga', 'checadas', r.conf) + it('paga', 'Já saiu da conta', 'pagas', pg) + '</div>'; })()
       + '</td>'
       + '</tr>'
       + (aberto ? planDetailRow(r.slug, m) : '');
@@ -17861,10 +17861,10 @@ function planDetailRow(slug, m) {
         + '</tr>').join('')
       + '<tr class="pd-tot"><td></td><td colspan="5"><div class="pd-chips">'
         + '<span class="pd-chip n">' + tx.length + ' lançamento' + (tx.length > 1 ? 's' : '') + (qq ? ' com “' + ctEsc(qq) + '” <small>(de ' + txAll.length + ')</small>' : '') + '</span>'
-        + (() => { const a = pagas.filter(t => t.st === 'paid'), b = pagas.filter(t => t.st === 'half'); // 29/12: pagos e checados separados, igual às colunas
-          return (REC && !a.length ? '' : '<span class="pd-chip pg">' + statusIcon('paid') + (REC ? 'recebidos' : 'pagos') + ' <b>' + fmt(soma(a)) + '</b> <small>(' + a.length + ')</small></span>')
-            + (REC && !b.length ? '' : '<span class="pd-chip ok">' + statusIcon('half').replace(' title="conferido — fatura ainda não paga"', '') + 'checados <b>' + fmt(soma(b)) + '</b> <small>(' + b.length + ')</small></span>'); })()
         + '<span class="pd-chip prev">' + statusIcon('pending') + 'previstos <b>' + fmt(soma(prevs)) + '</b> <small>(' + prevs.length + ')</small></span>'
+        + (() => { const a = pagas.filter(t => t.st === 'paid'), b = pagas.filter(t => t.st === 'half'); // 29/12: pagos e checados separados, igual às colunas
+          const PG = (REC && !a.length ? '' : '<span class="pd-chip pg">' + statusIcon('paid') + (REC ? 'recebidos' : 'pagos') + ' <b>' + fmt(soma(a)) + '</b> <small>(' + a.length + ')</small></span>');
+          return (REC && !b.length ? '' : '<span class="pd-chip ok">' + statusIcon('half').replace(' title="conferido — fatura ainda não paga"', '') + 'checados <b>' + fmt(soma(b)) + '</b> <small>(' + b.length + ')</small></span>') + PG; })()
         + '</div></td>'
         + '<td style="text-align:right;white-space:nowrap"><span class="pd-total"' + (REC ? ' style="color:#16a34a"' : '') + '>' + fmt(soma(tx)) + '</span></td><td></td></tr>'
       + '</table>';
@@ -18562,7 +18562,7 @@ document.addEventListener('click', e => {
 const PVIEW = { sort:'total', dir:'desc', cat:new Set(), modo: (store.get('hub_planej_modo') === 'r' ? 'r' : 'd') };
 const PCOLS_D = [
   { id:'cat', label:'Categoria' }, { id:'meta', label:'Meta planejada' },
-  { id:'pg', label:'Pagas' }, { id:'conf', label:'Checadas' }, { id:'prev', label:'Previstas' }, // 29/12 (pedido): Pagas separada de Checadas
+  { id:'prev', label:'Previstas' }, { id:'conf', label:'Checadas' }, { id:'pg', label:'Pagas' }, // 29/12 (pedido): Pagas separada de Checadas
   { id:'total', label:'Total gasto' }, { id:'restam', label:'Restam' },
 ];
 // aba Receitas (pedido 25/09): sem meta — ajusta direto o valor previsto de cada entrada
