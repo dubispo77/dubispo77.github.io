@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:43:11-03:00">
+<meta name="hub-build" content="2026-12-29T12:44:36-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3704,8 +3704,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #ctXl{display:flex;gap:8px;pointer-events:auto;color:#17141f;font-size:13px;line-height:21px;white-space:nowrap}#ctXl:not(.on) b{color:#a5a0b2;font-weight:500}
 #ctXl>div{display:flex;gap:9px;align-items:baseline;background:#f3f2f6;border-radius:6px;padding:4px 11px;box-shadow:0 0 0 3px #fff}#ctXl span{color:#7a7486;font-size:12px}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:600;color:#7a7486;margin-right:3px}
 #finapp .ct-tab th:first-child .ct-hh i{font-size:9.35px;line-height:16px;height:16px} /* 29/12 (pedido): 15% menor */
-/* 29/12 (pedido): colunas com a MESMA largura → títulos à mesma distância um do outro, cada um no centro exato do conteúdo dele */
-#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab col.k-c{width:232px}@media(max-width:1440px){#finapp .ct-tab col.k-c{width:205px}}
+/* 29/12 (pedido): as três comparações com a MESMA largura (mês e total mais estreitas, para sobrar espaço para as barras); cada título no centro exato do conteúdo dele */
+#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab col.k-c{width:245px}#finapp .ct-tab col.k-m{width:122px}@media(max-width:1440px){#finapp .ct-tab col.k-c{width:205px}#finapp .ct-tab col.k-m{width:112px}}
 #finapp .ct-tab .ct-vm,#finapp .ct-tab .ct-va{display:grid;grid-template-columns:73px minmax(20px,1fr) 54px;column-gap:8px;align-items:center;width:100%}#finapp .ct-tab .ct-bar{width:100%;display:block}#finapp .ct-tab .ct-pc,#finapp .ct-tab .ct-va .ct-vp{width:auto;min-width:0;text-align:left;font-weight:inherit;font-size:12px;white-space:nowrap}
 #finapp .ct-tab:not(.ct-mm) td:not(:first-child){padding-left:10px;padding-right:10px}
 #finapp .ct-tab tr.cat td:nth-child(2),#finapp .ct-tab tr.cat td:last-child{font-weight:600}#finapp .ct-tab tr.it td:nth-child(2),#finapp .ct-tab tr.it td:last-child{font-weight:500} /* 29/12 (pedido): mês e total ano com um pouco mais de negrito */
@@ -19161,7 +19161,7 @@ function renderCatTabela() {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td${dv(it.mes)}>${ctR(it.mes)}</td><td class="c"${dv(it.ant)}>${ctVsAnt(it.mes, it.ant || 0, antLab, cor)}</td><td class="c"${dv(it.ano / nMes)}>${ctMed(it.ano / nMes, it.mes, cor)}</td><td class="c"${dv((it.u12 || 0) / n12)}>${ctMed((it.u12 || 0) / n12, it.mes, cor, T12)}</td><td${dv(it.ano)}>${ctR(it.ano)}</td></tr>`; }); });
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
-  box.innerHTML = `${ctCab()}<table class="ct-tab"><colgroup><col class="k-c"><col><col><col><col><col></colgroup>
+  box.innerHTML = `${ctCab()}<table class="ct-tab"><colgroup><col class="k-c"><col class="k-m"><col><col><col><col class="k-m"></colgroup>
     <thead><tr><th>${ctH('Categoria', ctQtd())}</th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab, '#6b7280')}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
     <div class="ct-pe"><div id="ctXl"></div></div></div>`;
