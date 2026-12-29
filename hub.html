@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:32:52-03:00">
+<meta name="hub-build" content="2026-12-29T11:33:43-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19296,7 +19296,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   const mapa = () => { const m = {}; rows().forEach(tr => [...tr.cells].forEach(td => { if (td.dataset.v) m[chave(td)] = td; })); return m; };
   const faixa = (a, b) => { const rs = rows(), ks = rs.map(rk), i = ks.indexOf(a.r), j = ks.indexOf(b.r); if (i < 0 || j < 0) return []; const out = [];
     for (let y = Math.min(i, j); y <= Math.max(i, j); y++) for (let x = Math.min(a.c, b.c); x <= Math.max(a.c, b.c); x++) { const td = rs[y].cells[x]; if (td && td.dataset.v) out.push(chave(td)); } return out; };
-  const din = v => (v < 0 ? '−' : '') + '<small>R$</small>' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const din = v => '<small>R$</small>' + (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   window.ctSelPinta = function () {
     const m = mapa(); sel = sel.filter(k => m[k]); document.querySelectorAll('#ct-card td.xl').forEach(t => t.classList.remove('xl')); sel.forEach(k => m[k].classList.add('xl'));
     box = document.getElementById('ctXl'); if (!box) return; // 29/12 (pedido): fixa no canto inferior direito da tabela
