@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:55:25-03:00">
+<meta name="hub-build" content="2026-12-29T11:57:57-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3683,7 +3683,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (pedido): caixinhas dos valores 15% menores nas três colunas */
 #finapp .ct-tab .ct-mb,#finapp .ct-tab tr.it .ct-mb{width:73px;font-size:12px;line-height:19px;border-radius:5px}#finapp .ct-tab .ct-mb small.rs{font-size:11px;margin-right:3px}
 /* 29/12 (pedido): abas da tabela — "Mês a mês" ainda sem conteúdo */
-#finapp .ct-abas{display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff;margin-bottom:14px}#finapp .ct-abas button{border:0;background:#fff;font:inherit;font-size:12.5px;font-weight:500;color:#3a3646;padding:7px 18px;cursor:pointer}#finapp .ct-abas button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-abas button.on{background:#45434c;color:#fff;font-weight:600}#finapp .ct-abas button:disabled{cursor:default;color:#8a8598}
+#finapp .panel.ct-card{padding:0}#finapp .ct-topo{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--border,#eeecf2)}#finapp .ct-corpo{padding:16px 22px 14px}
+#finapp .ct-abas{display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff}#finapp .ct-abas button{border:0;background:#fff;font:inherit;font-size:13.8px;font-weight:500;color:#3a3646;padding:6px 15px;cursor:pointer}#finapp .ct-abas button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-abas button.on{background:#45434c;color:#fff;font-weight:600}#finapp .ct-abas button:disabled{cursor:default;color:#8a8598}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#e9f4ed !important}
@@ -19045,22 +19046,25 @@ const ctEsc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const ctNome = d => String(d || '').replace(/^\[[^\]]+\]\s*/, '').replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s+\d+\/\d+\s*$/, '').trim() || '—'; // 28/12: parênteses com texto fazem parte do nome (só a parcela sai)
 // último mês da janela de 12 meses: SEMPRE o mês anterior ao aberto (29/12: a janela anda junto com o mês; o que ainda não chegou não entra na conta)
 function fim12(ref, hoje) { const k = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1) - 1, m = Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0'); return m; }
+let CT_TIPO = 'd'; // 29/12 (pedido): aba Despesas ('d') ou Receitas ('r') da 2ª tabela
+const ctFora = (t, rec) => rec ? t.val <= 0 : t.val >= 0;
+const ctSobe = p => p === 0 ? '' : (p > 0) === (CT_TIPO !== 'r') ? 'ct-up' : 'ct-dn'; // vermelho = ruim: gastar mais ou receber menos
 function ctDados() {
   const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const fim = y < hoje.slice(0, 4) ? y + '-12' : hoje; const nMes = Math.max(1, +fim.slice(5, 7));
   const cats = {}; const [cy, cm] = currentMonth.split('-').map(Number), ant = cm === 1 ? (cy - 1) + '-12' : cy + '-' + String(cm - 1).padStart(2, '0');
   // 28/12: mês anterior (pode ser dez do ano passado) para a coluna "vs. mês anterior"
-  DATA.transactions.forEach(t => { if (t.tr || t.val >= 0 || !t.d.startsWith(ant)) return; const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, ant: 0, its: {} };
-    c.ant = (c.ant || 0) - t.val; const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, ant: 0, m: {} }; it.ant = (it.ant || 0) - t.val; });
-  DATA.transactions.forEach(t => { const noMes = t.d.startsWith(currentMonth), passou = t.d.slice(0, 7) <= fim; if (t.tr || t.val >= 0 || !t.d.startsWith(y) || !(noMes || passou)) return; // 28/12: mês futuro mostra o previsto do mês; total e média só contam o que já passou
-    const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, ant: 0, its: {} }; const v = -t.val, m = +t.d.slice(5, 7);
+  DATA.transactions.forEach(t => { if (t.tr || ctFora(t, CT_TIPO === 'r') || !t.d.startsWith(ant)) return; const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, ant: 0, its: {} };
+    c.ant = (c.ant || 0) + Math.abs(t.val); const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, ant: 0, m: {} }; it.ant = (it.ant || 0) + Math.abs(t.val); });
+  DATA.transactions.forEach(t => { const noMes = t.d.startsWith(currentMonth), passou = t.d.slice(0, 7) <= fim; if (t.tr || ctFora(t, CT_TIPO === 'r') || !t.d.startsWith(y) || !(noMes || passou)) return; // 28/12: mês futuro mostra o previsto do mês; total e média só contam o que já passou
+    const c = cats[t.cat] = cats[t.cat] || { mes: 0, ano: 0, ant: 0, its: {} }; const v = Math.abs(t.val), m = +t.d.slice(5, 7);
     if (passou) c.ano += v; if (noMes) c.mes += v;
     const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, ant: 0, m: {} }; if (passou) { it.ano += v; it.m[m] = (it.m[m] || 0) + v; } if (noMes) it.mes += v; });
   // 29/12 (pedido): média dos 12 meses ANTERIORES ao mês aberto (dez/26 → dez/25 a nov/26); o mês aberto não entra na média com que é comparado. Só o confirmado.
   const ate12 = fim12(currentMonth, hoje), k12 = +ate12.slice(0, 4) * 12 + (+ate12.slice(5, 7) - 1) - 11, de12 = Math.floor(k12 / 12) + '-' + String(k12 % 12 + 1).padStart(2, '0');
   let n12 = 0; for (let k = k12; k < k12 + 12; k++) if (Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0') <= hoje) n12++; // meses da janela que já chegaram = divisor
-  let tot12 = 0; DATA.transactions.forEach(t => { const c = cats[t.cat], m = t.d.slice(0, 7); if (t.tr || t.val >= 0 || m < de12 || m > ate12 || m > hoje || !(t.st === 'paid' || t.st === 'half')) return; tot12 -= t.val; if (!c) return; /* total soma tudo, mesmo o que não aparece na lista */
-    c.u12 = (c.u12 || 0) - t.val; const it = c.its[ctNome(t.desc)]; if (it) it.u12 = (it.u12 || 0) - t.val; });
+  let tot12 = 0; DATA.transactions.forEach(t => { const c = cats[t.cat], m = t.d.slice(0, 7); if (t.tr || ctFora(t, CT_TIPO === 'r') || m < de12 || m > ate12 || m > hoje || !(t.st === 'paid' || t.st === 'half')) return; tot12 += Math.abs(t.val); if (!c) return; /* total soma tudo, mesmo o que não aparece na lista */
+    c.u12 = (c.u12 || 0) + Math.abs(t.val); const it = c.its[ctNome(t.desc)]; if (it) it.u12 = (it.u12 || 0) + Math.abs(t.val); });
   return { y, nMes, fim, cats, ant, ate12, de12, tot12, n12, fut: currentMonth > hoje };
 }
 function ctR(v, dec) { return v ? '<small class="rs">R$</small>' + v.toLocaleString('pt-BR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—'; }
@@ -19073,14 +19077,14 @@ function ctVsAnt(a, b, lab, cor) { // a = mês atual, b = mês anterior — 28/1
   if (!(a >= 0.5) && !(b >= 0.5)) return '<span style="color:var(--muted,#9a95a8)">—</span>';
   const f = v => Math.round(v).toLocaleString('pt-BR'), mx = Math.max(a, b) || 1, BW = 150, up = a > b, col = a >= b ? '#dc2626' : '#16a34a';
   const p = b >= 0.5 ? Math.round((a / b - 1) * 100) + 0 : null;
-  const pct = p === null ? '<span class="ct-up ct-vp">novo</span>' : `<span class="ct-vp ${p > 0 ? 'ct-up' : p < 0 ? 'ct-dn' : ''}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
+  const pct = p === null ? `<span class="${ctSobe(1)} ct-vp">novo</span>` : `<span class="ct-vp ${ctSobe(p)}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('pt-BR')}%</span>`;
   // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
   const chip = `<span class="ct-mb" title="${lab || 'mês anterior'}"><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</span>`; // 29/12 (pedido): só o valor, igual às caixinhas das médias
   const svg = ctBarra(a, b, cor || col); // 29/12 (pedido): cor da categoria, como nas médias
   return `<span class="ct-va">${chip}${svg}${pct}</span>` /* 29/12 (pedido): sem repetir o valor do mês, que já tem coluna */; }
 // 29/12 (opção 25): média do ano numa caixinha cinza clara, antes da barra; só = sem barra (gastos dentro da categoria)
 const ctMed = (med, mes, cor, tit) => { if (!med) return '—'; const pc = Math.round((mes / med - 1) * 100) + 0; // 29/12 (pedido): mesmo formato do "vs. mês anterior", na cor da categoria
-  return `<span class="ct-vm"><span class="ct-mb" title="${tit || 'média do ano'}">${ctR(med)}</span>${ctBarra(mes, med, cor)}<span class="ct-pc ${pc > 0 ? 'ct-up' : pc < 0 ? 'ct-dn' : ''}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span></span>`; };
+  return `<span class="ct-vm"><span class="ct-mb" title="${tit || 'média do ano'}">${ctR(med)}</span>${ctBarra(mes, med, cor)}<span class="ct-pc ${ctSobe(pc)}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span></span>`; };
 const ctH = (t, y) => `<span class="ct-hh"><b class="ct-ht">${t}</b><i>${y}</i></span>`;
 function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.dn-card'); if (!catRow) return;
@@ -19096,16 +19100,16 @@ function renderCatTabela() {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td${dv(it.mes)}>${ctR(it.mes)}</td><td class="c"${dv(it.ant)}>${ctVsAnt(it.mes, it.ant || 0, antLab, cor)}</td><td class="c"${dv(it.ano / nMes)}>${ctMed(it.ano / nMes, it.mes, cor)}</td><td class="c"${dv((it.u12 || 0) / n12)}>${ctMed((it.u12 || 0) / n12, it.mes, cor, T12)}</td><td${dv(it.ano)}>${ctR(it.ano)}</td></tr>`; }); });
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
-  box.innerHTML = `<div class="ct-abas" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">Raio-x</button><button type="button" role="tab" aria-selected="false" disabled title="em breve">Mês a mês</button></div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
+  box.innerHTML = `<div class="ct-topo"><div class="ct-abas" role="tablist">${[['r', 'Receitas'], ['d', 'Despesas']].map(([k, t]) => `<button type="button" role="tab" data-tipo="${k}" aria-selected="${CT_TIPO === k}" class="${CT_TIPO === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="ct-abas" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">Raio-x</button><button type="button" role="tab" aria-selected="false" disabled title="em breve">Mês a mês</button></div></div><div class="ct-corpo"><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
     <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab, '#6b7280')}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
-    <div class="ct-pe"><div id="ctXl"></div></div>`;
+    <div class="ct-pe"><div id="ctXl"></div></div></div>`;
   box._ct = { y, cats, nMes }; if (window.ctSelPinta) window.ctSelPinta();
 }
 // 28/12 (pedido): caixinha do gasto com DOIS gráficos lado a lado — "Ano" e "Últimos 12 meses" (opção A, títulos em destaque)
-function ctTip2(slug, nm, ref) { // ref = 'YYYY-MM' do mês aberto
+function ctTip2(slug, nm, ref, rec) { // ref = 'YYYY-MM' do mês aberto
   const cor = (DATA.cats[slug] || {}).color || '#ff8a5c', f = v => Math.round(v).toLocaleString('pt-BR');
-  const por = {}, porC = {}; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0 || ctNome(t.desc) !== nm) return; const k = t.d.slice(0, 7); por[k] = (por[k] || 0) - t.val; if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) - t.val; });
+  const por = {}, porC = {}; (DATA.transactions || []).forEach(t => { if (t.cat !== slug || t.tr || ctFora(t, rec) || ctNome(t.desc) !== nm) return; const k = t.d.slice(0, 7); por[k] = (por[k] || 0) + Math.abs(t.val); if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) + Math.abs(t.val); });
   const y = ref.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const nAno = y < hoje.slice(0, 4) || y > hoje.slice(0, 4) ? 12 : +hoje.slice(5, 7);
   const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; }); // 28/12 (pedido): mês que ainda não chegou não tem barra
@@ -19258,10 +19262,10 @@ window.hubEditarGasto = function (old, slug) {
 };
 document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('#ct-card tr.cat'); if (!r || !e.target.closest('td:first-child')) return; /* 29/12: números selecionam (Excel); abrir/fechar é no nome */ const c = r.dataset.cat; CT_OPEN.has(c) ? CT_OPEN.delete(c) : CT_OPEN.add(c); renderCatTabela(); });
 // 28/12 (pedido): caixinha da CATEGORIA — linha com área, média pontilhada e régua de valores embaixo (opção 3)
-function ctTipCat(slug, ref) { // 28/12 (pedido): DOIS gráficos de linha — "Ano" e "Últimos 12 meses" (um embaixo do outro); mesmas regras da caixinha do gasto
+function ctTipCat(slug, ref, rec) { // 28/12 (pedido): DOIS gráficos de linha — "Ano" e "Últimos 12 meses" (um embaixo do outro); mesmas regras da caixinha do gasto
   const cc = DATA.cats[slug] || {}, cor = cc.color || '#ff8a5c', f = v => Math.round(v).toLocaleString('pt-BR');
   const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0'), refU = fim12(ref, hoje), y = ref.slice(0, 4); // 28/12 (pedido): ano que não começou fica com o gráfico vazio
-  const por = {}, porC = {}; DATA.transactions.forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0) return; const k = t.d.slice(0, 7); if (k > hoje) return; por[k] = (por[k] || 0) - t.val; if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) - t.val; });
+  const por = {}, porC = {}; DATA.transactions.forEach(t => { if (t.cat !== slug || t.tr || ctFora(t, rec)) return; const k = t.d.slice(0, 7); if (k > hoje) return; por[k] = (por[k] || 0) + Math.abs(t.val); if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) + Math.abs(t.val); });
   const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; });
   const kR = +refU.slice(0, 4) * 12 + (+refU.slice(5, 7) - 1), ult = []; for (let k = kR - 11; k <= kR; k++) { const yy = Math.floor(k / 12), mm = k % 12; const kk = yy + '-' + String(mm + 1).padStart(2, '0'); ult.push([RG_MN[mm], kk > hoje ? null : (porC[kk] || 0), String(yy).slice(2)]); }
   const bloco = (tit, sub, lin) => {
@@ -19273,7 +19277,7 @@ function ctTipCat(slug, ref) { // 28/12 (pedido): DOIS gráficos de linha — "A
     s += `<line x1="10" x2="${W - 10}" y1="${H - bot + 3}" y2="${H - bot + 3}" stroke="#3a3550"/>`;
     lin.forEach(([lb, v, aa], i) => { const x = X(i);
       s += `<text x="${x}" y="${H - bot + 18}" text-anchor="middle" font-size="12" fill="${v === null ? '#5f5a73' : '#d6d2e2'}">${lb}${aa ? '/' + aa : ''}</text>`; if (v === null) return;
-      s += v ? `<text x="${x}" y="${H - bot + 33}" text-anchor="middle" font-size="9" fill="#b9b4c9">R$</text><text x="${x}" y="${H - bot + 48}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${v > avg ? '#ff9d9d' : '#8fe0b2'}">${f(v)}</text>` : `<text x="${x}" y="${H - bot + 44}" text-anchor="middle" font-size="12" fill="#6f6987">—</text>`; });
+      s += v ? `<text x="${x}" y="${H - bot + 33}" text-anchor="middle" font-size="9" fill="#b9b4c9">R$</text><text x="${x}" y="${H - bot + 48}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${(v > avg) === !rec ? '#ff9d9d' : '#8fe0b2'}">${f(v)}</text>` : `<text x="${x}" y="${H - bot + 44}" text-anchor="middle" font-size="12" fill="#6f6987">—</text>`; });
     return `<div class="g2h"><div class="g2t">${tit}</div><div class="g2s">${sub}</div><div class="g2m"><span><span class="dash"></span>média <b><i>R$</i>${f(avg)}</b></span><span>total <b><i>R$</i>${f(tot)}</b></span></div></div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${s}</svg>`; };
   if (!ano.some(x => x[1]) && !ult.some(x => x[1])) return '';
   return `<div class="hd" style="margin-bottom:8px"><h5>${ctEsc(cc.name || slug)}</h5></div>${bloco('Ano ' + y, 'jan a dez', ano)}<div style="height:12px"></div>${bloco('Últimos 12 meses', ult[0][0] + '/' + ult[0][2] + ' → ' + ult[11][0] + '/' + ult[11][2], ult)}`;
@@ -19285,11 +19289,11 @@ function ctShow() { let tt = document.getElementById('ctTT'); if (!ctRow) return
   const box = document.getElementById('ct-card');
   if (ctRow.classList.contains('pd-desc-ed')) { // 28/12 (pedido): Planejamento — mesma caixinha do gasto, ano do mês aberto
     const t = DATA.transactions.find(x => x.id === ctRow.dataset.desc); if (!t) return; tt.style.width = '700px';
-    const h = ctTip2(t.cat, ctNome(t.desc), t.d.slice(0, 7)); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
+    const h = ctTip2(t.cat, ctNome(t.desc), t.d.slice(0, 7), t.val > 0); if (!h) return; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
   if (ctRow.classList.contains('plan-row')) { if (PVIEW.modo === 'r') return; const h = ctTipCat(ctRow.dataset.plan, currentMonth); if (!h) return;
     tt.style.width = '590px'; tt.innerHTML = h; ctPos(); tt.style.opacity = 1; return; }
   const ehCat = ctRow.classList.contains('cat'); tt.style.width = ehCat ? '590px' : '700px';
-  tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, currentMonth) : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth); ctPos(); tt.style.opacity = 1; }
+  tt.innerHTML = ehCat ? ctTipCat(ctRow.dataset.cat, currentMonth, CT_TIPO === 'r') : ctTip2(ctRow.dataset.cat, ctRow.dataset.it, currentMonth, CT_TIPO === 'r'); ctPos(); tt.style.opacity = 1; }
 function ctPos() { const tt = document.getElementById('ctTT'); if (!tt) return; /* 28/12 (pedido): ao LADO do mouse, centralizada na altura dele */ const tw = tt.offsetWidth || 410, th = tt.offsetHeight || 300; let x = ctXY[0] + 40, y = ctXY[1] - th / 2; if (x + tw + 10 > innerWidth) x = Math.max(8, ctXY[0] - tw - 40); y = Math.max(8, Math.min(y, innerHeight - th - 8)); tt.style.left = x + 'px'; tt.style.top = y + 'px'; }
 // 28/12 (pedido): só abre com o mouse PARADO em cima do NOME (categoria ou gasto) por 1,3 s
 document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.target.closest('#ct-card tr.cat > td:first-child, #ct-card tr.it > td:first-child, #planBody tr.plan-row > td:first-child, .plan-detail .pd-desc-ed'); /* 28/12 (pedido): na setinha de abrir/fechar (tudo à esquerda do ícone) não mostra gráfico */ const ic0 = td0 && td0.querySelector && td0.querySelector('.plan-chev, .ct-chev') && td0.querySelector('.cat-cell, .ct-ic'); if (ic0 && e.clientX < ic0.getBoundingClientRect().left) td0 = null;
@@ -19309,6 +19313,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   const faixa = (a, b) => { const rs = rows(), ks = rs.map(rk), i = ks.indexOf(a.r), j = ks.indexOf(b.r); if (i < 0 || j < 0) return []; const out = [];
     for (let y = Math.min(i, j); y <= Math.max(i, j); y++) for (let x = Math.min(a.c, b.c); x <= Math.max(a.c, b.c); x++) { const td = rs[y].cells[x]; if (td && td.dataset.v) out.push(chave(td)); } return out; };
   const din = v => '<small>R$</small>' + (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ct-card [data-tipo]'); if (!b || b.dataset.tipo === CT_TIPO) return; CT_TIPO = b.dataset.tipo; sel = []; base = []; anc = null; renderCatTabela(); });
   window.ctSelPinta = function () {
     const m = mapa(); sel = sel.filter(k => m[k]); document.querySelectorAll('#ct-card td.xl').forEach(t => t.classList.remove('xl')); sel.forEach(k => m[k].classList.add('xl'));
     box = document.getElementById('ctXl'); if (!box) return; // 29/12 (pedido): fixa no canto inferior direito da tabela
