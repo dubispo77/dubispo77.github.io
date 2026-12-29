@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-28T21:16:17-03:00">
+<meta name="hub-build" content="2026-12-29T07:58:07-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18098,6 +18098,7 @@ function renderAccounts() {
       if (aberta) valor = Math.max(aberta.total - (aberta.pago || 0), 0);
       else valor = DATA.transactions.filter(t => t.acc === key && !t.tr && t.val < 0 && t.d.startsWith(mesFat)).reduce((s2, t) => s2 - t.val, 0);
       // datas do ciclo: início (dia seguinte ao fechamento anterior) → fecha → vence
+      let fzOk = !!aberta; // 29/12: só diz "fechada" quando o BANCO confirmou; antes usava o dia fixo (28) e afirmava sem saber
       let ini = null, fz = null, vc = (aberta && aberta.dueISO) || null;
       if (CFG) {
         const [py, pm] = mesFat.split('-').map(Number);
@@ -18105,7 +18106,7 @@ function renderAccounts() {
         let fzAnt = new Date(Date.UTC(py, pm - 2 - CFG.off, CFG.fech));
         // 02/12: o dia do fechamento varia (Bradesco 28/08, 29/09, 28/10, 27/11) — se o banco já informou, vale o do banco
         const hAt = hist.find(h => h.m === mesFat && h.closeISO);
-        if (hAt) fz = hAt.closeISO;
+        if (hAt) { fz = hAt.closeISO; fzOk = true; }
         const hAn = hist.find(h => h.m === somaMes(mesFat, -1) && h.closeISO);
         if (hAn) fzAnt = new Date(Date.parse(hAn.closeISO));
         ini = new Date(fzAnt.getTime() + 86400000).toISOString().slice(0, 10);
@@ -18118,7 +18119,7 @@ function renderAccounts() {
       else if (ultima) badge = '<span class="cc-st paga">✓ ' + MONTH_NAMES[ultima.m.slice(5)] + ' paga</span>';
       let estado = '';
       if (fz && hj < fz) { const n = dias(hj, fz); estado = n === 0 ? 'fecha hoje' : n === 1 ? 'fecha amanhã' : 'fecha em ' + n + ' dias'; }
-      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : 'fechada · vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
+      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : (fzOk ? 'fechada' : 'fechando') + ' · vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
       else if (vc) estado = 'venceu há ' + dias(vc, hj) + ' dias';
       if (aberta && aberta.st === 'partial' && aberta.pago) estado += ' · pagou ' + fmt(aberta.pago);
       let tl = '';
@@ -18126,7 +18127,7 @@ function renderAccounts() {
         const tot = Math.max(dias(ini, vc), 1);
         const pos = d1 => Math.min(Math.max(dias(ini, d1) / tot * 100, 0), 100);
         tl = '<div class="cc-tl"><i style="width:' + pos(hj).toFixed(1) + '%"></i>'
-           + '<span class="mk" style="left:' + pos(fz).toFixed(1) + '%" title="fecha ' + dmy(fz) + '"></span>'
+           + '<span class="mk" style="left:' + pos(fz).toFixed(1) + '%" title="' + (fzOk ? 'fecha ' + dmy(fz) : 'fechamento previsto para ' + dmy(fz) + ' — o banco ainda não confirmou') + '"></span>'
            + '<span class="mk v" style="left:100%" title="vence ' + dmy(vc) + '"></span></div>';
       }
       const livre = inv && inv.limit ? Math.max(inv.limit - valor, 0) : 0;
@@ -18135,7 +18136,7 @@ function renderAccounts() {
         + '<div class="dcb-val">' + fmt(valor) + '</div>'
         + tl
         + '<div class="cc-tl-leg"><span>fatura de ' + MONTH_NAMES[mesFat.slice(5)] + (estado ? ' · ' + estado : '') + '</span>'
-        + (fz && vc ? '<span>fecha ' + dmy(fz) + ' · vence ' + dmy(vc) + '</span>' : '') + '</div>'
+        + (fz && vc ? '<span' + (fzOk ? '' : ' title="data prevista — o banco ainda não confirmou"') + '>fecha ' + (fzOk ? '' : '~') + dmy(fz) + ' · vence ' + dmy(vc) + '</span>' : '') + '</div>'
         + '</div>';
     }
     const tipo = key === 'nub-caixinha' ? 'Caixinha' : (key === 'nub-pj' ? 'Conta PJ' : (key === 'brad-poup' ? 'Invest Fácil' : ACC_TYPE_LABEL[a.type] || ''));
