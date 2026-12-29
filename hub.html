@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:06:28-03:00">
+<meta name="hub-build" content="2026-12-29T12:09:05-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3685,6 +3685,14 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (pedido): abas da tabela — "Mês a mês" ainda sem conteúdo */
 #finapp .panel.ct-card{padding:0}#finapp .ct-topo{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:14px 22px 4px}#finapp .ct-corpo{padding:4px 22px 14px}#finapp .ct-topo{justify-content:center}#finapp .ct-abas.ct-tipo{display:flex;width:max-content;margin:-9px 0 -3px 8px;position:relative;z-index:1;border-radius:7px}#finapp .ct-abas.ct-tipo button{font-size:12px;padding:3px 10px} /* 29/12 (pedido): Receitas/Despesas numa linha própria, acima de "Categoria" */
 #finapp .ct-abas{display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff}#finapp .ct-abas button{border:0;background:#fff;font:inherit;font-size:13.8px;font-weight:500;color:#3a3646;padding:6px 15px;cursor:pointer}#finapp .ct-abas button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-abas button.on{background:#45434c;color:#fff;font-weight:600}#finapp .ct-abas button:disabled{cursor:default;color:#8a8598}
+/* 29/12 (pedido): Mês a mês */
+#finapp .ct-rol{overflow-x:auto;margin-top:4px;padding-bottom:4px}#finapp .ct-rol::-webkit-scrollbar{height:10px}#finapp .ct-rol::-webkit-scrollbar-track{background:#f3f2f6;border-radius:9px}#finapp .ct-rol::-webkit-scrollbar-thumb{background:#cfccd8;border-radius:9px;border:2px solid #f3f2f6}#finapp .ct-rol::-webkit-scrollbar-thumb:hover{background:#9a95a8}
+#finapp .ct-tab.ct-mm{width:max-content;border-collapse:separate;border-spacing:0;font-size:13px}
+#finapp .ct-mm th:first-child,#finapp .ct-mm td:first-child{position:sticky;left:0;z-index:2;background:var(--card,#fff);box-shadow:1px 0 0 #e6e3ee,-3px 0 0 #fff}#finapp .ct-mm tr.it td:first-child{background:#f7f7f8}#finapp .ct-tab.ct-mm tr.cat:hover td:first-child{background:#f5f5f6}
+#finapp .ct-tab.ct-mm td.mm{padding-left:4px;padding-right:4px;font-weight:500}#finapp .ct-tab.ct-mm tfoot td.mm{font-weight:700}#finapp .ct-tab.ct-mm tr.cat td.mm{font-weight:600}
+#finapp .ct-mm .an{border-left:1.5px solid #cfccd8}#finapp .ct-mm td.fu{color:#6b6678}#finapp .ct-mm th.fu .ct-ht{background:#fef3c7}#finapp .ct-mm td.ab,#finapp .ct-mm th.ab{background:#f3f2f6}#finapp .ct-mm th.ab{border-radius:8px 8px 0 0}#finapp .ct-mm th.ab .ct-ht{background:#45434c;color:#fff}
+#finapp .ct-nav{position:absolute;right:22px;top:14px;display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden}#finapp .ct-nav button{border:0;background:#fff;font:inherit;font-size:13.8px;font-weight:500;color:#3a3646;padding:6px 13px;cursor:pointer}#finapp .ct-nav button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-nav button:hover{background:#f6f5f9}#finapp .panel.ct-card{position:relative}
+#finapp .ct-leg{display:flex;gap:16px;margin-right:auto;font-size:12px;color:#7a7486}#finapp .ct-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#45434c;margin-right:6px;vertical-align:-1px}#finapp .ct-leg i.f{background:#fcd34d}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#e9f4ed !important}
@@ -19086,10 +19094,40 @@ function ctVsAnt(a, b, lab, cor) { // a = mês atual, b = mês anterior — 28/1
 const ctMed = (med, mes, cor, tit) => { if (!med) return '—'; const pc = Math.round((mes / med - 1) * 100) + 0; // 29/12 (pedido): mesmo formato do "vs. mês anterior", na cor da categoria
   return `<span class="ct-vm"><span class="ct-mb" title="${tit || 'média do ano'}">${ctR(med)}</span>${ctBarra(mes, med, cor)}<span class="ct-pc ${ctSobe(pc)}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span></span>`; };
 const ctH = (t, y) => `<span class="ct-hh"><b class="ct-ht">${t}</b><i>${y}</i></span>`;
+let CT_VISAO = 'x'; const CT_ROL = { m: null, x: 0 }; // 'x' = Raio-x, 'm' = Mês a mês
+function ctCab() {
+  const ab = (l, at, d) => l.map(([k, t]) => `<button type="button" role="tab" data-${d}="${k}" aria-selected="${at === k}" class="${at === k ? 'on' : ''}">${t}</button>`).join('');
+  return `<div class="ct-topo"><div class="ct-abas" role="tablist">${ab([['x', 'Raio-x'], ['m', 'Mês a mês']], CT_VISAO, 'visao')}</div></div><div class="ct-corpo"><div class="ct-abas ct-tipo" role="tablist">${ab([['r', 'Receitas'], ['d', 'Despesas']], CT_TIPO, 'tipo')}</div>`;
+}
+// 29/12 (pedido): "Mês a mês" — o valor de cada mês, 24 para trás e 24 para frente do mês aberto
+const ctCentro = rol => Math.round((24 * 92 - (rol.clientWidth - 224 - 92) / 2) / 92) * 92; // mês aberto no meio, sem cortar coluna
+function renderMesAMes(box) {
+  const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0'), k0 = rgK(currentMonth), ms = []; for (let k = k0 - 24; k <= k0 + 24; k++) ms.push(rgM(k));
+  const ix = {}; ms.forEach((m, i) => ix[m] = i); const cats = {}, tot = Array(49).fill(0), novo = () => ({ v: Array(49).fill(0), s: 0, its: {} });
+  DATA.transactions.forEach(t => { const i = ix[t.d.slice(0, 7)]; if (i === undefined || t.tr || ctFora(t, CT_TIPO === 'r')) return; const v = Math.abs(t.val), n = ctNome(t.desc), c = cats[t.cat] = cats[t.cat] || novo(), it = c.its[n] = c.its[n] || novo();
+    c.v[i] += v; it.v[i] += v; tot[i] += v; if (ms[i] <= hoje) { c.s += v; it.s += v; } });
+  const cl = i => (i === 24 ? ' ab' : '') + (ms[i] > hoje ? ' fu' : '') + (ms[i].slice(5) === '01' && i ? ' an' : '');
+  const cel = v => v.map((x, i) => `<td class="mm${cl(i)}"${x >= 0.005 ? ` data-v="${x.toFixed(2)}"` : ''}>${x >= 0.5 ? ctR(x) : '—'}</td>`).join('');
+  let h = ''; Object.entries(cats).filter(([, c]) => c.v.some(x => x >= 1)).sort((a, b) => b[1].s - a[1].s || Math.max(...b[1].v) - Math.max(...a[1].v)).forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, cor = cc.color || '#9ca3af', o = CT_OPEN.has(slug);
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(cc.name || slug)}</span></td>${cel(c.v)}</tr>`;
+    if (o) Object.entries(c.its).filter(([, it]) => it.v.some(x => x >= 0.5)).sort((a, b) => (b[1].v[24] >= 0.5) - (a[1].v[24] >= 0.5) || (a[1].v[24] >= 0.5 ? b[1].v[24] - a[1].v[24] : a[0].localeCompare(b[0], 'pt-BR'))).forEach(([nm, it]) => {
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
+  const velho = box.querySelector('.ct-rol'); if (velho && velho.clientWidth) CT_ROL.x = velho.scrollLeft;
+  box.innerHTML = `${ctCab()}<div class="ct-nav"><button type="button" data-rol="-1" aria-label="Meses anteriores">‹</button><button type="button" data-rol="0">${RG_MN[k0 % 12]} ${String(Math.floor(k0 / 12))}</button><button type="button" data-rol="1" aria-label="Próximos meses">›</button></div>
+    <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${'<col style="width:92px">'.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div>`;
+  const rol = box.querySelector('.ct-rol'), centro = () => ctCentro(rol);
+  const poe = () => { if (!rol.clientWidth) return false; if (CT_ROL.m !== currentMonth) { CT_ROL.m = currentMonth; CT_ROL.x = centro(); } rol.scrollLeft = CT_ROL.x; return true; };
+  if (!poe()) { const ro = new ResizeObserver(() => { if (poe()) ro.disconnect(); }); ro.observe(rol); }
+  if (window.ctSelPinta) window.ctSelPinta();
+}
+document.addEventListener('click', e => { const c = s => e.target.closest && e.target.closest(s), v = c('#ct-card [data-visao]'), n = c('#ct-card [data-rol]');
+  if (v && v.dataset.visao !== CT_VISAO) { CT_VISAO = v.dataset.visao; CT_ROL.m = null; if (window.ctSelLimpa) window.ctSelLimpa(); renderCatTabela(); }
+  if (n) { const rol = document.querySelector('#ct-card .ct-rol'), d = +n.dataset.rol; rol.scrollTo({ left: d ? Math.round(rol.scrollLeft / 92 + d * 6) * 92 : ctCentro(rol), behavior: 'smooth' }); } });
 function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.dn-card'); if (!catRow) return;
   let box = document.getElementById('ct-card');
   if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
+  if (CT_VISAO === 'm') { renderMesAMes(box); return; }
   const { y, nMes, fim, cats, ant, ate12, de12, tot12: t12, n12: n12r, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
   const lista = Object.entries(cats).filter(([, c]) => c.mes >= 1 || (!fut && c.ano >= 1)).sort((a, b) => b[1].ano - a[1].ano || b[1].mes - a[1].mes || b[1].ant - a[1].ant);
   const n12 = n12r || 1, dv = v => v >= 0.005 ? ` data-v="${v.toFixed(2)}"` : ''; let tm = 0, ta = 0, tant = 0, h = ''; const T12 = 'média dos 12 meses anteriores, até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4) + ' (só o confirmado' + (n12r < 12 ? '; ' + n12r + ' já passaram' : '') + ')';
@@ -19100,7 +19138,7 @@ function renderCatTabela() {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td${dv(it.mes)}>${ctR(it.mes)}</td><td class="c"${dv(it.ant)}>${ctVsAnt(it.mes, it.ant || 0, antLab, cor)}</td><td class="c"${dv(it.ano / nMes)}>${ctMed(it.ano / nMes, it.mes, cor)}</td><td class="c"${dv((it.u12 || 0) / n12)}>${ctMed((it.u12 || 0) / n12, it.mes, cor, T12)}</td><td${dv(it.ano)}>${ctR(it.ano)}</td></tr>`; }); });
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
-  box.innerHTML = `<div class="ct-topo"><div class="ct-abas" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">Raio-x</button><button type="button" role="tab" aria-selected="false" disabled title="em breve">Mês a mês</button></div></div><div class="ct-corpo"><div class="ct-abas ct-tipo" role="tablist">${[['r', 'Receitas'], ['d', 'Despesas']].map(([k, t]) => `<button type="button" role="tab" data-tipo="${k}" aria-selected="${CT_TIPO === k}" class="${CT_TIPO === k ? 'on' : ''}">${t}</button>`).join('')}</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
+  box.innerHTML = `${ctCab()}<table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
     <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab, '#6b7280')}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
     <div class="ct-pe"><div id="ctXl"></div></div></div>`;
@@ -19314,6 +19352,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
     for (let y = Math.min(i, j); y <= Math.max(i, j); y++) for (let x = Math.min(a.c, b.c); x <= Math.max(a.c, b.c); x++) { const td = rs[y].cells[x]; if (td && td.dataset.v) out.push(chave(td)); } return out; };
   const din = v => '<small>R$</small>' + (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ct-card [data-tipo]'); if (!b || b.dataset.tipo === CT_TIPO) return; CT_TIPO = b.dataset.tipo; sel = []; base = []; anc = null; renderCatTabela(); });
+  window.ctSelLimpa = () => { sel = []; base = []; anc = null; };
   window.ctSelPinta = function () {
     const m = mapa(); sel = sel.filter(k => m[k]); document.querySelectorAll('#ct-card td.xl').forEach(t => t.classList.remove('xl')); sel.forEach(k => m[k].classList.add('xl'));
     box = document.getElementById('ctXl'); if (!box) return; // 29/12 (pedido): fixa no canto inferior direito da tabela
