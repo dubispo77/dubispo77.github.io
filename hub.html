@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:52:07-03:00">
+<meta name="hub-build" content="2026-12-29T11:54:52-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3682,6 +3682,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab th:first-child .ct-ht{position:relative;top:-8px} /* 29/12 (pedido): título Categoria um pouco mais para cima */
 /* 29/12 (pedido): caixinhas dos valores 15% menores nas três colunas */
 #finapp .ct-tab .ct-mb,#finapp .ct-tab tr.it .ct-mb{width:73px;font-size:12px;line-height:19px;border-radius:5px}#finapp .ct-tab .ct-mb small.rs{font-size:11px;margin-right:3px}
+/* 29/12 (pedido): abas da tabela — "Mês a mês" ainda sem conteúdo */
+#finapp .ct-abas{display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff;margin-bottom:14px}#finapp .ct-abas button{border:0;background:#fff;font:inherit;font-size:12.5px;font-weight:500;color:#3a3646;padding:7px 18px;cursor:pointer}#finapp .ct-abas button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-abas button.on{background:#45434c;color:#fff;font-weight:600}#finapp .ct-abas button:disabled{cursor:default;color:#8a8598}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#e9f4ed !important}
@@ -19094,7 +19096,7 @@ function renderCatTabela() {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td${dv(it.mes)}>${ctR(it.mes)}</td><td class="c"${dv(it.ant)}>${ctVsAnt(it.mes, it.ant || 0, antLab, cor)}</td><td class="c"${dv(it.ano / nMes)}>${ctMed(it.ano / nMes, it.mes, cor)}</td><td class="c"${dv((it.u12 || 0) / n12)}>${ctMed((it.u12 || 0) / n12, it.mes, cor, T12)}</td><td${dv(it.ano)}>${ctR(it.ano)}</td></tr>`; }); });
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
-  box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
+  box.innerHTML = `<div class="ct-abas" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">Raio-x</button><button type="button" role="tab" aria-selected="false" disabled title="em breve">Mês a mês</button></div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
     <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab, '#6b7280')}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
     <div class="ct-pe"><div id="ctXl"></div></div>`;
