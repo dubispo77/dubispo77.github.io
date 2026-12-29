@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T18:08:38-03:00">
+<meta name="hub-build" content="2026-12-29T18:16:08-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3557,7 +3557,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .restam-bar.rb3 .paga, #finapp .restam-legend-dot.paga{ background:var(--green); } #finapp .restam-bar.rb3 .conf, #finapp .restam-legend-dot.conf{ background:#14b8a6; } #finapp .restam-bar.rb3 .prev, #finapp .restam-legend-dot.prev{ background:#fcd34d; }
 #finapp .restam-bar.rb3 .rb-l{ position:absolute; top:0; line-height:22px; padding:0 12px; font-size:12px; font-weight:700; color:#fff; white-space:nowrap; } #finapp .restam-bar.rb3 .rb-l.esc{ color:#17141f; }
 #finapp .restam-legend.lg3{ display:grid; grid-template-columns:repeat(3,max-content);justify-content:center; gap:0 9px; white-space:nowrap; font-size:13.2px; }
-#finapp .restam-cell:has(.lg3){ min-width:384px; } @media (max-width:900px){ #finapp .restam-cell:has(.lg3){ min-width:0; } #finapp .restam-legend.lg3{ display:flex; flex-wrap:wrap; gap:2px 9px; } }
+#finapp .restam-cell:has(.lg3){ min-width:372px; } @media (max-width:1420px){ #finapp .restam-cell:has(.lg3){ min-width:292px; } #finapp .restam-legend.lg3{ font-size:11.4px; gap:0 3px; } #finapp .lg3 .lg-i{ gap:3px; } #finapp .lg3 .lg-i b{ min-width:30px; } #finapp .lg3 .lg-o{ width:12px; height:12px; } #finapp tr.plan-row > td, #finapp #planHead th{ padding-left:9px; padding-right:9px; } #finapp #planHead th{ font-size:10.5px; letter-spacing:.02em; } } @media (max-width:900px){ #finapp .restam-cell:has(.lg3){ min-width:0; } #finapp .restam-legend.lg3{ display:flex; flex-wrap:wrap; gap:2px 9px; } }
 #finapp .lg3 .lg-i{ display:flex; align-items:center; gap:4px; height:16px; line-height:16px; } #finapp .lg3 .lg-i b{ font-weight:700; color:var(--ink); min-width:36px; font-variant-numeric:tabular-nums; }
 /* bolinha e desenho num SVG só: sempre redonda e com o desenho no centro exato; desce 0,5px para casar com o meio das letras */
 #finapp .lg3 .lg-o{ width:14px; height:14px; flex:none; display:block; position:relative; top:.5px; fill:var(--green); } #finapp .lg3 .lg-o path, #finapp .lg3 .lg-o .t{ fill:none; stroke:#fff; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -3936,6 +3936,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .plan-detail .pd-chip .status-icon{ width:16px; height:16px; min-width:16px; font-size:10px; margin:0; }
 #finapp .plan-detail .pd-chip .status-icon svg.status-svg{ width:10px; height:10px; }
 /* mesmas cores dos ícones de situação das linhas: ✓ verde-água (#14b8a6) e relógio amarelo (#f59e0b) */
+#finapp .plan-detail .pd-chip.pg{ background:#e3f5e9; color:#166534; }
+#finapp tr.plan-row > td:first-child{ white-space:nowrap; }
 #finapp .plan-detail .pd-chip.ok{ background:#e0f5f2; color:#0f766e; }
 #finapp .plan-detail .pd-chip.prev{ background:#fdf1dc; color:#b45309; }
 #finapp .plan-detail .pd-total{ font-weight:800; font-size:13.5px; color:var(--red); }
@@ -17759,7 +17761,7 @@ function renderPlan() {
   const pdir = PVIEW.dir === 'asc' ? 1 : -1;
   const pkey = {
     cat:   r => DATA.cats[r.slug].name.toLowerCase(),
-    meta:  r => r.meta, pagas: r => r.pagas, prev: r => r.prev,
+    meta:  r => r.meta, pagas: r => r.pagas, pg: r => r.pagas - r.conf, conf: r => r.conf, prev: r => r.prev,
     total: r => r.total, restam: r => r.restam,
   }[PVIEW.sort] || (r => r.total);
   rows.sort((a,b) => { const ka = pkey(a), kb = pkey(b); return ka < kb ? -pdir : ka > kb ? pdir : 0; });
@@ -17777,7 +17779,7 @@ function renderPlan() {
     return '<tr class="plan-row' + (aberto ? ' open' : '') + '" data-plan="' + r.slug + '">'
       + '<td><span class="plan-chev">▶</span>' + catCell(r.slug).replace('<div class="cat-cell">', '<div class="cat-cell" style="display:inline-flex">') + '</td>'
       + '<td class="meta-cell" data-slug="' + r.slug + '" contenteditable spellcheck="false" title="Clique pra editar a meta">' + fmt(r.meta) + '</td>'
-      + '<td>' + fmt(r.pagas) + '</td><td>' + fmt(r.prev) + '</td><td>' + fmt(r.total) + '</td>'
+      + '<td>' + fmt(r.pagas - r.conf) + '</td><td>' + fmt(r.conf) + '</td><td>' + fmt(r.prev) + '</td><td>' + fmt(r.total) + '</td>'
       + '<td class="restam-cell' + (over ? ' over' : '') + '">'
       +   '<div class="restam-text">' + (over ? 'Excederam' : 'Restam') + ' <b>' + fmt(Math.abs(r.restam)) + '</b></div>'
       // 29/12 (pedido): amarelo = previstas · verde-água = confirmadas (passaram na Conferência) · verde = pagas (mesmas cores dos ícones das linhas)
@@ -17859,7 +17861,9 @@ function planDetailRow(slug, m) {
         + '</tr>').join('')
       + '<tr class="pd-tot"><td></td><td colspan="5"><div class="pd-chips">'
         + '<span class="pd-chip n">' + tx.length + ' lançamento' + (tx.length > 1 ? 's' : '') + (qq ? ' com “' + ctEsc(qq) + '” <small>(de ' + txAll.length + ')</small>' : '') + '</span>'
-        + '<span class="pd-chip ok">' + statusIcon('half').replace(' title="conferido — fatura ainda não paga"', '') + 'checados <b>' + fmt(soma(pagas)) + '</b> <small>(' + pagas.length + ')</small></span>'
+        + (() => { const a = pagas.filter(t => t.st === 'paid'), b = pagas.filter(t => t.st === 'half'); // 29/12: pagos e checados separados, igual às colunas
+          return (REC && !a.length ? '' : '<span class="pd-chip pg">' + statusIcon('paid') + (REC ? 'recebidos' : 'pagos') + ' <b>' + fmt(soma(a)) + '</b> <small>(' + a.length + ')</small></span>')
+            + (REC && !b.length ? '' : '<span class="pd-chip ok">' + statusIcon('half').replace(' title="conferido — fatura ainda não paga"', '') + 'checados <b>' + fmt(soma(b)) + '</b> <small>(' + b.length + ')</small></span>'); })()
         + '<span class="pd-chip prev">' + statusIcon('pending') + 'previstos <b>' + fmt(soma(prevs)) + '</b> <small>(' + prevs.length + ')</small></span>'
         + '</div></td>'
         + '<td style="text-align:right;white-space:nowrap"><span class="pd-total"' + (REC ? ' style="color:#16a34a"' : '') + '>' + fmt(soma(tx)) + '</span></td><td></td></tr>'
@@ -18558,7 +18562,7 @@ document.addEventListener('click', e => {
 const PVIEW = { sort:'total', dir:'desc', cat:new Set(), modo: (store.get('hub_planej_modo') === 'r' ? 'r' : 'd') };
 const PCOLS_D = [
   { id:'cat', label:'Categoria' }, { id:'meta', label:'Meta planejada' },
-  { id:'pagas', label:'Checadas' }, { id:'prev', label:'Previstas' },
+  { id:'pg', label:'Pagas' }, { id:'conf', label:'Checadas' }, { id:'prev', label:'Previstas' }, // 29/12 (pedido): Pagas separada de Checadas
   { id:'total', label:'Total gasto' }, { id:'restam', label:'Restam' },
 ];
 // aba Receitas (pedido 25/09): sem meta — ajusta direto o valor previsto de cada entrada
@@ -18575,7 +18579,7 @@ function renderPlanHead() {
     const flt = c.id === 'cat'
       ? '<span class="flt-btn' + (PVIEW.cat.size ? ' on' : '') + '" data-pflt="cat" title="Filtrar">⛛</span><div class="col-pop" data-pop="plancat"></div>'
       : '';
-    const ic = c.id === 'pagas' ? '<span class="ph-ic ok" title="checadas">✓</span>'
+    const ic = c.id === 'pg' ? '<span class="ph-ic rec" title="já saiu da conta">✓</span>' : c.id === 'pagas' || c.id === 'conf' ? '<span class="ph-ic ok" title="' + (c.id === 'conf' ? 'passou na Conferência, fatura ainda não paga' : 'recebidas') + '">✓</span>'
              : c.id === 'prev' ? '<span class="ph-ic prev" title="previstas"><svg><use href="#i-clock"/></svg></span>'
              : c.id === 'total' ? (PVIEW.modo === 'r' ? '<span class="ph-ic rec" title="total recebido"><svg><use href="#i-arrow-up"/></svg></span>' : '<span class="ph-ic tot" title="total gasto"><svg><use href="#i-arrow-down"/></svg></span>')
              : '';
