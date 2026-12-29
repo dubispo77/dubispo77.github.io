@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:29:49-03:00">
+<meta name="hub-build" content="2026-12-29T11:31:22-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3685,8 +3685,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#edf6f0 !important}
-#ctXl{position:fixed;z-index:9998;display:none;background:#f6f5f9;color:#17141f;border-radius:12px;box-shadow:0 6px 20px rgba(23,20,31,.13);padding:9px 15px;font-size:13px;line-height:24px}
-#ctXl>div{display:flex;justify-content:space-between;gap:20px;white-space:nowrap}#ctXl span{color:#7a7486}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:500;color:#7a7486;margin-right:3px}
+#finapp .ct-pe{position:sticky;bottom:10px;z-index:3;display:flex;justify-content:flex-end;min-height:36px;margin-top:10px;pointer-events:none}
+#ctXl{display:flex;gap:26px;visibility:hidden;pointer-events:auto;background:#f6f5f9;color:#17141f;border-radius:12px;box-shadow:0 3px 12px rgba(23,20,31,.10);padding:6px 17px;font-size:13px;line-height:24px;white-space:nowrap}#ctXl.on{visibility:visible}
+#ctXl>div{display:flex;gap:8px;align-items:baseline}#ctXl span{color:#7a7486}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:500;color:#7a7486;margin-right:3px}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
 #finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:119px;--aw:137px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:73px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
 #finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 167px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 171px)}#finapp .ct-tab col.k-t{width:112px}
@@ -19085,7 +19086,7 @@ function renderCatTabela() {
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
     <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab)}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', false, T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
-    <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique no nome da categoria para ver os gastos · arraste nos valores para somar (segure Tab ou Cmd para pegar outros) · passe o mouse num gasto para ver os meses · caixinha cinza e traço no meio da barra = média, barra cheia = 2× a média</div>`;
+    <div class="ct-pe"><div id="ctXl"></div></div>`;
   box._ct = { y, cats, nMes }; if (window.ctSelPinta) window.ctSelPinta();
 }
 // 28/12 (pedido): caixinha do gasto com DOIS gráficos lado a lado — "Ano" e "Últimos 12 meses" (opção A, títulos em destaque)
@@ -19295,17 +19296,13 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   const faixa = (a, b) => { const rs = rows(), ks = rs.map(rk), i = ks.indexOf(a.r), j = ks.indexOf(b.r); if (i < 0 || j < 0) return []; const out = [];
     for (let y = Math.min(i, j); y <= Math.max(i, j); y++) for (let x = Math.min(a.c, b.c); x <= Math.max(a.c, b.c); x++) { const td = rs[y].cells[x]; if (td && td.dataset.v) out.push(chave(td)); } return out; };
   const din = v => (v < 0 ? '−' : '') + '<small>R$</small>' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const pos = () => { if (!box || !sel.length) return; const m = mapa(), tds = sel.map(k => m[k]).filter(Boolean); if (!tds.length) return; const u = tds[tds.length - 1].getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
-    let x = u.right + 10, y = u.top + u.height / 2 - h / 2; if (x + w > innerWidth - 8) x = u.left - w - 10; box.style.left = Math.max(8, x) + 'px'; box.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
-    box.style.visibility = u.bottom < 0 || u.top > innerHeight || !u.width ? 'hidden' : ''; };
   window.ctSelPinta = function () {
     const m = mapa(); sel = sel.filter(k => m[k]); document.querySelectorAll('#ct-card td.xl').forEach(t => t.classList.remove('xl')); sel.forEach(k => m[k].classList.add('xl'));
-    if (!box) { box = document.createElement('div'); box.id = 'ctXl'; }
-    if (!box.isConnected) document.body.appendChild(box);
-    if (!sel.length) { box.style.display = 'none'; return; }
+    box = document.getElementById('ctXl'); if (!box) return; // 29/12 (pedido): fixa no canto inferior direito da tabela
+    if (!sel.length) { box.classList.remove('on'); return; }
     const v = sel.map(k => Math.round(parseFloat(m[k].dataset.v) * 100)), soma = v.reduce((a, b) => a + b, 0), sub = v.slice(1).reduce((a, b) => a - b, v[0]);
     box.innerHTML = `<div><span>Soma</span><b>${din(soma / 100)}</b></div><div title="o primeiro que você selecionou menos os outros"><span>Subtração</span><b>${v.length > 1 ? din(sub / 100) : '—'}</b></div><div><span>Média</span><b>${din(soma / v.length / 100)}</b></div>`;
-    box.style.display = 'block'; pos();
+    box.classList.add('on');
   };
   document.addEventListener('mousedown', e => { if (e.button) return; const td = cel(e);
     if (!td) { if (sel.length && !(e.target.closest && e.target.closest('#ctXl, #ct-card td:first-child'))) { sel = []; window.ctSelPinta(); } return; }
@@ -19319,7 +19316,6 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   document.addEventListener('contextmenu', e => { if (e.ctrlKey && cel(e)) e.preventDefault(); });
   document.addEventListener('keydown', e => { if (e.key === 'Tab' && (sobre || sel.length) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { tab = true; e.preventDefault(); } else if (e.key === 'Escape' && sel.length) { sel = []; window.ctSelPinta(); } });
   document.addEventListener('keyup', e => { if (e.key === 'Tab') tab = false; }); window.addEventListener('blur', () => { tab = false; arr = false; });
-  window.addEventListener('scroll', pos, true); window.addEventListener('resize', pos);
 })();
 function renderRegua() {
   const box = document.getElementById('rg-box'); if (!box) return;
