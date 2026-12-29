@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:35:06-03:00">
+<meta name="hub-build" content="2026-12-29T12:37:04-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3679,7 +3679,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (opção 7): cada título numa caixinha cinza, letra preta, sem caixa alta; ano embaixo sem caixa */
 #finapp .ct-ht{display:inline-block;background:#ebe9f0;color:#17141f;border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:17px;white-space:nowrap}
 #finapp .ct-tab .ct-hh{gap:2px}#finapp .ct-tab .ct-hh i{background:none;border:0;padding:0;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#6b6678}
-#finapp .ct-tab th:first-child .ct-ht{position:relative;top:-8px} /* 29/12 (pedido): título Categoria um pouco mais para cima */
+
 /* 29/12 (pedido): caixinhas dos valores 15% menores nas três colunas */
 #finapp .ct-tab .ct-mb,#finapp .ct-tab tr.it .ct-mb{width:73px;font-size:12px;line-height:19px;border-radius:5px}#finapp .ct-tab .ct-mb small.rs{font-size:11px;margin-right:3px}
 /* 29/12 (pedido): abas da tabela — "Mês a mês" ainda sem conteúdo */
@@ -19098,6 +19098,8 @@ function ctVsAnt(a, b, lab, cor) { // a = mês atual, b = mês anterior — 28/1
 // 29/12 (opção 25): média do ano numa caixinha cinza clara, antes da barra; só = sem barra (gastos dentro da categoria)
 const ctMed = (med, mes, cor, tit) => { if (!med) return '—'; const pc = Math.round((mes / med - 1) * 100) + 0; // 29/12 (pedido): mesmo formato do "vs. mês anterior", na cor da categoria
   return `<span class="ct-vm"><span class="ct-mb" title="${tit || 'média do ano'}">${ctR(med)}</span>${ctBarra(mes, med, cor)}<span class="ct-pc ${ctSobe(pc)}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span></span>`; };
+// 29/12 (pedido): embaixo de "Categoria", quantos lançamentos tem o mês aberto
+const ctQtd = () => { const n = DATA.transactions.filter(t => !t.tr && !ctFora(t, CT_TIPO === 'r') && t.d.startsWith(currentMonth)).length, p = CT_TIPO === 'r' ? 'receita' : 'gasto'; return n.toLocaleString('pt-BR') + ' ' + p + (n === 1 ? '' : 's'); };
 const ctH = (t, y) => `<span class="ct-hh"><b class="ct-ht">${t}</b><i>${y}</i></span>`;
 let CT_VISAO = 'x'; const CT_ROL = { m: null, x: 0 }; // 'x' = Raio-x, 'm' = Mês a mês
 function ctCab() {
@@ -19120,7 +19122,7 @@ function renderMesAMes(box) {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}" data-ms="${it.v.map((x, k) => x >= 0.5 ? k : -1).filter(k => k >= 0).join()}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
   const velho = box.querySelector('.ct-rol'); if (velho && velho.clientWidth) CT_ROL.x = velho.scrollLeft;
   box.innerHTML = `${ctCab()}
-    <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${`<col style="width:${CT_W}px">`.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-base"><div class="ct-barra" title="arraste ou use o scroll do mouse aqui"><i></i></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div></div>`;
+    <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${`<col style="width:${CT_W}px">`.repeat(49)}</colgroup><thead><tr><th>${ctH('Categoria', ctQtd())}</th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-base"><div class="ct-barra" title="arraste ou use o scroll do mouse aqui"><i></i></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div></div>`;
   const rol = box.querySelector('.ct-rol'), centro = () => ctCentro(rol);
   // 29/12 (pedido): barra PRÓPRIA (a do Mac some sozinha), sempre visível, presa embaixo da tela enquanto a tabela aparece; arrasta, clica ou usa o scroll em cima dela
   const bar = box.querySelector('.ct-barra'), alca = bar.firstElementChild, uso = () => CT_ROL.barra = Date.now(), maxX = () => rol.scrollWidth - rol.clientWidth;
@@ -19159,7 +19161,7 @@ function renderCatTabela() {
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `${ctCab()}<table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
-    <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
+    <thead><tr><th>${ctH('Categoria', ctQtd())}</th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab, '#6b7280')}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
     <div class="ct-pe"><div id="ctXl"></div></div></div>`;
   box._ct = { y, cats, nMes }; if (window.ctSelPinta) window.ctSelPinta();
