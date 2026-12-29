@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:13:13-03:00">
+<meta name="hub-build" content="2026-12-29T12:17:31-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3686,6 +3686,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .panel.ct-card{padding:0}#finapp .ct-topo{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:17px 22px 4px}#finapp .ct-corpo{padding:4px 22px 14px}#finapp .ct-topo{justify-content:center}#finapp .ct-topo .ct-abas button{font-size:14.1px;padding:6.1px 15.3px}#finapp .ct-abas.ct-tipo{display:flex;width:max-content;margin:-9px 0 -3px 8px;position:relative;z-index:1;border-radius:7px}#finapp .ct-abas.ct-tipo button{font-size:12px;padding:3px 10px} /* 29/12 (pedido): Receitas/Despesas numa linha própria, acima de "Categoria" */
 #finapp .ct-abas{display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden;background:#fff}#finapp .ct-abas button{border:0;background:#fff;font:inherit;font-size:13.8px;font-weight:500;color:#3a3646;padding:6px 15px;cursor:pointer}#finapp .ct-abas button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-abas button.on{background:#45434c;color:#fff;font-weight:600}#finapp .ct-abas button:disabled{cursor:default;color:#8a8598}
 /* 29/12 (pedido): Mês a mês */
+#finapp .ct-oc{font-size:11px;font-weight:500;color:#8a8598;margin-left:8px}#finapp .ct-mm tr[hidden]{display:none}
 #finapp .ct-rol{overflow-x:auto;margin-top:4px;padding-bottom:4px}#finapp .ct-rol::-webkit-scrollbar{height:12px}#finapp .ct-rol::-webkit-scrollbar-track{background:#f3f2f6;border-radius:9px}#finapp .ct-rol::-webkit-scrollbar-thumb{background:#cfccd8;border-radius:9px;border:2px solid #f3f2f6}#finapp .ct-rol::-webkit-scrollbar-thumb:hover{background:#9a95a8}
 #finapp .ct-tab.ct-mm{width:max-content;border-collapse:separate;border-spacing:0;font-size:13px}
 #finapp .ct-mm th:first-child,#finapp .ct-mm td:first-child{position:sticky;left:0;z-index:2;background:var(--card,#fff);box-shadow:1px 0 0 #e6e3ee,-3px 0 0 #fff}#finapp .ct-mm tr.it td:first-child{background:#f7f7f8}#finapp .ct-tab.ct-mm tr.cat:hover td:first-child{background:#f5f5f6}
@@ -19109,16 +19110,24 @@ function renderMesAMes(box) {
   const cl = i => (i === 24 ? ' ab' : '') + (ms[i] > hoje ? ' fu' : '') + (ms[i].slice(5) === '01' && i ? ' an' : '');
   const cel = v => v.map((x, i) => `<td class="mm${cl(i)}"${x >= 0.005 ? ` data-v="${x.toFixed(2)}"` : ''}>${x >= 0.5 ? ctR(x) : '—'}</td>`).join('');
   let h = ''; Object.entries(cats).filter(([, c]) => c.v.some(x => x >= 1)).sort((a, b) => b[1].s - a[1].s || Math.max(...b[1].v) - Math.max(...a[1].v)).forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, cor = cc.color || '#9ca3af', o = CT_OPEN.has(slug);
-    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(cc.name || slug)}</span></td>${cel(c.v)}</tr>`;
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(cc.name || slug)}</span><small class="ct-oc"></small></td>${cel(c.v)}</tr>`;
     if (o) Object.entries(c.its).filter(([, it]) => it.v.some(x => x >= 0.5)).sort((a, b) => (b[1].v[24] >= 0.5) - (a[1].v[24] >= 0.5) || (a[1].v[24] >= 0.5 ? b[1].v[24] - a[1].v[24] : a[0].localeCompare(b[0], 'pt-BR'))).forEach(([nm, it]) => {
-      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}" data-ms="${it.v.map((x, k) => x >= 0.5 ? k : -1).filter(k => k >= 0).join()}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
   const velho = box.querySelector('.ct-rol'); if (velho && velho.clientWidth) CT_ROL.x = velho.scrollLeft;
   box.innerHTML = `${ctCab()}<div class="ct-nav"><button type="button" data-rol="-1" aria-label="Meses anteriores">‹</button><button type="button" data-rol="0">${RG_MN[k0 % 12]} ${String(Math.floor(k0 / 12))}</button><button type="button" data-rol="1" aria-label="Próximos meses">›</button></div>
     <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${'<col style="width:92px">'.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div>`;
   const rol = box.querySelector('.ct-rol'), centro = () => ctCentro(rol);
   // 29/12 (pedido): mouse em cima da barra de rolagem + scroll = anda para os lados
-  rol.addEventListener('wheel', e => { if (e.clientY < rol.getBoundingClientRect().top + rol.clientHeight - 6 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); rol.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 30 : 1); }, { passive: false });
-  const poe = () => { if (!rol.clientWidth) return false; if (CT_ROL.m !== currentMonth) { CT_ROL.m = currentMonth; CT_ROL.x = centro(); } rol.scrollLeft = CT_ROL.x; return true; };
+  rol.addEventListener('wheel', e => { if (e.clientY < rol.getBoundingClientRect().top + rol.clientHeight - 6 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); CT_ROL.barra = Date.now(); rol.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 30 : 1); }, { passive: false });
+  // 29/12 (pedido): linhas dinâmicas — só aparece o gasto que tem valor em algum mês visível; muda conforme anda para os lados
+  const linhas = [...rol.querySelectorAll('tr.it')].map(tr => [tr, tr.dataset.ms.split(',').map(Number)]), pai = () => { for (let p = rol.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p; } return document.scrollingElement; };
+  const dinam = esconde => { if (!rol.clientWidth || !linhas.length) return; const a = Math.ceil(rol.scrollLeft / 92 - .35), b = Math.floor((rol.scrollLeft + rol.clientWidth - 224) / 92 - .65), fora = {}, y0 = rol.getBoundingClientRect().bottom;
+    if (window.ctArr) esconde = false; // arrastando a seleção: não some nada
+    linhas.forEach(([tr, m]) => { const tem = m.some(k => k >= a && k <= b); if (tem) tr.hidden = false; else if (esconde) tr.hidden = true; if (tr.hidden) fora[tr.dataset.cat] = (fora[tr.dataset.cat] || 0) + 1; });
+    rol.querySelectorAll('tr.cat').forEach(tr => { const n = fora[tr.dataset.cat]; tr.querySelector('.ct-oc').textContent = n ? n + (n > 1 ? ' ocultos' : ' oculto') : ''; tr.querySelector('.ct-oc').title = n ? 'gastos sem valor nos meses que estão na tela' : ''; });
+    if (Date.now() - (CT_ROL.barra || 0) < 900) { const d = rol.getBoundingClientRect().bottom - y0; if (d) { const pg = pai(); pg.style.overflowAnchor = 'none'; pg.scrollTo({ top: pg.scrollTop + d, behavior: 'instant' }); } } }; // usando a barra: ela fica parada embaixo do mouse
+  let tEsc = 0; rol.addEventListener('scroll', () => { dinam(false); clearTimeout(tEsc); tEsc = setTimeout(() => dinam(true), 160); }, { passive: true });
+  const poe = () => { if (!rol.clientWidth) return false; if (CT_ROL.m !== currentMonth) { CT_ROL.m = currentMonth; CT_ROL.x = centro(); } rol.scrollLeft = CT_ROL.x; dinam(true); return true; };
   if (!poe()) { const ro = new ResizeObserver(() => { if (poe()) ro.disconnect(); }); ro.observe(rol); }
   if (window.ctSelPinta) window.ctSelPinta();
 }
@@ -19350,7 +19359,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
   const chave = td => rk(td.parentElement) + '#' + td.cellIndex;
   const cel = e => { const t = e.target.closest && e.target.closest('#ct-card tbody td, #ct-card tfoot td'); return t && t.cellIndex > 0 ? t : null; };
   const mapa = () => { const m = {}; rows().forEach(tr => [...tr.cells].forEach(td => { if (td.dataset.v) m[chave(td)] = td; })); return m; };
-  const faixa = (a, b) => { const rs = rows(), ks = rs.map(rk), i = ks.indexOf(a.r), j = ks.indexOf(b.r); if (i < 0 || j < 0) return []; const out = [];
+  const faixa = (a, b) => { const rs = rows().filter(tr => !tr.hidden), ks = rs.map(rk), i = ks.indexOf(a.r), j = ks.indexOf(b.r); if (i < 0 || j < 0) return []; const out = [];
     for (let y = Math.min(i, j); y <= Math.max(i, j); y++) for (let x = Math.min(a.c, b.c); x <= Math.max(a.c, b.c); x++) { const td = rs[y].cells[x]; if (td && td.dataset.v) out.push(chave(td)); } return out; };
   const din = v => '<small>R$</small>' + (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ct-card [data-tipo]'); if (!b || b.dataset.tipo === CT_TIPO) return; CT_TIPO = b.dataset.tipo; sel = []; base = []; anc = null; renderCatTabela(); });
@@ -19368,7 +19377,7 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
     e.preventDefault(); const p = { r: rk(td.parentElement), c: td.cellIndex }, k = chave(td), mais = tab || e.metaKey || e.ctrlKey;
     if (e.shiftKey && anc) { sel = [...new Set([...base, ...faixa(anc, p)])]; window.ctSelPinta(); return; }
     if (mais && sel.includes(k)) { sel = sel.filter(x => x !== k); base = sel.slice(); window.ctSelPinta(); return; }
-    base = mais ? sel.slice() : []; anc = p; arr = true; ult = ''; sel = [...new Set([...base, ...(td.dataset.v ? [k] : [])])]; window.ctSelPinta(); });
+    base = mais ? sel.slice() : []; anc = p; arr = window.ctArr = true; ult = ''; sel = [...new Set([...base, ...(td.dataset.v ? [k] : [])])]; window.ctSelPinta(); });
   let ult = '', mx = 0, my = 0, raf = 0;
   const estende = td => { const c = { r: rk(td.parentElement), c: td.cellIndex }, u = c.r + '#' + c.c; if (u === ult) return; ult = u;
     const f = faixa(anc, c), i0 = f.indexOf(anc.r + '#' + anc.c); if (i0 > 0) f.reverse(); /* arrastou de baixo pra cima: o primeiro continua sendo o de onde saiu */ sel = [...new Set([...base, ...f])]; window.ctSelPinta(); };
@@ -19382,12 +19391,12 @@ document.addEventListener('mousemove', e => { let td0 = e.target.closest && e.ta
     const x = lim(mx, esq + 5, Math.min(q.right, innerWidth) - 5), y = lim(my, Math.max(c0.top + 4, 4), Math.min(c1.bottom - 4, innerHeight - 4));
     const linha = [...tb.tBodies[0].rows, tb.tFoot.rows[0]].find(l => { const z = l.getBoundingClientRect(); return y >= z.top && y < z.bottom; }); if (linha) { const td = [...linha.cells].slice(1).find(t => { const z = t.getBoundingClientRect(); return x >= z.left && x < z.right; }); if (td) estende(td); }
     raf = requestAnimationFrame(anda); };
-  document.addEventListener('mousemove', e => { if (!arr) return; mx = e.clientX; my = e.clientY; if (!(e.buttons & 1)) { arr = false; return; } if (!raf) raf = requestAnimationFrame(anda); });
+  document.addEventListener('mousemove', e => { if (!arr) return; mx = e.clientX; my = e.clientY; if (!(e.buttons & 1)) { arr = window.ctArr = false; return; } if (!raf) raf = requestAnimationFrame(anda); });
   document.addEventListener('mouseover', e => { sobre = !!(e.target.closest && e.target.closest('#ct-card')); });
-  document.addEventListener('mouseup', () => { arr = false; ult = ''; });
+  document.addEventListener('mouseup', () => { arr = window.ctArr = false; ult = ''; });
   document.addEventListener('contextmenu', e => { if (e.ctrlKey && cel(e)) e.preventDefault(); });
   document.addEventListener('keydown', e => { if (e.key === 'Tab' && (sobre || sel.length) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { tab = true; e.preventDefault(); } else if (e.key === 'Escape' && sel.length) { sel = []; window.ctSelPinta(); } });
-  document.addEventListener('keyup', e => { if (e.key === 'Tab') tab = false; }); window.addEventListener('blur', () => { tab = false; arr = false; });
+  document.addEventListener('keyup', e => { if (e.key === 'Tab') tab = false; }); window.addEventListener('blur', () => { tab = false; arr = window.ctArr = false; });
 })();
 function renderRegua() { // 29/12 (letra A): calendário de meses num quadradinho que abre no botão "Período"
   const box = document.getElementById('rg-box'); if (!box) return;
