@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:46:47-03:00">
+<meta name="hub-build" content="2026-12-29T11:47:16-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19070,7 +19070,7 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   // 28/12: opção 3 — etiqueta cinza com o mês anterior, barra (contorno = anterior, cheia = atual), valor atual e %
   const chip = `<span class="ct-mb" title="${lab || 'mês anterior'}"><small class="rs">R$</small>${b >= 0.5 ? f(b) : '0'}</span>`; // 29/12 (pedido): só o valor, igual às caixinhas das médias
   const W2 = 110, svg = `<svg viewBox="0 0 112 22" preserveAspectRatio="none" height="22" style="vertical-align:middle;flex:none">`
-    + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#9a95a8" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
+    + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#837f8f" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
     + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + `</svg>`;
   return `<span class="ct-va">${chip}${svg}${pct}</span>` /* 29/12 (pedido): sem repetir o valor do mês, que já tem coluna */; }
 // 29/12 (opção 25): média do ano numa caixinha cinza clara, antes da barra; só = sem barra (gastos dentro da categoria)
