@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:42:39-03:00">
+<meta name="hub-build" content="2026-12-29T11:44:15-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3718,6 +3718,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #hubAutoNome mark{background:#fde8c8;color:inherit;border-radius:3px;padding:0 1px}
 #hubAutoNome small{font-size:11.5px;color:#9a95a8;flex:none}
 /* 28/12: régua de meses (vários meses, atravessa anos) abaixo das abas */
+/* 29/12 (pedido): cores dos gráficos 30% mais opacas (30% em direção ao cinza); as % continuam vivas */
+#finapp .dn-card .donut-wrap svg g,#finapp .dn-card .legend-dot,#finapp .ct-tab .ct-tr i,#finapp .ct-va>svg{filter:contrast(.7) brightness(1.06)}
 /* 29/12: card único de receitas e despesas */
 #finapp .panel.dn-card{padding:0;overflow:visible}
 #finapp .dn-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 22px;border-bottom:1px solid var(--border,#eeecf2)}#finapp .dn-tit{font-size:15px;font-weight:600;color:var(--ink)}
@@ -4236,7 +4238,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
     <div class="panel dn-card">
       <div class="dn-topo"><span class="dn-tit">Receitas e despesas</span>
         <div class="dn-acoes"><div class="dn-tabs" id="donut-tabs"></div>
-          <div class="rg-wrap"><button type="button" class="rg-bt" id="rg-bt" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span id="rg-lab">Período</span><svg class="s" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="rg-wrap"><button type="button" class="rg-bt" id="rg-bt" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span id="rg-lab">Selecionar meses</span><svg class="s" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="rg-pop" id="rg-row"><div class="rg-ano"><button type="button" data-rga="-1" aria-label="Ano anterior">‹</button><b id="rg-ano"></b><button type="button" data-rga="1" aria-label="Próximo ano">›</button></div><div class="rg-box" id="rg-box"></div><div class="rg-pe"><div class="rg-seg" id="rg-seg"><button type="button" data-m="t" class="on">Total</button><button type="button" data-m="m">Média</button></div><button type="button" class="rg-x" id="rg-x">✕ Limpar</button></div></div>
           </div></div></div>
     <div class="cat-row dn-par">
@@ -19333,7 +19335,7 @@ function renderRegua() { // 29/12 (letra A): calendário de meses num quadradinh
   document.querySelectorAll('#rg-seg button').forEach(b => { b.disabled = n < 2; b.classList.toggle('on', b.dataset.m === RG.modo); b.title = n < 2 ? 'marque 2 ou mais meses' : ''; });
   const gm = document.getElementById('donut-gm'); if (gm) gm.classList.toggle('rg-off', on);
   const an = k => String(Math.floor(k / 12)).slice(2), mn = k => RG_MN[k % 12];
-  document.getElementById('rg-lab').textContent = !on ? 'Período' : n < 2 ? mn(lo) + ' ' + an(lo) : (an(lo) === an(hi) ? mn(lo) : mn(lo) + ' ' + an(lo)) + ' - ' + mn(hi) + ' ' + an(hi);
+  document.getElementById('rg-lab').textContent = !on ? 'Selecionar meses' : n < 2 ? mn(lo) + ' ' + an(lo) : (an(lo) === an(hi) ? mn(lo) : mn(lo) + ' ' + an(lo)) + ' - ' + mn(hi) + ' ' + an(hi);
   document.getElementById('rg-bt').classList.toggle('on', on);
 }
 function rgAbre(v) { const w = document.getElementById('rg-row'), b = document.getElementById('rg-bt'); if (!w) return; if (v && !w.classList.contains('ab')) { RG.ano = rgAtivo() ? Math.floor(Math.max(RG.a, RG.b) / 12) : +currentMonth.slice(0, 4); renderRegua(); } w.classList.toggle('ab', v); b.setAttribute('aria-expanded', v); }
