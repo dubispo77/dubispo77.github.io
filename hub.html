@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T10:25:00-03:00">
+<meta name="hub-build" content="2026-12-29T10:25:29-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3556,7 +3556,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .restam-bar.rb3{ display:flex; background:#eceaf0; } #finapp .restam-bar.rb3 i{ display:block; height:100%; flex:none; }
 #finapp .restam-bar.rb3 .paga, #finapp .restam-legend-dot.paga{ background:var(--green); } #finapp .restam-bar.rb3 .conf, #finapp .restam-legend-dot.conf{ background:#14b8a6; } #finapp .restam-bar.rb3 .prev, #finapp .restam-legend-dot.prev{ background:#fbbf24; }
 #finapp .restam-bar.rb3 .rb-l{ position:absolute; top:0; line-height:22px; padding:0 12px; font-size:12px; font-weight:700; color:#fff; white-space:nowrap; } #finapp .restam-bar.rb3 .rb-l.esc{ color:#17141f; }
-#finapp .restam-legend.lg3{ gap:1px 10px; flex-wrap:wrap; white-space:nowrap; line-height:1.5; min-height:17px; } #finapp .lg3 .restam-legend-item{ gap:5px; line-height:1.5; }
+#finapp .restam-legend.lg3{ font-size:10.5px; gap:1px 8px; flex-wrap:wrap; white-space:nowrap; line-height:1.5; min-height:17px; } #finapp .lg3 .restam-legend-item{ gap:4px; line-height:1.5; } #finapp .lg3 .restam-legend-dot{ width:8px; height:8px; }
 #finapp .restam-cell.over .restam-legend-dot.paid{ background: var(--red); }
 #finapp .restam-cell.over .restam-legend-dot.predicted{ background: #fca5a5; }
 #finapp .restam-progress{ display: none; }
@@ -17725,7 +17725,7 @@ function renderPlan() {
       // 29/12 (pedido): amarelo = previstas · verde-água = confirmadas (passaram na Conferência) · verde = pagas (mesmas cores dos ícones das linhas)
       +   (() => { const base = Math.max(r.meta, r.total) || 1, pg = r.pagas - r.conf, w = v => (v / base * 100).toFixed(2), lbl = r.meta ? pctTotal.toFixed(2).replace('.', ',') + '%' : 'sem meta', cheio = r.total / base;
           const p0 = v => (r.meta ? v / r.meta * 100 : 0).toFixed(0) + '%', dentro = cheio >= .3;
-          const it = (c, tit, nome, v) => v < .005 ? '' : '<span class="restam-legend-item" title="' + tit + ': ' + fmt(v) + '"><span class="restam-legend-dot ' + c + '"></span>' + nome + ' ' + p0(v) + '</span>';
+          const it = (c, tit, nome, v) => '<span class="restam-legend-item" title="' + tit + ': ' + fmt(v) + '"><span class="restam-legend-dot ' + c + '"></span>' + nome + ' ' + p0(v) + '</span>';
           return '<div class="restam-bar rb3"><i class="paga" style="width:' + w(pg) + '%"></i><i class="conf" style="width:' + w(r.conf) + '%"></i><i class="prev" style="width:' + w(r.prev) + '%"></i>'
             + '<b class="rb-l' + (!dentro || r.prev / base > .12 ? ' esc' : '') + '" style="' + (dentro ? 'right:' + (100 - cheio * 100).toFixed(2) + '%' : 'left:' + (cheio * 100).toFixed(2) + '%') + '">' + lbl + '</b></div>'
             + '<div class="restam-legend lg3">' + it('paga', 'Já saiu da conta', 'pagas', pg) + it('conf', 'Passou na Conferência, fatura ainda não paga', 'confirmadas', r.conf) + it('prev', 'Previsão, ainda não aconteceu', 'previstas', r.prev) + '</div>'; })()
