@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T10:10:56-03:00">
+<meta name="hub-build" content="2026-12-29T10:17:51-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3969,6 +3969,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .acc-chip-card{ min-height: 96px; }
 #finapp .acc-chip-card .cc-bank-name{ font-size: 11.5px; font-weight: 700; letter-spacing: .03em; opacity: 1; }
 #finapp .acc-chip-card.cred .cc-bank-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+#finapp .acc-chip-card .cc-vm{ display:flex; align-items:center; gap:10px; margin-top:6px; min-width:0; } #finapp .acc-chip-card .cc-vm .dcb-val{ margin-top:0; }
+#finapp .acc-chip-card .cc-mes{ background:#fff; border-radius:6px; padding:2px 9px; font-size:12px; font-weight:700; line-height:1.4; white-space:nowrap; }
 #finapp .acc-chip-card .cc-tl{ position:relative; height:7px; border-radius:6px; background:rgba(255,255,255,.25); margin:10px 8px 8px 0; }
 #finapp .acc-chip-card .cc-tl i{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:#fff; }
 #finapp .acc-chip-card .cc-tl .mk{ position:absolute; top:-4px; width:15px; height:15px; border-radius:50%; border:3px solid #fff; background:transparent; transform:translateX(-50%); box-sizing:border-box; }
@@ -18116,8 +18118,8 @@ function renderAccounts() {
       if (vencida && aberta) badge = '<span class="cc-st vencida">⚠ vencida ' + dmy(vc) + ' · não paga</span>';
       else if (ultima) badge = '<span class="cc-st paga">✓ ' + MONTH_NAMES[ultima.m.slice(5)] + ' paga</span>';
       let estado = '';
-      if (fz && hj < fz) { const n = dias(hj, fz); estado = 'aberta · ' + (n === 0 ? 'fecha hoje' : n === 1 ? 'fecha amanhã' : 'fecha em ' + n + ' dias'); }
-      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : (fzOk ? 'fechada' : 'aberta') + ' · vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
+      if (fz && hj < fz) { const n = dias(hj, fz); estado = n === 0 ? 'fecha hoje' : n === 1 ? 'fecha amanhã' : 'fecha em ' + n + ' dias'; }
+      else if (vc && hj <= vc) { const n = dias(hj, vc); estado = n === 0 ? 'vence hoje' : 'vence em ' + n + (n === 1 ? ' dia' : ' dias'); }
       else if (vc) estado = 'venceu há ' + dias(vc, hj) + ' dias';
       if (aberta && aberta.st === 'partial' && aberta.pago) estado += ' · pagou ' + fmt(aberta.pago);
       let tl = '';
@@ -18133,9 +18135,10 @@ function renderAccounts() {
       const livre = inv && inv.limit ? Math.max(inv.limit - valor, 0) : 0;
       return '<div class="acc-chip-card cred' + sel(key) + '" data-selacc="' + key + '" style="background:linear-gradient(135deg,' + c1 + ',' + c2 + ')" title="' + (inv && inv.limit ? fmt(livre) + ' livre no limite' : '') + '">'
         + '<div class="cc-bank-name">' + a.name + badge + '</div>'
-        + '<div class="dcb-val">' + fmt(valor) + '</div>'
+        // 29/12 (opção C): etiqueta branca com o mês da fatura e a situação, ao lado do valor
+        + '<div class="cc-vm"><div class="dcb-val">' + fmt(valor) + '</div><span class="cc-mes" style="color:' + c2 + '">' + (mn => mn.charAt(0).toUpperCase() + mn.slice(1))(MONTH_NAMES[mesFat.slice(5)]) + ' · ' + (vencida && aberta ? 'vencida' : fzOk && hj >= fz ? 'fechada' : 'aberta') + '</span></div>'
         + tl
-        + '<div class="cc-tl-leg"><span>fatura de ' + MONTH_NAMES[mesFat.slice(5)] + (estado ? ' · ' + estado : '') + '</span>'
+        + '<div class="cc-tl-leg"><span>' + estado + '</span>'
         + (fz && vc ? '<span' + (fzOk ? '' : ' title="data prevista — o banco ainda não confirmou"') + '>fecha ' + (fzOk ? '' : '~') + dmy(fz) + ' · vence ' + dmy(vc) + '</span>' : '') + '</div>'
         + '</div>';
     }
