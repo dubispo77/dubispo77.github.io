@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T07:59:43-03:00">
+<meta name="hub-build" content="2026-12-29T08:08:50-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -4095,9 +4095,9 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
     <div class="plan-summary-row">
       <div class="plan-summary over"><div class="icon-circle"><svg class="iconic"><use href="#i-trending-down"/></svg></div><div class="plan-summary-content"><div class="label" id="kpiRestamLabel">Restam</div><div class="val" id="kpiRestamVal"></div></div></div>
       <div class="plan-summary income"><div class="icon-circle"><svg class="iconic"><use href="#i-arrow-up"/></svg></div><div class="plan-summary-content"><div class="label">Receitas do mês</div><div class="val" id="kpiPlanRec"></div></div></div>
-      <div class="plan-summary expenses"><div class="icon-circle"><svg class="iconic"><use href="#i-arrow-down"/></svg></div><div class="plan-summary-content"><div class="label">Gastos do mês</div><div class="val" id="kpiPlanGastos"></div></div></div>
-      <div class="plan-summary balance"><div class="icon-circle"><svg class="iconic"><use href="#i-balance"/></svg></div><div class="plan-summary-content"><div class="label">Balanço do mês</div><div class="val" id="kpiPlanBal"></div></div></div>
-      <div class="plan-summary savings"><div class="icon-circle"><svg class="iconic"><use href="#i-target"/></svg></div><div class="plan-summary-content"><div class="label">Economia do mês</div><div class="val" id="kpiPlanEco"></div></div></div>
+      <div class="plan-summary expenses"><div class="icon-circle"><svg class="iconic"><use href="#i-arrow-down"/></svg></div><div class="plan-summary-content"><div class="label">Gastos planejados</div><div class="val" id="kpiPlanGastos"></div></div></div>
+      <div class="plan-summary balance"><div class="icon-circle"><svg class="iconic"><use href="#i-balance"/></svg></div><div class="plan-summary-content"><div class="label">Balanço planejado</div><div class="val" id="kpiPlanBal"></div></div></div>
+      <div class="plan-summary savings"><div class="icon-circle"><svg class="iconic"><use href="#i-target"/></svg></div><div class="plan-summary-content"><div class="label">Economia planejada</div><div class="val" id="kpiPlanEco"></div></div></div>
     </div>
 
     <div class="plan-layout">
@@ -17729,18 +17729,15 @@ function renderPlan() {
   const rec = txOf(m, t => !t.tr && t.val > 0).reduce((s,t) => s + t.val, 0);
   const restam = metas - gasto;
   const pct = metas ? (gasto / metas * 100) : 0;
-  setText('kpiRestamLabel', 'Restam da meta (usou ' + pct.toFixed(0) + '%)');
+  setText('kpiRestamLabel', 'Restam (' + pct.toFixed(2).replace('.', ',') + '%)');
   setText('kpiRestamVal', fmtS(restam));
   setText('kpiPlanRec', fmt(rec));
   // 25/09 ("mudo os valores no planejamento e nada acontece"): os 3 cards "planejados" seguem as METAS
   // (o que ele planejou), não o gasto lançado — o gasto real/previsto continua no card Restam.
-  // 28/12 (pedido): Gastos, Balanço e Economia passam a ser SÓ do mês (o que entrou e saiu nele), não a meta.
-  // A meta continua no card Restam (meta − gasto).
-  // gasto do mês = soma do "Total gasto" de TODAS as categorias de despesa (não muda com filtro nem com a aba Receitas)
-  const gastoMes = Math.abs(txOf(m, t => !t.tr && t.val < 0).reduce((s2, t) => s2 + t.val, 0));
-  setText('kpiPlanGastos', fmt(gastoMes));
-  setText('kpiPlanBal', fmtS(rec - gastoMes));
-  setText('kpiPlanEco', rec ? ((rec - gastoMes) / rec * 100).toFixed(2).replace('.', ',') + '%' : '—');
+  // 29/12 (pedido): voltou a ser assim em todos os meses.
+  setText('kpiPlanGastos', fmt(metas));
+  setText('kpiPlanBal', fmtS(rec - metas));
+  setText('kpiPlanEco', rec ? ((rec - metas) / rec * 100).toFixed(2).replace('.', ',') + '%' : '—');
   const kpiRestamCard = document.getElementById('kpiRestamVal');
   if (kpiRestamCard) {
     const card = kpiRestamCard.closest('.plan-summary');
