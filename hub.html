@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:05:46-03:00">
+<meta name="hub-build" content="2026-12-29T11:07:45-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3676,10 +3676,13 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-tab th:not(:first-child),#finapp .ct-tab td:not(:first-child){text-align:center}
 #finapp .ct-tab td{padding:3px 8px;height:36px}#finapp .ct-tab tr.it td{padding:2px 8px;height:32px}#finapp .ct-tab tr.it td:first-child{padding-left:40px} /* 29/12 (pedido): linhas mais juntas */
 #finapp .ct-mb{background:#f3f2f6;color:#17141f;flex:none;width:86px;text-align:center;font-size:13px;font-weight:600;line-height:22px;border-radius:6px}#finapp .ct-mb small.rs{font-size:12px;margin-right:4px} /* 29/12 (pedido): R$ maior nas colunas vs. média e vs. mês anterior */ #finapp .ct-va .ct-vat small.rs{font-size:12.6px;margin-right:4px} #finapp .ct-va .ct-chip small.rs{font-size:10.56px;margin-right:3px}#finapp .ct-va .ct-chip{font-size:11px}#finapp .ct-tab tr.it .ct-mb{background:#ebe9f0;font-size:12.5px;line-height:20px}#finapp .ct-tr.vz{background:none}
+/* 29/12 (opção 7): cada título numa caixinha cinza, letra preta, sem caixa alta; ano embaixo sem caixa */
+#finapp .ct-ht{display:inline-block;background:#ebe9f0;color:#17141f;border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;line-height:17px;white-space:nowrap}
+#finapp .ct-tab .ct-hh{gap:2px}#finapp .ct-tab .ct-hh i{background:none;border:0;padding:0;font-size:11px;color:#7a7486}#finapp .ct-tab th:first-child{vertical-align:top}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
-#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:88px;--aw:92px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:98px var(--aw) 74px 58px}#finapp .ct-va>svg{width:var(--aw)}
-#finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 180px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 272px)}#finapp .ct-tab col.k-t{width:112px}
-@media(max-width:1440px){#finapp .ct-tab{--bw:46px;--aw:56px}#finapp .ct-tab td,#finapp .ct-tab th{padding-left:5px;padding-right:5px}#finapp .ct-tab tr.it td:not(:first-child){padding-left:5px;padding-right:5px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 172px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 266px)}}
+#finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:106px;--aw:112px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:98px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
+#finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 180px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 196px)}#finapp .ct-tab col.k-t{width:112px}
+@media(max-width:1440px){#finapp .ct-tab{--bw:58px;--aw:76px}#finapp .ct-tab td,#finapp .ct-tab th{padding-left:5px;padding-right:5px}#finapp .ct-tab tr.it td:not(:first-child){padding-left:5px;padding-right:5px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 172px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 188px)}}
 #finapp .ct-tab tr.cat td:nth-child(2),#finapp .ct-tab tr.cat td:last-child{font-weight:600}#finapp .ct-tab tr.it td:nth-child(2),#finapp .ct-tab tr.it td:last-child{font-weight:500} /* 29/12 (pedido): mês e total ano com um pouco mais de negrito */
 #finapp .ct-tab tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--border,#e6e3ee)}
 #ctTT{position:fixed;z-index:9999;pointer-events:none;background:#1f1b2d;color:#fff;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;width:390px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -19048,13 +19051,12 @@ function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: op
   const W2 = 110, svg = `<svg viewBox="0 0 112 22" preserveAspectRatio="none" height="22" style="vertical-align:middle;flex:none">`
     + (b >= 0.5 ? `<rect x="1" y="1" width="${b / mx * W2}" height="20" rx="4" fill="none" stroke="#9a95a8" stroke-width="1.3" stroke-dasharray="3 2"/>` : '')
     + (a >= 0.5 ? `<rect x="1" y="4.5" width="${a / mx * W2}" height="13" rx="3" fill="${col}"/>` : '') + `</svg>`;
-  const atual = `<span class="ct-vat"><small class="rs">R$</small>${f(a)}</span>`;
-  return `<span class="ct-va">${chip}${svg}${atual}${pct}</span>`; }
+  return `<span class="ct-va">${chip}${svg}${pct}</span>` /* 29/12 (pedido): sem repetir o valor do mês, que já tem coluna */; }
 // 29/12 (opção 25): média do ano numa caixinha cinza clara, antes da barra; só = sem barra (gastos dentro da categoria)
 const ctMed = (med, mes, cor, so, tit) => { if (!med) return '—'; const pc = Math.round((mes / med - 1) * 100) + 0, w = Math.min(100, mes / (2 * med) * 100);
   return `<span class="ct-vm"><span class="ct-mb" title="${tit || 'média do ano'}">${ctR(med)}</span>`
     + (so ? '<span class="ct-tr vz"></span><span class="ct-pc"></span>' : `<span class="ct-tr"><i style="width:${w}%;background:${cor}"></i><em></em></span><span class="ct-pc ${pc > 0 ? 'ct-up' : 'ct-dn'}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : ''}${pc.toLocaleString('pt-BR')}%</span>`) + '</span>'; };
-const ctH = (t, y) => `<span class="ct-hh">${t}<i>${y}</i></span>`;
+const ctH = (t, y) => `<span class="ct-hh"><b class="ct-ht">${t}</b><i>${y}</i></span>`;
 function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
   let box = document.getElementById('ct-card');
@@ -19070,7 +19072,7 @@ function renderCatTabela() {
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-v"><col class="k-v"><col class="k-a"><col class="k-t"></colgroup>
-    <thead><tr><th>Categoria</th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', 'até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4))}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
+    <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', 'até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4))}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + '/' + ant.slice(2, 4))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c">${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c">${ctMed(t12 / 12, tm, '#6b7280', false, T12)}</td><td class="c">${ctVsAnt(tm, tant, antLab)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · caixinha cinza e traço no meio da barra = média, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes };
