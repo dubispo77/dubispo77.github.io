@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:23:44-03:00">
+<meta name="hub-build" content="2026-12-29T12:24:18-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3694,7 +3694,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-mm th:first-child,#finapp .ct-mm td:first-child{position:sticky;left:0;z-index:2;background:var(--card,#fff);box-shadow:1px 0 0 #e6e3ee,-3px 0 0 #fff}#finapp .ct-mm tr.it td:first-child{background:#f7f7f8}#finapp .ct-tab.ct-mm tr.cat:hover td:first-child{background:#f5f5f6}
 #finapp .ct-tab.ct-mm th.mm{padding-left:0;padding-right:0}#finapp .ct-mm td.mm small.rs{margin-right:3px}#finapp .ct-tab.ct-mm td.mm{padding-left:2px;padding-right:2px;font-weight:500}#finapp .ct-tab.ct-mm tfoot td.mm{font-weight:700}#finapp .ct-tab.ct-mm tr.cat td.mm{font-weight:600}
 #finapp .ct-mm .an{border-left:1.5px solid #cfccd8}#finapp .ct-mm td.fu{color:#6b6678}#finapp .ct-mm th.fu .ct-ht{background:#fef3c7}#finapp .ct-mm td.ab,#finapp .ct-mm th.ab{background:#f3f2f6}#finapp .ct-mm th.ab{border-radius:8px 8px 0 0}#finapp .ct-mm th.ab .ct-ht{background:#45434c;color:#fff}
-#finapp .ct-nav{position:absolute;right:22px;top:17px;display:inline-flex;border:1.2px solid #d9d6e0;border-radius:9px;overflow:hidden}#finapp .ct-nav button{border:0;background:#fff;font:inherit;font-size:13.8px;font-weight:500;color:#3a3646;padding:6px 13px;cursor:pointer}#finapp .ct-nav button+button{border-left:1.2px solid #d9d6e0}#finapp .ct-nav button:hover{background:#f6f5f9}#finapp .panel.ct-card{position:relative}
+#finapp .panel.ct-card{position:relative}
 #finapp .ct-leg{display:flex;gap:16px;margin-right:auto;font-size:12px;color:#7a7486}#finapp .ct-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#45434c;margin-right:6px;vertical-align:-1px}#finapp .ct-leg i.f{background:#fcd34d}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
@@ -19117,7 +19117,7 @@ function renderMesAMes(box) {
     if (o) Object.entries(c.its).filter(([, it]) => it.v.some(x => x >= 0.5)).sort((a, b) => (b[1].v[24] >= 0.5) - (a[1].v[24] >= 0.5) || (a[1].v[24] >= 0.5 ? b[1].v[24] - a[1].v[24] : a[0].localeCompare(b[0], 'pt-BR'))).forEach(([nm, it]) => {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}" data-ms="${it.v.map((x, k) => x >= 0.5 ? k : -1).filter(k => k >= 0).join()}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
   const velho = box.querySelector('.ct-rol'); if (velho && velho.clientWidth) CT_ROL.x = velho.scrollLeft;
-  box.innerHTML = `${ctCab()}<div class="ct-nav"><button type="button" data-rol="-1" aria-label="Meses anteriores">‹</button><button type="button" data-rol="0">${RG_MN[k0 % 12]} ${String(Math.floor(k0 / 12))}</button><button type="button" data-rol="1" aria-label="Próximos meses">›</button></div>
+  box.innerHTML = `${ctCab()}
     <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${`<col style="width:${CT_W}px">`.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-base"><div class="ct-barra" title="arraste ou use o scroll do mouse aqui"><i></i></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div></div>`;
   const rol = box.querySelector('.ct-rol'), centro = () => ctCentro(rol);
   // 29/12 (pedido): barra PRÓPRIA (a do Mac some sozinha), sempre visível, presa embaixo da tela enquanto a tabela aparece; arrasta, clica ou usa o scroll em cima dela
@@ -19139,9 +19139,8 @@ function renderMesAMes(box) {
   if (!poe()) { const ro = new ResizeObserver(() => { if (poe()) ro.disconnect(); }); ro.observe(rol); }
   if (window.ctSelPinta) window.ctSelPinta();
 }
-document.addEventListener('click', e => { const c = s => e.target.closest && e.target.closest(s), v = c('#ct-card [data-visao]'), n = c('#ct-card [data-rol]');
-  if (v && v.dataset.visao !== CT_VISAO) { CT_VISAO = v.dataset.visao; CT_ROL.m = null; if (window.ctSelLimpa) window.ctSelLimpa(); renderCatTabela(); }
-  if (n) { const rol = document.querySelector('#ct-card .ct-rol'), d = +n.dataset.rol; rol.scrollTo({ left: d ? Math.round(rol.scrollLeft / CT_W + d * 6) * CT_W : ctCentro(rol), behavior: 'smooth' }); } });
+document.addEventListener('click', e => { const c = s => e.target.closest && e.target.closest(s), v = c('#ct-card [data-visao]');
+  if (v && v.dataset.visao !== CT_VISAO) { CT_VISAO = v.dataset.visao; CT_ROL.m = null; if (window.ctSelLimpa) window.ctSelLimpa(); renderCatTabela(); } });
 function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.dn-card'); if (!catRow) return;
   let box = document.getElementById('ct-card');
