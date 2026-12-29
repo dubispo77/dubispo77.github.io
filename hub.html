@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:31:22-03:00">
+<meta name="hub-build" content="2026-12-29T11:32:52-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3685,9 +3685,10 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 29/12 (pedido): seleção estilo Excel */
 #finapp .ct-tab tbody td:not(:first-child),#finapp .ct-tab tfoot td:not(:first-child){cursor:cell;user-select:none;-webkit-user-select:none}
 #finapp .ct-tab td.xl,#finapp .ct-tab tr.it td.xl,#finapp .ct-tab tr.cat:hover td.xl{background:#edf6f0 !important}
-#finapp .ct-pe{position:sticky;bottom:10px;z-index:3;display:flex;justify-content:flex-end;min-height:36px;margin-top:10px;pointer-events:none}
-#ctXl{display:flex;gap:26px;visibility:hidden;pointer-events:auto;background:#f6f5f9;color:#17141f;border-radius:12px;box-shadow:0 3px 12px rgba(23,20,31,.10);padding:6px 17px;font-size:13px;line-height:24px;white-space:nowrap}#ctXl.on{visibility:visible}
-#ctXl>div{display:flex;gap:8px;align-items:baseline}#ctXl span{color:#7a7486}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:500;color:#7a7486;margin-right:3px}
+#finapp .ct-pe{position:sticky;bottom:10px;z-index:3;display:flex;justify-content:flex-end;align-items:center;min-height:32px;margin-top:10px;pointer-events:none}
+/* opção 3: três caixinhas iguais às da tabela */
+#ctXl{display:flex;gap:8px;visibility:hidden;pointer-events:auto;color:#17141f;font-size:13px;line-height:21px;white-space:nowrap}#ctXl.on{visibility:visible}
+#ctXl>div{display:flex;gap:9px;align-items:baseline;background:#f3f2f6;border-radius:6px;padding:4px 11px;box-shadow:0 0 0 3px #fff}#ctXl span{color:#7a7486;font-size:12px}#ctXl b{font-weight:600}#ctXl small{font-size:11px;font-weight:600;color:#7a7486;margin-right:3px}
 /* 29/12: duas colunas de média — larguras por tamanho de janela */
 #finapp .ct-tab td:not(:first-child){text-overflow:clip}#finapp .ct-tab{--bw:119px;--aw:137px}#finapp .ct-tab .ct-tr{width:var(--bw)}#finapp .ct-tab .ct-va{grid-template-columns:73px var(--aw) 62px}#finapp .ct-va>svg{width:var(--aw)}
 #finapp .ct-tab col.k-m{width:100px}#finapp .ct-tab col.k-v{width:calc(var(--bw) + 167px)}#finapp .ct-tab col.k-a{width:calc(var(--aw) + 171px)}#finapp .ct-tab col.k-t{width:112px}
