@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T18:20:23-03:00">
+<meta name="hub-build" content="2026-12-29T18:22:06-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3909,7 +3909,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .col-pop .desc-sugs{ max-height:180px; overflow:auto; }
 #finapp .col-pop .sug-item{ padding:6px 8px; font-size:12.5px; border-radius:6px; cursor:pointer; }
 #finapp .col-pop .sug-item:hover{ background:#f5f3ff; color:#7c3aed; }
-#finapp .meta-cell{ cursor:text; border-radius:6px; }
+/* 29/12 (opção 5): caixinha cinza = valor editável */
+#finapp .meta-cell{ cursor:text; display:inline-block; border-radius:7px; background:#f3f2f6; font-weight:650; color:#17141f; padding:5px 11px; white-space:nowrap; }
 /* planejamento: linha da categoria abre embaixo com tudo que pertence a ela (pedido 18/09) */
 #finapp .plan-row{ cursor:pointer; }
 #finapp .plan-row:hover td{ background:rgba(124,58,237,0.03); }
@@ -3939,7 +3940,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .plan-detail .pd-chip.pg{ background:#e3f5e9; color:#166534; }
 #finapp tr.plan-row > td:first-child{ white-space:nowrap; }
 /* 29/12 (pedido): título e valor centralizados na mesma coluna */
-#finapp #planHead th:not(:first-child),#finapp tr.plan-row > td:not(:first-child){ text-align:center; }#finapp #planHead th:not(:first-child) .header-content{ justify-content:center; }
+#finapp #planHead th:not(:first-child),#finapp tr.plan-row > td:not(:first-child){ text-align:center; }#finapp tr.plan-row > td:not(:first-child):not(.restam-cell){ font-weight:490; } /* 20% mais negrito */#finapp #planHead th:not(:first-child) .header-content{ justify-content:center; }
 #finapp .plan-detail .pd-chip.ok{ background:#e0f5f2; color:#0f766e; }
 #finapp .plan-detail .pd-chip.prev{ background:#fdf1dc; color:#b45309; }
 #finapp .plan-detail .pd-total{ font-weight:800; font-size:13.5px; color:var(--red); }
@@ -3987,8 +3988,8 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ph-ic.tot{ background:#dc2626; }
 #finapp .ph-ic svg{ width:10px; height:10px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; display:block; }
 #finapp .plan-detail .pd-empty{ color:#a89eb8; font-size:12.5px; padding:10px 8px; }
-#finapp .meta-cell:hover{ background:rgba(124,58,237,0.05); box-shadow:inset 0 0 0 1px #ddd6fe; }
-#finapp .meta-cell:focus{ outline:2px solid #7c3aed; background:white; }
+#finapp .meta-cell:hover{ background:#e6e3ee; }
+#finapp .meta-cell:focus{ outline:2px solid #45434c; background:white; }
 #finapp .acc-total-bar{ grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px;
     background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 16px; }
 #finapp .atb-label{ font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -17781,7 +17782,7 @@ function renderPlan() {
       + '</tr>' + (aberto ? planDetailRow(r.slug, m) : '');
     return '<tr class="plan-row' + (aberto ? ' open' : '') + '" data-plan="' + r.slug + '">'
       + '<td><span class="plan-chev">▶</span>' + catCell(r.slug).replace('<div class="cat-cell">', '<div class="cat-cell" style="display:inline-flex">') + '</td>'
-      + '<td class="meta-cell" data-slug="' + r.slug + '" contenteditable spellcheck="false" title="Clique pra editar a meta">' + fmt(r.meta) + '</td>'
+      + '<td class="meta-td"><span class="meta-cell" data-slug="' + r.slug + '" contenteditable spellcheck="false" title="Clique pra editar a meta">' + fmt(r.meta) + '</span></td>'
       + '<td>' + fmt(r.prev) + '</td><td>' + fmt(r.conf) + '</td><td>' + fmt(r.pagas - r.conf) + '</td><td>' + fmt(r.total) + '</td>'
       + '<td class="restam-cell' + (over ? ' over' : '') + '">'
       +   '<div class="restam-text">' + (over ? 'Excederam' : 'Restam') + ' <b>' + fmt(Math.abs(r.restam)) + '</b></div>'
@@ -17910,6 +17911,7 @@ document.addEventListener('click', e => {
     if (t) openCatPicker(pdc, t);
     return;
   }
+  if (e.target.closest('.meta-td')) { if (!e.target.closest('.meta-cell')) e.target.closest('.meta-td').querySelector('.meta-cell').focus(); return; }
   if (e.target.closest('.meta-cell') || e.target.closest('.plan-detail')) return; // editar a meta / clicar dentro do detalhe não abre nem fecha
   const row = e.target.closest('tr.plan-row');
   if (!row) return;
