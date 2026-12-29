@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T10:33:55-03:00">
+<meta name="hub-build" content="2026-12-29T10:36:59-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3725,7 +3725,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 /* 28/12 (pedido): roscas ocupam o card — rosca maior, tabela esticada até a borda, linhas mais altas */
 #finapp .donut-with-legend{grid-template-columns:minmax(200px,240px) 1fr;gap:24px}
 #finapp .donut-wrap svg{max-width:240px}
-#finapp .donut-legend{grid-template-columns:14px minmax(0,1fr) minmax(0,1fr) 64px;column-gap:18px;row-gap:0;justify-content:stretch;width:100%}
+#finapp .donut-legend{grid-template-columns:14px minmax(0,1fr) minmax(max-content,1fr) 58px;column-gap:16px;row-gap:0;justify-content:stretch;width:100%}
 #finapp .legend-header > span{font-size:10px;padding-bottom:6px;margin-bottom:2px}
 #finapp .legend-header > span:nth-child(3){text-align:center}
 #finapp .donut-legend{max-height:270px;overflow-y:auto;align-content:start;padding-right:16px;scrollbar-width:none}
@@ -18471,13 +18471,13 @@ function computeDonut(kind) {
     const cc = DATA.cats[slug] || {};
     const name = slug === '__outros' ? 'Outros' : (cc.name || slug);
     const color = slug === '__outros' ? '#6b7280' : (cc.color || '#9ca3af');
-    const dec = (rgAtivo() ? rgN() === 1 : (DONUT_MODO[kind] || 'mes') === 'mes') ? 2 : 0;
+    const dec = 2; // 29/12 (pedido): sempre com centavos, em todas as abas e na régua
     const seg = { name, color, value: Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), pct: pct.toFixed(2).replace('.', ','), dasharray: (pct/100*C).toFixed(1) + ' 628.3', offset: String(-off.toFixed(1)) };
     off += pct/100*C;
     return seg;
   }); };
   const lista = mk(todas), segs = mk(entries);
-  const dec = (rgAtivo() ? rgN() === 1 : (DONUT_MODO[kind] || 'mes') === 'mes') ? 2 : 0;
+  const dec = 2; // 29/12 (pedido): sempre com centavos, em todas as abas e na régua
   return { total: Math.abs(total).toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}), segs, lista };
 }
 
