@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:25:31-03:00">
+<meta name="hub-build" content="2026-12-29T11:26:59-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19074,7 +19074,7 @@ function renderCatTabela() {
   if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
   const { y, nMes, fim, cats, ant, ate12, de12, tot12: t12, n12: n12r, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
   const lista = Object.entries(cats).filter(([, c]) => c.mes >= 1 || (!fut && c.ano >= 1)).sort((a, b) => b[1].ano - a[1].ano || b[1].mes - a[1].mes || b[1].ant - a[1].ant);
-  const n12 = n12r || 1, dv = v => v >= 0.005 ? ` data-v="${v.toFixed(2)}"` : ''; let tm = 0, ta = 0, tant = 0, h = ''; const perAno = fim.slice(0, 4) !== y ? y : nMes === 1 ? 'jan ' + y : 'jan-' + RG_MN[nMes - 1] + ' ' + y; /* 29/12 (pedido): cada coluna mostra os meses que entram na conta */ const T12 = 'média dos 12 meses anteriores, até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4) + ' (só o confirmado' + (n12r < 12 ? '; ' + n12r + ' já passaram' : '') + ')';
+  const n12 = n12r || 1, dv = v => v >= 0.005 ? ` data-v="${v.toFixed(2)}"` : ''; let tm = 0, ta = 0, tant = 0, h = ''; const T12 = 'média dos 12 meses anteriores, até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4) + ' (só o confirmado' + (n12r < 12 ? '; ' + n12r + ' já passaram' : '') + ')';
   lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
     tm += c.mes; ta += c.ano;
     h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td${dv(c.mes)}>${ctR(c.mes)}</td><td class="c"${dv(c.ant)}>${ctVsAnt(c.mes, c.ant || 0, antLab)}</td><td class="c"${dv(med)}>${ctMed(med, c.mes, cor)}</td><td class="c"${dv((c.u12 || 0) / n12)}>${ctMed((c.u12 || 0) / n12, c.mes, cor, false, T12)}</td><td${dv(c.ano)}>${ctR(c.ano)}</td></tr>`;
@@ -19083,7 +19083,7 @@ function renderCatTabela() {
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-a"><col class="k-v"><col class="k-v"><col class="k-t"></colgroup>
-    <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', perAno)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', perAno)}</th></tr></thead><tbody>${h}</tbody>
+    <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="c">${ctH('vs. média/ano', y)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="r">${ctH('Total ano', y)}</th></tr></thead><tbody>${h}</tbody>
     <tfoot><tr><td>Total</td><td${dv(tm)}>${ctR(tm)}</td><td class="c"${dv(tant)}>${ctVsAnt(tm, tant, antLab)}</td><td class="c"${dv(ta / nMes)}>${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c"${dv(t12 / n12)}>${ctMed(t12 / n12, tm, '#6b7280', false, T12)}</td><td${dv(ta)}>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique no nome da categoria para ver os gastos · arraste nos valores para somar (segure Tab ou Cmd para pegar outros) · passe o mouse num gasto para ver os meses · caixinha cinza e traço no meio da barra = média, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes }; if (window.ctSelPinta) window.ctSelPinta();
