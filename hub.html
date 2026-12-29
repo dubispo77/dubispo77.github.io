@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T08:08:50-03:00">
+<meta name="hub-build" content="2026-12-29T08:13:26-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18123,8 +18123,10 @@ function renderAccounts() {
       if (ini && fz && vc) {
         const tot = Math.max(dias(ini, vc), 1);
         const pos = d1 => Math.min(Math.max(dias(ini, d1) / tot * 100, 0), 100);
-        tl = '<div class="cc-tl"><i style="width:' + pos(hj).toFixed(1) + '%"></i>'
-           + '<span class="mk" style="left:' + pos(fz).toFixed(1) + '%" title="' + (fzOk ? 'fecha ' + dmy(fz) : 'fechamento previsto para ' + dmy(fz) + ' — o banco ainda não confirmou') + '"></span>'
+        // 29/12 (pedido): bolinha do fechamento só fica branca quando a fatura FECHA; antes disso é vazada, com o fundo do card (a linha não aparece atrás)
+        const fechou = fzOk && hj >= fz, pf = pos(fz), corFz = 'color-mix(in srgb, ' + c2 + ' ' + ((pf / 100 * 3.6 + .65) / 4.6 * 100).toFixed(0) + '%, ' + c1 + ')';
+        tl = '<div class="cc-tl"><i style="width:' + (fechou ? pos(hj) : Math.min(pos(hj), pf)).toFixed(1) + '%"></i>'
+           + '<span class="mk" style="left:' + pf.toFixed(1) + '%;background:' + (fechou ? '#fff' : corFz) + '" title="' + (fzOk ? 'fecha ' + dmy(fz) : 'fechamento previsto para ' + dmy(fz) + ' — o banco ainda não confirmou') + '"></span>'
            + '<span class="mk v" style="left:100%" title="vence ' + dmy(vc) + '"></span></div>';
       }
       const livre = inv && inv.limit ? Math.max(inv.limit - valor, 0) : 0;
