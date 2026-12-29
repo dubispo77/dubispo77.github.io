@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T10:08:53-03:00">
+<meta name="hub-build" content="2026-12-29T10:10:04-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -18047,7 +18047,7 @@ function faturaPrevistaMes(cartao, m) {
 function renderAccounts() {
   const strip = document.getElementById('accountsStrip');
   if (!strip) return;
-  const ORDER = ['brad-cc', 'brad-card', 'itau', 'mp-card', 'nub-cc', 'nub-card', 'nub-pj', 'nub-caixinha'];
+  const ORDER = ['brad-cc', 'brad-card', 'mp-card', 'itau', 'nub-cc', 'nub-card', 'nub-pj', 'nub-caixinha'];
   const sel = k => (k === 'all' ? SEL_UNI.size === 0 : SEL_UNI.has(k)) ? ' sel' : '';
   const MES_HOJE = new Date().toISOString().slice(0, 7);
   // ===== CARDS GRANDES: AGORA, AO VIVO (independem do mês selecionado) =====
