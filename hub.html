@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T08:13:26-03:00">
+<meta name="hub-build" content="2026-12-29T10:08:53-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -17919,7 +17919,7 @@ document.addEventListener('focusout', async e => {
   if (!btn || !form) return;
   const $ = id => document.getElementById(id);
   // cartão: a data digitada é a da COMPRA; a linha vai pra fatura certa (fechou → mês seguinte). Mesma regra do sync-diario.
-  const FAT = { 'brad-card': { fech: 28, off: 1, venc: 10 }, 'nub-card': { fech: 12, off: 0, venc: 18 }, 'mp-card': { fech: 9, off: 0, venc: 15 } };
+  const FAT = { 'brad-card': { fech: 30 /* 29/12: Eduardo definiu dia 30 */, off: 1, venc: 10 }, 'nub-card': { fech: 12, off: 0, venc: 18 }, 'mp-card': { fech: 9, off: 0, venc: 15 } };
   const faturaDe = (accKey, dataCompra) => {
     const f = FAT[accKey]; if (!f || !dataCompra) return null;
     const [y, m, d] = dataCompra.split('-').map(Number);
@@ -18086,7 +18086,7 @@ function renderAccounts() {
       const hist = (inv && inv.hist) || [];
       const hj = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       const dmy = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
-      const CFG = { 'brad-card': { fech: 28, off: 1, venc: 10 }, 'nub-card': { fech: 12, off: 0, venc: 18 }, 'mp-card': { fech: 9, off: 0, venc: 15 } }[key];
+      const CFG = { 'brad-card': { fech: 30 /* 29/12: Eduardo definiu dia 30 */, off: 1, venc: 10 }, 'nub-card': { fech: 12, off: 0, venc: 18 }, 'mp-card': { fech: 9, off: 0, venc: 15 } }[key];
       const somaMes = (ym, fn) => { let [y, mm] = ym.split('-').map(Number); mm += fn; while (mm > 12) { mm -= 12; y++; } while (mm < 1) { mm += 12; y--; } return y + '-' + String(mm).padStart(2, '0'); };
       const aberta = hist.filter(h => h.st !== 'paga' && h.st !== 'prevista').sort((x, y) => x.m.localeCompare(y.m))[0] || null;
       const ultima = hist.filter(h => h.st === 'paga').sort((x, y) => y.m.localeCompare(x.m))[0] || null;
@@ -18099,8 +18099,9 @@ function renderAccounts() {
       let ini = null, fz = null, vc = (aberta && aberta.dueISO) || null;
       if (CFG) {
         const [py, pm] = mesFat.split('-').map(Number);
-        fz = new Date(Date.UTC(py, pm - 1 - CFG.off, CFG.fech)).toISOString().slice(0, 10);
-        let fzAnt = new Date(Date.UTC(py, pm - 2 - CFG.off, CFG.fech));
+        const diaF = mo => new Date(Date.UTC(py, mo, Math.min(CFG.fech, new Date(Date.UTC(py, mo + 1, 0)).getUTCDate()))); // fevereiro não tem dia 30 → usa o último dia
+        fz = diaF(pm - 1 - CFG.off).toISOString().slice(0, 10);
+        let fzAnt = diaF(pm - 2 - CFG.off);
         // 02/12: o dia do fechamento varia (Bradesco 28/08, 29/09, 28/10, 27/11) — se o banco já informou, vale o do banco
         const hAt = hist.find(h => h.m === mesFat && h.closeISO);
         if (hAt) { fz = hAt.closeISO; fzOk = true; }
