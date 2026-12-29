@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T12:20:49-03:00">
+<meta name="hub-build" content="2026-12-29T12:22:55-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3689,7 +3689,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ct-oc{font-size:11px;font-weight:500;color:#8a8598;margin-left:8px}#finapp .ct-mm tr[hidden]{display:none}
 #finapp .ct-rol{overflow-x:auto;margin-top:4px;padding-bottom:4px}#finapp .ct-rol::-webkit-scrollbar{display:none}#finapp .ct-rol{scrollbar-width:none}
 #finapp .ct-base{position:sticky;bottom:0;z-index:4;background:var(--card,#fff);padding:6px 0 8px;margin-bottom:-8px}#finapp .ct-base .ct-pe,#finapp .ct-base .ct-pe:has(#ctXl.on){position:static;margin-top:7px}
-#finapp .ct-barra{overflow-x:scroll;overflow-y:hidden;height:13px}#finapp .ct-barra>div{height:1px}#finapp .ct-barra::-webkit-scrollbar{height:12px}#finapp .ct-barra::-webkit-scrollbar-track{background:#f3f2f6;border-radius:9px}#finapp .ct-barra::-webkit-scrollbar-thumb{background:#cfccd8;border-radius:9px;border:2px solid #f3f2f6}#finapp .ct-barra::-webkit-scrollbar-thumb:hover{background:#9a95a8}
+#finapp .ct-barra{position:relative;height:14px;background:#ebe9f0;border-radius:9px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#finapp .ct-barra i{position:absolute;top:2px;height:10px;border-radius:9px;background:#aaa5b8;cursor:grab}#finapp .ct-barra:hover i{background:#8a8598}#finapp .ct-barra.ar i{background:#45434c;cursor:grabbing}
 #finapp .ct-tab.ct-mm{width:max-content;border-collapse:separate;border-spacing:0;font-size:13px}
 #finapp .ct-mm th:first-child,#finapp .ct-mm td:first-child{position:sticky;left:0;z-index:2;background:var(--card,#fff);box-shadow:1px 0 0 #e6e3ee,-3px 0 0 #fff}#finapp .ct-mm tr.it td:first-child{background:#f7f7f8}#finapp .ct-tab.ct-mm tr.cat:hover td:first-child{background:#f5f5f6}
 #finapp .ct-tab.ct-mm td.mm{padding-left:4px;padding-right:4px;font-weight:500}#finapp .ct-tab.ct-mm tfoot td.mm{font-weight:700}#finapp .ct-tab.ct-mm tr.cat td.mm{font-weight:600}
@@ -19117,11 +19117,15 @@ function renderMesAMes(box) {
       h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}" data-ms="${it.v.map((x, k) => x >= 0.5 ? k : -1).filter(k => k >= 0).join()}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td>${cel(it.v)}</tr>`; }); });
   const velho = box.querySelector('.ct-rol'); if (velho && velho.clientWidth) CT_ROL.x = velho.scrollLeft;
   box.innerHTML = `${ctCab()}<div class="ct-nav"><button type="button" data-rol="-1" aria-label="Meses anteriores">‹</button><button type="button" data-rol="0">${RG_MN[k0 % 12]} ${String(Math.floor(k0 / 12))}</button><button type="button" data-rol="1" aria-label="Próximos meses">›</button></div>
-    <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${'<col style="width:92px">'.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-base"><div class="ct-barra"><div style="width:${224 + 49 * 92}px"></div></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div></div>`;
+    <div class="ct-rol"><table class="ct-tab ct-mm"><colgroup><col style="width:224px">${'<col style="width:92px">'.repeat(49)}</colgroup><thead><tr><th><b class="ct-ht">Categoria</b></th>${ms.map((m, i) => `<th class="mm${cl(i)}">${ctH(RG_MN[+m.slice(5) - 1], m.slice(0, 4))}</th>`).join('')}</tr></thead><tbody>${h}</tbody><tfoot><tr><td>Total</td>${cel(tot)}</tr></tfoot></table></div><div class="ct-base"><div class="ct-barra" title="arraste ou use o scroll do mouse aqui"><i></i></div><div class="ct-pe"><div class="ct-leg"><span><i></i>mês aberto</span><span><i class="f"></i>previsto</span></div><div id="ctXl"></div></div></div></div>`;
   const rol = box.querySelector('.ct-rol'), centro = () => ctCentro(rol);
-  // 29/12 (pedido): a barra fica sempre visível, presa embaixo da tela; scroll do mouse em cima dela anda para os lados
-  const bar = box.querySelector('.ct-barra'); bar.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); bar.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 30 : 1); }, { passive: false });
-  bar.addEventListener('scroll', () => { if (Math.abs(rol.scrollLeft - bar.scrollLeft) > 1) { CT_ROL.barra = Date.now(); rol.scrollLeft = bar.scrollLeft; } }, { passive: true });
+  // 29/12 (pedido): barra PRÓPRIA (a do Mac some sozinha), sempre visível, presa embaixo da tela enquanto a tabela aparece; arrasta, clica ou usa o scroll em cima dela
+  const bar = box.querySelector('.ct-barra'), alca = bar.firstElementChild, uso = () => CT_ROL.barra = Date.now(), maxX = () => rol.scrollWidth - rol.clientWidth;
+  const pinta = () => { const W = bar.clientWidth, w = Math.max(50, W * rol.clientWidth / rol.scrollWidth), m = maxX(); alca.style.width = w + 'px'; alca.style.left = (m > 0 ? rol.scrollLeft / m * (W - w) : 0) + 'px'; };
+  bar.addEventListener('wheel', e => { e.preventDefault(); uso(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; rol.scrollLeft += d * (e.deltaMode === 1 ? 30 : 1); }, { passive: false });
+  bar.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); bar.setPointerCapture(e.pointerId); const W = bar.clientWidth, w = alca.offsetWidth, x0 = bar.getBoundingClientRect().left, pega = e.target === alca ? e.clientX - alca.getBoundingClientRect().left : w / 2;
+    const vai = v => { uso(); rol.scrollLeft = Math.max(0, Math.min(1, (v.clientX - x0 - pega) / (W - w))) * maxX(); }; vai(e); bar.classList.add('ar'); bar.onpointermove = vai; bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = bar.onpointerup = bar.onpointercancel = null; bar.classList.remove('ar'); }; });
+  new ResizeObserver(pinta).observe(rol);
   // 29/12 (pedido): linhas dinâmicas — só aparece o gasto que tem valor em algum mês visível; muda conforme anda para os lados
   const linhas = [...rol.querySelectorAll('tr.it')].map(tr => [tr, tr.dataset.ms.split(',').map(Number)]), pai = () => { for (let p = rol.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 4) return p; } return document.scrollingElement; };
   const dinam = esconde => { if (!rol.clientWidth || !linhas.length) return; const a = Math.ceil(rol.scrollLeft / 92 - .35), b = Math.floor((rol.scrollLeft + rol.clientWidth - 224) / 92 - .65), fora = {}, y0 = bar.getBoundingClientRect().bottom;
@@ -19129,8 +19133,8 @@ function renderMesAMes(box) {
     linhas.forEach(([tr, m]) => { const tem = m.some(k => k >= a && k <= b); if (tem) tr.hidden = false; else if (esconde) tr.hidden = true; if (tr.hidden) fora[tr.dataset.cat] = (fora[tr.dataset.cat] || 0) + 1; });
     rol.querySelectorAll('tr.cat').forEach(tr => { const n = fora[tr.dataset.cat]; tr.querySelector('.ct-oc').textContent = n ? n + (n > 1 ? ' ocultos' : ' oculto') : ''; tr.querySelector('.ct-oc').title = n ? 'gastos sem valor nos meses que estão na tela' : ''; });
     if (Date.now() - (CT_ROL.barra || 0) < 900) { const d = bar.getBoundingClientRect().bottom - y0; if (d) { const pg = pai(); pg.style.overflowAnchor = 'none'; pg.scrollTo({ top: pg.scrollTop + d, behavior: 'instant' }); } } }; // usando a barra: ela fica parada embaixo do mouse
-  let tEsc = 0; rol.addEventListener('scroll', () => { if (Math.abs(rol.scrollLeft - bar.scrollLeft) > 1) bar.scrollLeft = rol.scrollLeft; dinam(false); clearTimeout(tEsc); tEsc = setTimeout(() => dinam(true), 160); }, { passive: true });
-  const poe = () => { if (!rol.clientWidth) return false; if (CT_ROL.m !== currentMonth) { CT_ROL.m = currentMonth; CT_ROL.x = centro(); } rol.scrollLeft = CT_ROL.x; bar.scrollLeft = rol.scrollLeft; dinam(true); return true; };
+  let tEsc = 0; rol.addEventListener('scroll', () => { pinta(); dinam(false); clearTimeout(tEsc); tEsc = setTimeout(() => dinam(true), 160); }, { passive: true });
+  const poe = () => { if (!rol.clientWidth) return false; if (CT_ROL.m !== currentMonth) { CT_ROL.m = currentMonth; CT_ROL.x = centro(); } rol.scrollLeft = CT_ROL.x; pinta(); dinam(true); return true; };
   if (!poe()) { const ro = new ResizeObserver(() => { if (poe()) ro.disconnect(); }); ro.observe(rol); }
   if (window.ctSelPinta) window.ctSelPinta();
 }
