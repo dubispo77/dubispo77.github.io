@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T18:30:01-03:00">
+<meta name="hub-build" content="2026-12-29T18:37:24-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -3986,6 +3986,7 @@ body.kc-open #kcScrim{opacity:1;pointer-events:auto}
 #finapp .ph-ic.ok{ background:#14b8a6; }
 #finapp .ph-ic.prev{ background:#f59e0b; }
 #finapp .ph-ic.meta{ background:#5b9bf3; }
+#finapp .ph-ic.cat{ background:#7c3aed; }
 #finapp .ph-ic.tot{ background:#dc2626; }
 #finapp .ph-ic svg{ width:10px; height:10px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; display:block; }
 #finapp .plan-detail .pd-empty{ color:#a89eb8; font-size:12.5px; padding:10px 8px; }
@@ -18585,8 +18586,8 @@ function renderPlanHead() {
     const flt = c.id === 'cat'
       ? '<span class="flt-btn' + (PVIEW.cat.size ? ' on' : '') + '" data-pflt="cat" title="Filtrar">⛛</span><div class="col-pop" data-pop="plancat"></div>'
       : '';
-    const roxo = (i, t) => '<span class="ph-ic meta" title="' + t + '"><svg><use href="#' + i + '"/></svg></span>';
-    const ic = c.id === 'cat' ? roxo('i-tag', 'categoria') : c.id === 'restam' ? roxo('i-balance', 'meta menos o total gasto') : c.id === 'meta' ? '<span class="ph-ic meta" title="o que você planejou gastar"><svg><use href="#i-target"/></svg></span>' : c.id === 'pg' ? '<span class="ph-ic rec" title="já saiu da conta">✓</span>' : c.id === 'pagas' || c.id === 'conf' ? '<span class="ph-ic ok" title="' + (c.id === 'conf' ? 'passou na Conferência, fatura ainda não paga' : 'recebidas') + '">✓</span>'
+    const icone = (i, t, k) => '<span class="ph-ic ' + (k || 'meta') + '" title="' + t + '"><svg><use href="#' + i + '"/></svg></span>';
+    const ic = c.id === 'cat' ? icone('i-tag', 'categoria', 'cat') : c.id === 'restam' ? icone('i-balance', 'meta menos o total gasto') : c.id === 'meta' ? '<span class="ph-ic meta" title="o que você planejou gastar"><svg><use href="#i-target"/></svg></span>' : c.id === 'pg' ? '<span class="ph-ic rec" title="já saiu da conta">✓</span>' : c.id === 'pagas' || c.id === 'conf' ? '<span class="ph-ic ok" title="' + (c.id === 'conf' ? 'passou na Conferência, fatura ainda não paga' : 'recebidas') + '">✓</span>'
              : c.id === 'prev' ? '<span class="ph-ic prev" title="previstas"><svg><use href="#i-clock"/></svg></span>'
              : c.id === 'total' ? (PVIEW.modo === 'r' ? '<span class="ph-ic rec" title="total recebido"><svg><use href="#i-arrow-up"/></svg></span>' : '<span class="ph-ic tot" title="total gasto"><svg><use href="#i-arrow-down"/></svg></span>')
              : '';
