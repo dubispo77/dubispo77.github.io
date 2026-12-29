@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="hub-build" content="2026-12-29T11:17:39-03:00">
+<meta name="hub-build" content="2026-12-29T11:19:13-03:00">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/assets/favicon/icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/icon-192.png">
@@ -19023,8 +19023,8 @@ function dnPos(legend) {
 const CT_OPEN = new Set();
 const ctEsc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ctNome = d => String(d || '').replace(/^\[[^\]]+\]\s*/, '').replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s+\d+\/\d+\s*$/, '').trim() || '—'; // 28/12: parênteses com texto fazem parte do nome (só a parcela sai)
-// último mês da janela de 12 meses: o mês anterior ao aberto (sem passar do mês atual)
-function fim12(ref, hoje) { const k = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1) - 1, m = Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0'); return m > hoje ? hoje : m; }
+// último mês da janela de 12 meses: SEMPRE o mês anterior ao aberto (29/12: a janela anda junto com o mês; o que ainda não chegou não entra na conta)
+function fim12(ref, hoje) { const k = +ref.slice(0, 4) * 12 + (+ref.slice(5, 7) - 1) - 1, m = Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0'); return m; }
 function ctDados() {
   const y = currentMonth.slice(0, 4), hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0');
   const fim = y < hoje.slice(0, 4) ? y + '-12' : hoje; const nMes = Math.max(1, +fim.slice(5, 7));
@@ -19038,9 +19038,10 @@ function ctDados() {
     const n = ctNome(t.desc), it = c.its[n] = c.its[n] || { mes: 0, ano: 0, ant: 0, m: {} }; if (passou) { it.ano += v; it.m[m] = (it.m[m] || 0) + v; } if (noMes) it.mes += v; });
   // 29/12 (pedido): média dos 12 meses ANTERIORES ao mês aberto (dez/26 → dez/25 a nov/26); o mês aberto não entra na média com que é comparado. Só o confirmado.
   const ate12 = fim12(currentMonth, hoje), k12 = +ate12.slice(0, 4) * 12 + (+ate12.slice(5, 7) - 1) - 11, de12 = Math.floor(k12 / 12) + '-' + String(k12 % 12 + 1).padStart(2, '0');
-  let tot12 = 0; DATA.transactions.forEach(t => { const c = cats[t.cat], m = t.d.slice(0, 7); if (t.tr || t.val >= 0 || m < de12 || m > ate12 || !(t.st === 'paid' || t.st === 'half')) return; tot12 -= t.val; if (!c) return; /* total soma tudo, mesmo o que não aparece na lista */
+  let n12 = 0; for (let k = k12; k < k12 + 12; k++) if (Math.floor(k / 12) + '-' + String(k % 12 + 1).padStart(2, '0') <= hoje) n12++; // meses da janela que já chegaram = divisor
+  let tot12 = 0; DATA.transactions.forEach(t => { const c = cats[t.cat], m = t.d.slice(0, 7); if (t.tr || t.val >= 0 || m < de12 || m > ate12 || m > hoje || !(t.st === 'paid' || t.st === 'half')) return; tot12 -= t.val; if (!c) return; /* total soma tudo, mesmo o que não aparece na lista */
     c.u12 = (c.u12 || 0) - t.val; const it = c.its[ctNome(t.desc)]; if (it) it.u12 = (it.u12 || 0) - t.val; });
-  return { y, nMes, fim, cats, ant, ate12, de12, tot12, fut: currentMonth > hoje };
+  return { y, nMes, fim, cats, ant, ate12, de12, tot12, n12, fut: currentMonth > hoje };
 }
 function ctR(v, dec) { return v ? '<small class="rs">R$</small>' + v.toLocaleString('pt-BR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '—'; }
 function ctVsAnt(a, b, lab) { // a = mês atual, b = mês anterior — 28/12: opção B (contorno = mês anterior, barra cheia = atual, valores nas pontas)
@@ -19063,19 +19064,19 @@ function renderCatTabela() {
   const row = document.getElementById('donut-despesas-legend'); if (!row) return; const catRow = row.closest('.cat-row'); if (!catRow) return;
   let box = document.getElementById('ct-card');
   if (!box) { box = document.createElement('div'); box.id = 'ct-card'; box.className = 'panel ct-card'; catRow.insertAdjacentElement('afterend', box); }
-  const { y, nMes, fim, cats, ant, ate12, de12, tot12: t12, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
+  const { y, nMes, fim, cats, ant, ate12, de12, tot12: t12, n12: n12r, fut } = ctDados(); /* 28/12 (pedido): em mês futuro, o que não tem previsão não aparece */ const antLab = RG_MN[+ant.slice(5) - 1]; const [yy, mm] = currentMonth.split('-'), n = MONTH_NAMES[mm], mesNome = n.charAt(0).toUpperCase() + n.slice(1);
   const lista = Object.entries(cats).filter(([, c]) => c.mes >= 1 || (!fut && c.ano >= 1)).sort((a, b) => b[1].ano - a[1].ano || b[1].mes - a[1].mes || b[1].ant - a[1].ant);
-  let tm = 0, ta = 0, tant = 0, h = ''; const perAno = fim.slice(0, 4) !== y ? y : nMes === 1 ? 'jan ' + y : 'jan-' + RG_MN[nMes - 1] + ' ' + y; /* 29/12 (pedido): cada coluna mostra os meses que entram na conta */ const T12 = 'média dos 12 meses anteriores, até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4) + ' (só o confirmado)';
+  const n12 = n12r || 1; let tm = 0, ta = 0, tant = 0, h = ''; const perAno = fim.slice(0, 4) !== y ? y : nMes === 1 ? 'jan ' + y : 'jan-' + RG_MN[nMes - 1] + ' ' + y; /* 29/12 (pedido): cada coluna mostra os meses que entram na conta */ const T12 = 'média dos 12 meses anteriores, até ' + RG_MN[+ate12.slice(5) - 1] + '/' + ate12.slice(2, 4) + ' (só o confirmado' + (n12r < 12 ? '; ' + n12r + ' já passaram' : '') + ')';
   lista.forEach(([slug, c]) => { const cc = DATA.cats[slug] || {}, nome = cc.name || slug, cor = cc.color || '#9ca3af', med = c.ano / nMes, pc = med ? Math.round((c.mes / med - 1) * 100) : 0, w = Math.min(100, med ? c.mes / (2 * med) * 100 : 0), o = CT_OPEN.has(slug);
     tm += c.mes; ta += c.ano;
-    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td>${ctR(c.mes)}</td><td class="c">${ctMed(med, c.mes, cor)}</td><td class="c">${ctMed((c.u12 || 0) / 12, c.mes, cor, false, T12)}</td><td class="c">${ctVsAnt(c.mes, c.ant || 0, antLab)}</td><td>${ctR(c.ano)}</td></tr>`;
+    h += `<tr class="cat${o ? ' open' : ''}" data-cat="${slug}"><td><span class="ct-chev">▶</span><span class="cat-icon-classic ${cc.ci || ''} ct-ic" style="background:${cor}"><svg class="iconic"><use href="#${cc.icon || 'i-tag'}"/></svg></span><span class="ct-nmc">${ctEsc(nome)}</span></td><td>${ctR(c.mes)}</td><td class="c">${ctMed(med, c.mes, cor)}</td><td class="c">${ctMed((c.u12 || 0) / n12, c.mes, cor, false, T12)}</td><td class="c">${ctVsAnt(c.mes, c.ant || 0, antLab)}</td><td>${ctR(c.ano)}</td></tr>`;
     if (o) Object.entries(c.its).filter(([, it]) => it.mes >= 0.5 || (!fut && it.ano >= 0.5)).sort((a, b) => (b[1].mes >= 0.5) - (a[1].mes >= 0.5) || (a[1].mes >= 0.5 ? b[1].mes - a[1].mes : a[0].localeCompare(b[0], 'pt-BR'))).forEach( /* 28/12: com valor no mês (maior→menor), depois sem valor (A→Z) */ ([nm, it]) => { const bw = Math.max(3, it.ano / c.ano * 60);
-      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td>${ctR(it.mes)}</td><td class="c">${ctMed(it.ano / nMes, it.mes, cor, true)}</td><td class="c">${ctMed((it.u12 || 0) / 12, it.mes, cor, true, T12)}</td><td class="c">${ctVsAnt(it.mes, it.ant || 0, antLab)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
+      h += `<tr class="it" data-cat="${slug}" data-it="${ctEsc(nm)}"><td class="nm"><div class="ct-nmw"><span class="ct-dot" style="background:${cor};width:7px;height:7px;flex:none"></span><span class="ct-nm" title="${ctEsc(nm)}">${ctEsc(nm)}</span><button type="button" class="ct-ed" title="Editar nome e categoria em todo o hub">✎</button></div></td><td>${ctR(it.mes)}</td><td class="c">${ctMed(it.ano / nMes, it.mes, cor, true)}</td><td class="c">${ctMed((it.u12 || 0) / n12, it.mes, cor, true, T12)}</td><td class="c">${ctVsAnt(it.mes, it.ant || 0, antLab)}</td><td>${ctR(it.ano)}</td></tr>`; }); });
   Object.values(cats).forEach(c => tant += c.ant || 0); /* total do mês anterior inteiro, mesmo do que não aparece na lista */
   const pm = ta ? Math.round((tm / (ta / nMes) - 1) * 100) : 0;
   box.innerHTML = `<div class="panel-title">Despesas por categoria — detalhe</div><table class="ct-tab"><colgroup><col><col class="k-m"><col class="k-v"><col class="k-v"><col class="k-a"><col class="k-t"></colgroup>
     <thead><tr><th><b class="ct-ht">Categoria</b></th><th class="r">${ctH(mesNome, yy)}</th><th class="c">${ctH('vs. média/ano', perAno)}</th><th class="c">${ctH('vs. média/12 meses', [de12, ate12].map(k => RG_MN[+k.slice(5) - 1] + '/' + k.slice(2, 4)).join(' - '))}</th><th class="c">${ctH('vs. mês anterior', RG_MN[+ant.slice(5) - 1] + ' ' + ant.slice(0, 4))}</th><th class="r">${ctH('Total ano', perAno)}</th></tr></thead><tbody>${h}</tbody>
-    <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c">${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c">${ctMed(t12 / 12, tm, '#6b7280', false, T12)}</td><td class="c">${ctVsAnt(tm, tant, antLab)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
+    <tfoot><tr><td>Total</td><td>${ctR(tm)}</td><td class="c">${ctMed(ta / nMes, tm, '#6b7280')}</td><td class="c">${ctMed(t12 / n12, tm, '#6b7280', false, T12)}</td><td class="c">${ctVsAnt(tm, tant, antLab)}</td><td>${ctR(ta)}</td></tr></tfoot></table>
     <div style="font-size:12px;color:var(--muted,#7a7486);margin-top:8px">Clique numa categoria para ver os gastos · passe o mouse num gasto para ver os meses · caixinha cinza e traço no meio da barra = média, barra cheia = 2× a média</div>`;
   box._ct = { y, cats, nMes };
 }
@@ -19240,7 +19241,7 @@ function ctTipCat(slug, ref) { // 28/12 (pedido): DOIS gráficos de linha — "A
   const hj = new Date(), hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0'), refU = fim12(ref, hoje), y = ref.slice(0, 4); // 28/12 (pedido): ano que não começou fica com o gráfico vazio
   const por = {}, porC = {}; DATA.transactions.forEach(t => { if (t.cat !== slug || t.tr || t.val >= 0) return; const k = t.d.slice(0, 7); if (k > hoje) return; por[k] = (por[k] || 0) - t.val; if (t.st === 'paid' || t.st === 'half') porC[k] = (porC[k] || 0) - t.val; });
   const ano = RG_MN.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'); return [n, k > hoje ? null : (por[k] || 0)]; });
-  const kR = +refU.slice(0, 4) * 12 + (+refU.slice(5, 7) - 1), ult = []; for (let k = kR - 11; k <= kR; k++) { const yy = Math.floor(k / 12), mm = k % 12; ult.push([RG_MN[mm], porC[yy + '-' + String(mm + 1).padStart(2, '0')] || 0, String(yy).slice(2)]); }
+  const kR = +refU.slice(0, 4) * 12 + (+refU.slice(5, 7) - 1), ult = []; for (let k = kR - 11; k <= kR; k++) { const yy = Math.floor(k / 12), mm = k % 12; const kk = yy + '-' + String(mm + 1).padStart(2, '0'); ult.push([RG_MN[mm], kk > hoje ? null : (porC[kk] || 0), String(yy).slice(2)]); }
   const bloco = (tit, sub, lin) => {
     const ate = lin.map(x => x[1]).filter(v => v !== null), tot = ate.reduce((a, v) => a + v, 0), avg = tot / (ate.length || 1), mx = Math.max(avg, ...ate), mn = Math.min(avg, ...ate.filter(v => v > 0));
     const W = 560, H = 192, top = 14, bot = 58, L = 24, R = 24, lo = Math.max(0, mn - (mx - mn) * .35), Y = v => top + (H - top - bot) * (1 - (Math.max(v, lo) - lo) / ((mx - lo) || 1)), X = i => L + i * (W - L - R) / 11;
